@@ -1,8 +1,6 @@
 import requests
 from requests.auth import AuthBase
 import time
-import math
-import base64
 import hmac
 import hashlib
 import json

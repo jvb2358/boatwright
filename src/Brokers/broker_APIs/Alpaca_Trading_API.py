@@ -30,7 +30,7 @@ class AlpacaAuth(AuthBase):
 
 class AlpacaTrading():
     """
-    HTTP/REST Client for Alpaca API
+    HTTP/REST Client for Alpaca Trading API
     The rate limit is 200 requests every minute per API key.
 
     ..note::
@@ -55,6 +55,7 @@ class AlpacaTrading():
         """"generic post request structure"""
         if self.debug:
             print("Alpaca API interface get request")
+            print("path_url: ", path_url)
             print("params: ", params)
         response = self.session.request(
             method='GET',
@@ -69,7 +70,8 @@ class AlpacaTrading():
         """"generic post request structure"""
         if self.debug:
             print("Alpaca API interface post request")
-            print(data)
+            print("path_url: ", path_url)
+            print("data", data)
         data = json.dumps(data)
         response = self.session.request(
             method='POST',
@@ -79,23 +81,92 @@ class AlpacaTrading():
             data=data
         ).json()
         return response
+
+    def delete(self, path_url, params=None):
+        """"generic delete request structure"""
+        if self.debug:
+            print("Alpaca API interface delete request")
+            print("path_url: ", path_url)
+            print("params: ", params)
+        response = self.session.request(
+            method='DELETE',
+            url=self.api_url + path_url,
+            timeout=self.timeout,
+            auth=self.auth,
+            params=params
+        )
+        return response
     
     # -----------------------------------------------------------------------------------
-    # --------------- ACCOUNTS ----------------------------------------------------------
+    # ---------------- ACCOUNT ----------------------------------------------------------
     # -----------------------------------------------------------------------------------
 
-    def get_all_accounts(self):
+    def retrieve_account(self):
         """
-        Retrieves all accounts found by the query'
-        https://docs.alpaca.markets/reference/getallaccounts
+        https://docs.alpaca.markets/reference/retrieve-account
         """
-        path_url = "accounts"
+        path_url = "account"
         return self.get(path_url)
+    
+    # -----------------------------------------------------------------------------------
+    # ----------------- ASSETS ----------------------------------------------------------
+    # -----------------------------------------------------------------------------------
 
-    def get_account(self, account_id):
+    def get_assets(self):
         """
-        You can query a specific account that you submitted to Alpaca by passing into the query the account_id associated with the account you’re retrieving.
-        https://docs.alpaca.markets/reference/getaccount
+        https://docs.alpaca.markets/reference/retrieving-all-assets
         """
-        path_url = f"accounts/{account_id}"
+        path_url = "assets"
         return self.get(path_url)
+    
+    def get_asset_by_id(self, symbol_or_asset_id):
+        """
+        https://docs.alpaca.markets/reference/retrieving-an-asset-by-id-or-symbol
+        """
+        path_url = f"assets/{symbol_or_asset_id}"
+        return self.get(path_url)
+    
+    # -----------------------------------------------------------------------------------
+    # ----------------- ORDERS ----------------------------------------------------------
+    # -----------------------------------------------------------------------------------
+
+    def post_order(self, symbol:str, side:str, type:str, time_in_force:str, qty:str=None, notional:str=None, limit_price:str=None, stop_price:str=None, trail_price:str=None, trail_percent:str=None, extended_hours:bool=False, client_order_id:str=None, order_class:str=None, take_profit:dict=None, stop_loss:dict=None):
+        """
+        Places a new order for the given account. An order request may be rejected if the account is not authorized for trading, or if the tradable balance is insufficient to fill the order.
+        https://docs.alpaca.markets/reference/submit-an-order
+        https://docs.alpaca.markets/docs/orders-at-alpaca
+        """
+        params = locals()
+        params.pop('self', None)
+        path_url = "orders"
+        # lil cheeky, but this populates data with any parameters that are not 'None'. Totally worth the googling it took to save 10 lines of code.
+        data = {}
+        for key, item in params.items():
+            if item is not None:
+                data[key] = item
+        return self.post(path_url, data)
+    
+    def get_order_by_id(self, order_id):
+        """
+        gets order by broker order_id
+        https://docs.alpaca.markets/reference/retrieve-an-order-by-id
+        """
+        path_url = f"orders/{order_id}"
+        return self.get(path_url)
+    
+    def get_order_by_client_id(self, client_order_id):
+        """
+        gets order by client order_id
+        https://docs.alpaca.markets/reference/retrieve-an-order-by-id
+        """
+        path_url = "orders:by_client_order_id"
+        params = {"client_order_id": client_order_id}
+        return self.get(path_url, params)
+    
+    def cancel_order(self, order_id):
+        """
+        Attempts to cancel an open order. If the order is no longer cancelable (example: status = filled), the server will respond with status 422, and reject the request. Upon acceptance of the cancel request, it returns status 204.
+        https://docs.alpaca.markets/reference/cancel-an-order-by-id
+        """
+        path_url = f"orders/{order_id}"
+        return self.delete(path_url)

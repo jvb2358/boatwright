@@ -5,17 +5,14 @@ from Alpaca_Trading_API import AlpacaTrading
 
 
 def read_keys(exchange):
-    with open('../../../../auth_keys.json') as keys_file:
+    with open('../../../../config.json') as keys_file:
         return json.load(keys_file).get(exchange)
 
-
-keys_json = read_keys('COINBASE')
+keys_json = read_keys('ALPACA_PAPER')
 api_key = keys_json['key']
 api_secret = keys_json['secret']
+AlpacaAPI = AlpacaTrading(api_key=api_key, api_secret=api_secret, paper=True)
 
-AlpacaAPI = AlpacaTrading(api_key=api_key, api_secret=api_secret)
-response = AlpacaAPI.get_all_accounts()
+response = AlpacaAPI.retrieve_account()
 print(response)
 
-# response = AlpacaTrading.get_account()
-# print(response)

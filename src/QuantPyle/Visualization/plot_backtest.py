@@ -1,0 +1,77 @@
+from ..Backtest import Backtest
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+import datetime as dt
+
+
+def plot_backtest(backtest:Backtest, figsize=(8,5)):
+    
+    dates = [dt.datetime.fromtimestamp(ts) for ts in backtest.data["timestamp"]]
+    figs = []
+    axs = []
+
+    # AUM and buy/hold reference
+    fig, ax = plt.subplots(figsize=figsize)
+    figs.append(fig)
+    axs.append(ax)
+    
+    ax.plot(dates, backtest.data["aum"], label="aum", color="blue")
+    buy_and_hold = (backtest.broker.starting_aum / backtest.data["close"].iloc[0]) * backtest.data["close"]
+    ax.plot(dates, buy_and_hold, label="buy & hold", color="black")
+    ax.set_ylabel(backtest.broker.quote_symbol)
+    ax.legend(loc="best")
+    fig.tight_layout()
+
+    # Asset 
+    fig = plt.figure(figsize=figsize)
+    ax = fig.add_subplot(sharex=axs[0])
+    figs.append(fig)
+    axs.append(ax)
+    quote_fraction = backtest.data["quote_amount"] / backtest.data["aum"]
+    base_fraction = backtest.data["base_amount"] * backtest.data["close"] / backtest.data["aum"]
+    ax.plot(dates, quote_fraction, color="black", label=backtest.broker.quote_symbol)
+    ax.plot(dates, base_fraction, color="blue", label=backtest.product_id)
+    ax.set_ylabel("fraction")
+    ax.legend(loc="best")
+
+    # Close 
+    fig = plt.figure(figsize=figsize)
+    ax = fig.add_subplot(sharex=axs[0])
+    figs.append(fig)
+    axs.append(ax)
+    ax.plot(dates, backtest.data["close"], label=backtest.product_id, color="black")
+    ax.set_ylabel(f"close price [{backtest.broker.quote_symbol}]")
+
+    # buy / sells markers
+    buy_orders = [order for order in backtest.orders if order.side=="BUY" and order.status=="FILLED"]
+    buy_dates = [dt.datetime.fromtimestamp(order.time_closed) for order in buy_orders]
+    buy_prices = [order.info["avg_price"] for order in buy_orders]
+    ax.scatter(buy_dates, buy_prices, color="lime", label="buy")
+
+    sell_orders = [order for order in backtest.orders if order.side=="SELL"]
+    sell_dates = [dt.datetime.fromtimestamp(order.time_closed) for order in sell_orders]
+    sell_prices = [order.info["avg_price"] for order in sell_orders]
+    ax.scatter(sell_dates, sell_prices, color="red", label="sell")
+    ax.legend(loc="best")
+
+    # plot any additional signals as specified by the strategy
+    for key, info in backtest.strategy.plot_info().items():
+        while len(axs)-1 < info["ax_n"]:
+            fig = plt.figure(figsize=figsize)
+            ax = fig.add_subplot(sharex=axs[0])
+            figs.append(fig)
+            axs.append(ax)
+        ax = axs[info["ax_n"]]
+        plot_kwargs = info
+        plot_kwargs.pop("ax_n")
+        ax.plot(dates, backtest.data[key], label=key, **plot_kwargs)
+        ax.legend(loc="best")
+
+    # make the dates axes pretty
+    for a in axs:
+        a.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
+        for label in a.get_xticklabels(which='major'):
+            label.set(rotation=30, horizontalalignment='right')
+    
+    for f in figs:
+        f.tight_layout()

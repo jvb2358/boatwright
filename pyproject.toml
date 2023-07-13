@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "QuantPyle"
+version = "0.0.1"
+authors = [
+  { name="Jonathan Van Blarcum", email="jvb2358@gmail.com" },
+]
+description = "A python package for developing, backtesting, optimizing and executing automated trading strategies"
+readme = "README.md"
+requires-python = ">=3.7"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[project.urls]
+"Homepage" = "https://github.com/jvb2358/QuantPyle"
+"Bug Tracker" = "https://github.com/jvb2358/QuantPyle/issues"

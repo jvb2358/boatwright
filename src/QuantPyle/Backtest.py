@@ -35,11 +35,12 @@ class Backtest():
             print("Backtest.initialize_data()")
         
         # calculate the indicator signals:
-        self.strategy.calculate_signals(self.data)
+        self.data = self.strategy.calculate_signals(self.data) # this should update the self.data dataframe with any new signals.
         
         # delete the prequisite data, ensurings that dataframe only has 'good' data:
         self.data.drop(index=range(self.strategy.calc_prerequisite_data_length()), inplace=True)
         self.data.reset_index(drop=True, inplace=True)
+        self.strategy.df = self.data
         
         # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
         self.broker.reset()
@@ -72,7 +73,7 @@ class Backtest():
             self.broker.step(row)
 
             # 2. check stragey for any new orders
-            new_orders = self.strategy.step(index)
+            new_orders = self.strategy.step(index, row)
 
             # 3. in the event of new orders, place the order with the broker
             if new_orders is not None:

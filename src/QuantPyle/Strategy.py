@@ -35,6 +35,13 @@ class Strategy(ABC):
         :param data: dataframe of timestamp open high low close volume 
         """
         pass
+    
+    @abstractmethod
+    def step(self, index, row):
+        """
+        step by step
+        """
+        pass
 
     @abstractmethod
     def plot_info(self):

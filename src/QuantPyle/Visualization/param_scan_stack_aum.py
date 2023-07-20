@@ -39,8 +39,8 @@ def param_scan_stack_aum(PS:ParameterScan, figsize=(8,5)):
 
         mplcursors.cursor(line, hover=mplcursors.HoverMode.Transient).connect("add", display_line_info)
     
-    dates = [dt.datetime.fromtimestamp(ts) for ts in PS.data["timestamp"]]
-    buy_and_hold = (PS.broker.starting_aum / PS.data["close"].iloc[0]) * PS.data["close"]
+    dates = [dt.datetime.fromtimestamp(ts) for ts in bt.data["timestamp"]]
+    buy_and_hold = (PS.broker.starting_aum / bt.data["close"].iloc[0]) * bt.data["close"]
     ax.plot(dates, buy_and_hold, label="buy & hold", color="black")
 
     fig.colorbar(cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, label="final aum")

@@ -4,7 +4,7 @@ import matplotlib.dates as mdates
 import datetime as dt
 
 
-def plot_backtest(backtest:Backtest, figsize=(8,5)):
+def plot_backtest(backtest:Backtest, figsize=(7.5,4)):
     
     dates = [dt.datetime.fromtimestamp(ts) for ts in backtest.data["timestamp"]]
     figs = []
@@ -43,15 +43,16 @@ def plot_backtest(backtest:Backtest, figsize=(8,5)):
     ax.set_ylabel(f"close price [{backtest.broker.quote_symbol}]")
 
     # buy / sells markers
+    
     buy_orders = [order for order in backtest.orders if order.side=="BUY" and order.status=="FILLED"]
     buy_dates = [dt.datetime.fromtimestamp(order.time_closed) for order in buy_orders]
     buy_prices = [order.info["avg_price"] for order in buy_orders]
-    ax.scatter(buy_dates, buy_prices, color="lime", label="buy")
+    ax.scatter(buy_dates, buy_prices, color="lime", marker="^", label="buy", zorder=5, alpha=0.75)
 
-    sell_orders = [order for order in backtest.orders if order.side=="SELL"]
+    sell_orders = [order for order in backtest.orders if order.side=="SELL" and order.status=="FILLED"]
     sell_dates = [dt.datetime.fromtimestamp(order.time_closed) for order in sell_orders]
     sell_prices = [order.info["avg_price"] for order in sell_orders]
-    ax.scatter(sell_dates, sell_prices, color="red", label="sell")
+    ax.scatter(sell_dates, sell_prices, color="red", marker="v", label="sell", zorder=5, alpha=0.75)
     ax.legend(loc="best")
 
     # plot any additional signals as specified by the strategy
@@ -71,7 +72,9 @@ def plot_backtest(backtest:Backtest, figsize=(8,5)):
     for a in axs:
         a.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
         for label in a.get_xticklabels(which='major'):
-            label.set(rotation=30, horizontalalignment='right')
+            label.set(rotation=20, horizontalalignment='right')
     
     for f in figs:
         f.tight_layout()
+    
+    return axs

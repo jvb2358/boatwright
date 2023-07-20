@@ -52,6 +52,8 @@ class ActiveOptimization(Strategy):
         # start loop with enough data 'behind' to run first optimization
         i = self.calc_prerequisite_data_length()
         while i < len(self.df):
+            if self.debug: print( f"active opt calc signals step: {i} of {len(self.df)}")
+
             # optimize parameters when timestamp is a multiple of opt_period (should work for backtest and live execution)
             if self.df["timestamp"].iloc[i] % (self.opt_period * step_size) == 0:
                 optimal_parameters = self.optimize(i)
@@ -66,7 +68,7 @@ class ActiveOptimization(Strategy):
             # generate data_slice
             slice_start = i - self.strategy.calc_prerequisite_data_length()
             slice_length = self.opt_period
-            if i+slice_length > len(self.df): slice_length = len(self.df) - i # protect against going beyond data length
+            if i+slice_length >= len(self.df): slice_length = len(self.df) - i# protect against going beyond data length
             slice_end = i + slice_length
             data_slice = copy.deepcopy(self.df.iloc[slice_start:slice_end])
             data_slice.reset_index(drop=True, inplace=True)
@@ -80,7 +82,6 @@ class ActiveOptimization(Strategy):
             for param, val in self.strategy.p.items():
                 data_slice[param] = pd.Series([val] * len(data_slice))
                 
-
             # if necessary, add new columns to self.df
             if not len(data_slice.columns) == len(self.df.columns):
                 for c in data_slice.columns:

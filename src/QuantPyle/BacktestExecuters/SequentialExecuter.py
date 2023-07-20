@@ -1,5 +1,4 @@
 from .BacktestExecuter import BacktestExecuter
-import json
 
 class SequentialExecuter(BacktestExecuter):
     """
@@ -12,6 +11,7 @@ class SequentialExecuter(BacktestExecuter):
         i = 0
         for bt in backtests:
             i += 1
-            if verbose: print(f"backtest {i} of {len(backtests)}")
+            if verbose: print(f"backtest {i} of {len(backtests)}", end="\r")
             bt.run()
+        if verbose: print("\n")
         

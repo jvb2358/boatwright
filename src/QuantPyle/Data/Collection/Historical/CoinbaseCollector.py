@@ -32,7 +32,7 @@ class CoinbaseCollector(Collector):
         for chunk in time_chunks:
             print(chunk)
             response = self.CB.get_product_candles(product_id, chunk["start"], chunk["end"], granularity="ONE_MINUTE")
-            print(response)
+            # print(response)
             df = pd.DataFrame(response["candles"])
             df.rename(columns={'start': 'timestamp'}, inplace=True)
             df[["timestamp","open", "high", "low", "close", "volume"]] = df[["timestamp","open", "high", "low", "close", "volume"]].apply(pd.to_numeric)

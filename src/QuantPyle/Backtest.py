@@ -45,19 +45,25 @@ class Backtest():
         # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
         self.broker.reset()
 
-    def run(self):
+    def run(self, verbose=False):
         """
         Execute the backtest
         """
         if self.debug: print("Backtest.run()")
-
+        
+        if verbose: print("Calulcating Signals")
         self.initialize_data()
         aum = []
         quote_amount = []
         base_amount = []
 
         # --------------------- Loop through data rows -----------------------
+        if verbose: print("Starting Backtest \n")
         for index, row in self.data.iterrows():
+
+            if index >= len(self.data):
+                print("Uh ohhhhh")
+                print(self.data)
 
             # progress info:
             if self.progress_function is not None:
@@ -66,8 +72,8 @@ class Backtest():
                     state='PROGRESS',
                     meta={'current': (index + 1), 'total': len(self.data.index)}
                 )
-            if self.debug:
-                print('current: ', index + 1, ', total: ', len(self.data.index))
+            if verbose:
+                print('current: ', index + 1, ', total: ', len(self.data.index), end="\r")
 
             # 1. broker triggers any pending orders, cancels expired orders etc, then updates aum
             self.broker.step(row)
@@ -92,6 +98,7 @@ class Backtest():
             base_amount.append(self.broker.base_amount)
             
         # --------------------- End Loop through data rows -----------------------
+        
 
         self.data["aum"] = aum
         self.data["quote_amount"] = quote_amount
@@ -104,7 +111,7 @@ class Backtest():
                 meta=None
             )
         
-        if self.debug:  print("COMPLETED BACKTEST")
+        if verbose: print("\nCompleted Backtest")
     
     def check_open_orders(self):
         """

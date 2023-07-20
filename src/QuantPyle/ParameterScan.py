@@ -76,6 +76,10 @@ class ParameterScan():
 
             # update strategy parameters
             for param_key, param_value in params.items():
+                # common to use np.arange, or np.linspace... so offer some protection against these non json serializable datatypes
+                if isinstance(param_value, np.integer): param_value = int(param_value)
+                if isinstance(param_value, np.floating): param_value = float(param_value)
+                if isinstance(param_value, np.ndarray): param_value = param_value.tolist()
                 s.p[param_key] = param_value
 
             bt = Backtest(broker=br, strategy=s, data=self.data)

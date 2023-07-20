@@ -95,6 +95,7 @@ class DatabaseInterface():
         for i in range(len(list_of_index_breaks)-1):
             start_dex = list_of_index_breaks[i]
             end_dex = list_of_index_breaks[i+1]
+            if start_dex == end_dex: continue # protect against a 0 length chunk
             chunks.append(data.iloc[start_dex:end_dex])
         
         if self.debug:
@@ -293,6 +294,7 @@ class DatabaseInterface():
         intervals = ["year","month","day","hour","min"]
         assert(interval_unit in intervals),"DatabaseInterface.load(): interval_unit must be [\"year\",\"month\",\"day\",\"hour\",\"min\"]"
         
+        prerequisite_data_length = int(prerequisite_data_length) # handle if int is bases as a np.int
         if prerequisite_data_length > 0:
             start = self.calc_prerequisite_start(start, prerequisite_data_length, interval_unit)
 

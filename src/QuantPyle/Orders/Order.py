@@ -6,6 +6,7 @@ from datetime import datetime
 class Order(ABC):
     """
     general class for order types
+    https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders#:~:text=A%20limit%20order%20is%20an,the%20limit%20price%20or%20higher.
 
     :note:
         The expected lifecycle for an order is:
@@ -21,7 +22,7 @@ class Order(ABC):
         self.side = side.upper() # buy, sell
         assert (self.side in ["BUY", "SELL"]), f"invalid order.side: {self.side}, must be \"BUY\" or \"SELL\""
         self.type = type.upper()  # market, stop, limit, stop_limit
-        assert (self.type in ["MARKET", "STOP", "LIMIT", "STOP_LIMIT"]),f"invalid order.type: {self.type}, must be one of MARKET, STOP, LIMIT, STOP_LIMIT"
+        assert (self.type in ["MARKET", "STOP", "LIMIT"]),f"invalid order.type: {self.type}, must be one of \"MARKET\", \"LIMIT\", \"STOP\""
         self.configuration = configuration  # dict of order type details
         self.time_opened = time_opened
         self.time_closed = None
@@ -62,64 +63,77 @@ class Order(ABC):
         print(order_dict)
 
 
-class marketOrder(Order):
+class MarketOrder(Order):
     """
     Market Order
-    https://www.investopedia.com/terms/m/marketorder.asp
+    
+    :param base_symbol: i.e. BTC or AAPL
+    :param side: "BUY" or "SELL"
+    :param time_opened: when the order is created
+    :param size: amount of base asset to be bought or sold
+    :param frac: alternative to size, 0-1 indicating the fractional amount of the base asset to be bought or sold
+    :param order_id: unique identifier for the order, defaults to random uuid
     """
     def __init__(self, base_symbol:str, side:str, time_opened:datetime, size:float=None, frac:float=1, order_id:str=None):
         if size is not None: configuration = {"size": size}
         elif frac is not None: configuration = {"frac": frac}
         super().__init__(base_symbol, side, "market", configuration, time_opened, order_id=order_id)
 
-class limitOrder(Order):
+class LimitOrder(Order):
     """
-    Limit Order
-    https://www.investopedia.com/terms/l/limitorder.asp
+    Limit orders execute trades at the specified price or better. They may not execute immediately. 
+
+    :param base_symbol: i.e. BTC or AAPL
+    :param side: "BUY" or "SELL"
+    :param limit_price: price which asset is bought or sold for
+    :param time_opened: when the order is created
+    :param time_in_force: either "gtc" good till close, or a a datetime object, indicating gtd good till date
+    :param size: amount of base asset to be bought or sold
+    :param frac: alternative to size, 0-1 indicating the fractional amount of the base asset to be bought or sold
+    :param order_id: unique identifier for the order, defaults to random uuid
     """
-    def __init__(self, base_symbol:str, side:str, limit_price:float, time_opened:datetime, time_in_force, size:float=None, frac:float=1, order_id:str=None):
+    def __init__(self, base_symbol:str, side:str, limit_price:float, time_opened:datetime, time_in_force="gtc", size:float=None, frac:float=1, order_id:str=None):
         if size is not None: configuration = {"size": size}
         elif frac is not None: configuration = {"frac": frac}
         configuration["limit_price"] = limit_price
         configuration["time_in_force"] = time_in_force
         super().__init__(base_symbol, side, "limit", configuration, time_opened, order_id=order_id)
+    
+    def triggered(self, open, high, low, close, volume):
+        """
+        A method for BacktestBroker to check if limit order would execute at the given OHLCV bar
+        """
+        avg = (open+high+low+close)/4
+        if self.side == "BUY":
+            # limit buys execute at the limit price or lower
+            # so triggers when limit price is greater than avg(OHLC)
+            return self.configuration["limit_price"] > avg
+        elif self.side == "SELL":
+            # limit sells execute at the limit price or higher
+            # so triggers when limit price is less than avg(OHLC)
+            return self.configuration["limit_price"] < avg
 
+class StopOrder(Order):
+    """
+    Stop orders are executed once the price of an asset hits the target price
 
-
-
-class stopOrder(Order):
-    # an order composed of a target_price and an order
-    # the passed order will trigger when the price exceeds the target price (above or below depending on order side)
-    def __init__(self, order, target_price=None, target_percent=None, less_than=True):
-        if target_price is not None:
-            # directly specify the stop price in quote currency to trigger the order
-            configuration = {
-                "order": order,
-                "target_price": target_price,
-                "less_than": less_than
-            }
-        elif target_percent is not None:
-            # specify % change of from the current price to trigger the order
-            # configuration["target_price"] is set by the broker when order is placed
-            configuration = {
-                "order": order,
-                "target_percent": target_percent,
-                "less_than": less_than
-            }
+    :param order: the market or limit order to be executed at the target price
+    :param target_price: the target price which the order will be executed
+    :param less_than: if True, than order executes when price dips below, else, when price rises above the target price
+    """
+    def __init__(self, order:Order, target_price:float=None, less_than:bool=True):
+        configuration = {
+            "order": order,
+            "target_price": target_price,
+            "less_than": less_than
+        }
         super().__init__(base_symbol=order.base_symbol, side=order.side, type="stop", configuration=configuration)
 
-    def triggered(self, price):
+    def triggered(self, close):
+        """
+        A method for BacktestBroker to check if stop order would be triggered at the given close price
+        """
         if self.configuration["less_than"]:
-            return price <= self.configuration["target_price"]
+            return close <= self.configuration["target_price"]
         else:
-            return price >= self.configuration["target_price"]
-
-
-class closeOutOrder(Order):
-    def __init__(self, base_symbol):
-        sell_order = marketOrder(base_symbol, side="SELL", size=None, frac=1)
-        configuration = {
-            "sell_order": sell_order,
-        }
-        super().__init__(base_symbol, side="SELL", type="CLOSE_OUT", configuration=configuration, time_in_force="gtc")
-
+            return close >= self.configuration["target_price"]

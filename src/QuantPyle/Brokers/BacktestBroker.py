@@ -29,7 +29,7 @@ class BacktestBroker(Broker):
     
     def step(self, data_row):
         """
-        actions on each 'step' through the backtest
+        actions on each 'step' through a backtest
         """
         self.open = data_row["open"]
         self.high = data_row["high"]
@@ -47,27 +47,11 @@ class BacktestBroker(Broker):
     
     def update_open_orders(self):
         """
-        check each order in self.pending_orders to see if any are triggered by the new price
+        Try placing open orders to see if any are triggered by the new bar prices
         """
         open_orders = [order for order_id, order in self.orders.items() if order.status == "OPEN"]
         for order in open_orders:
-            if order.type == "STOP":
-                if order.triggered(self.close):
-                    self.place_order(order.configuration["order"])
-                    # triggered_orders.append(order["configuration"]["order"])
-                    self.pending_orders.remove(order)
-                    order.status = order.configuration["order"].status
-                    return order
-
-            elif order.type == "LIMIT":
-                # need to make limit orders still... bummer
-                pass
-        return None
-        # if not triggered_orders:
-        #     # empty list --> no triggered orders, return None
-        #     return None
-        # else:
-        #     return triggered_orders
+            self.place_order(order)
     
     """
     For market, limit, stop limit order, each method returns an order info dictionary as::
@@ -84,43 +68,36 @@ class BacktestBroker(Broker):
             }
     """
 
-    def market_order(self, order_id, base_symbol, side, size):
+    def market_order(self, order:MarketOrder):
         """
         place market order
         """ 
 
-        # create an order for the Broker's order list
-        broker_order = marketOrder(base_symbol, side, time_opened=self.time, size=size)
-
-        
-
-        side = side.upper()
-        if side == "BUY":
+        if order.side == "BUY":
             # simple model for what avg price will be:
             price = self.low + (0.5 + self.slippage) * (self.high - self.low)
 
             # size = quote_size i.e. USD
-            product_info = self.get_product_info(base_symbol)
+            if "frac" in order.configuration.keys():
+                order.configuration["size"] = order.configuration["frac"] * self.quote_amount
+            size = order.configuration["size"]
+
+            product_info = self.get_product_info(order.base_symbol)
             base_increment = float(product_info["base_size_increment"])
             bought_base_amount = base_increment * int((size / price) / base_increment)
             cost = bought_base_amount * price
             fee = self.taker_fee * cost
             if (cost+fee) > self.quote_amount:
                 # insufficient funds, fail the order
-                response = {
-                    "order_id": broker_order.order_id,
-                    "order_success": False,
-                    "reason": "insufficient quote amount"
-                }
-                broker_order.status = "FAILED"
-                broker_order.info = {"reason":"insufficient quote amount"}
+                order.status = "FAILED"
+                order.info = {"reason":"insufficient quote amount"}
             else:
                 self.quote_amount = self.quote_amount - cost - fee
                 self.base_amount = self.base_amount + bought_base_amount
-                broker_order.status = "FILLED"
+                order.status = "FILLED"
 
                 fill_info = {
-                    "order_id": broker_order.order_id,
+                    "order_id": order.order_id,
                     "status": "FILLED",
                     "time_opened": self.time,
                     "time_closed": self.time,
@@ -129,36 +106,29 @@ class BacktestBroker(Broker):
                     "avg_price": price,
                     "fee": fee
                 }
-                broker_order.info = fill_info
-
-                response = {
-                    "order_id": broker_order.order_id,
-                    "order_success": True,
-                    "reason": "success"
-                }
+                order.info = fill_info
                 
-        elif side == "SELL":
+        elif order.side == "SELL":
             # simple model for what avg price will be:
             price = self.low + (0.5 - self.slippage) * (self.high - self.low)
 
             # size = base_size i.e. if selling BTC-USD base size is in BTC
+            if "frac" in order.configuration.keys():
+                order.configuration["size"] = order.configuration["frac"] * self.base_amount
+            size = order.configuration["size"]
+
             cost = size * price
             fee = self.taker_fee * cost
             if size > self.base_amount:
                 # insufficent base amount error
-                response = {
-                    "order_id": broker_order.order_id,
-                    "order_success": False,
-                    "reason": "insufficient base amount"
-                }
-                broker_order.status = "FAILED"
-                broker_order.info = {"reason":"insufficient base amount"}
+                order.status = "FAILED"
+                order.info = {"reason":"insufficient base amount"}
             else:
                 self.base_amount = self.base_amount - size
                 self.quote_amount = self.quote_amount + cost-fee
-                broker_order.status = "FILLED"
+                order.status = "FILLED"
                 fill_info = {
-                    "order_id": broker_order.order_id,
+                    "order_id": order.order_id,
                     "status": "FILLED",
                     "time_opened": self.time,
                     "time_closed": self.time,
@@ -167,55 +137,104 @@ class BacktestBroker(Broker):
                     "avg_price": price,
                     "fee": fee
                 }
-                broker_order.info = fill_info
+                order.info = fill_info
 
-                response = {
-                    "order_id": broker_order.order_id,
-                    "order_success": True,
-                    "reason": "success"
-                }
-        else:
-            # raise an error
-            print("side must be BUY or SELL")
-            return None
+        order.time_closed = self.time
+        self.orders[order.order_id] = order
 
-        broker_order.time_closed = self.time
-        self.orders[broker_order.order_id] = broker_order
-        return response
 
-    def limit_order(self, order_id, base_symbol, side, size, limit_price, end_date, post_only):
+    def limit_order(self, order:LimitOrder):
         """
         place limit order
         """
-        if side == "BUY":
-            # create an order for the Broker's order list
-            broker_order = limit_order(base_symbol, side, time_opened=self.time, size=size)
 
-        elif side == "SELL":
-            broker_order = limit_order(base_symbol, side, time_opened=self.time, size=size)
-        return None
+        if not order.triggered(self.open, self.high, self.low, self.close, self.volume):
+            # order not triggered, just leave it be
+            return None
 
-    def stop_limit_order(self, order_id, base_symbol, side, size, stop_price, limit_price, stop_direction, end_date):
+        price = order.configuration["limit_price"]
+        if order.side == "BUY":
+            # size = quote_size i.e. USD
+            if "frac" in order.configuration.keys():
+                order.configuration["size"] = order.configuration["frac"] * self.quote_amount
+            size = order.configuration["size"]
+
+            product_info = self.get_product_info(order.base_symbol)
+            base_increment = float(product_info["base_size_increment"])
+            bought_base_amount = base_increment * int((size / price) / base_increment)
+            cost = bought_base_amount * price
+            fee = self.maker_fee * cost
+            if (cost+fee) > self.quote_amount:
+                # insufficient funds, fail the order
+                order.status = "FAILED"
+                order.info = {"reason":"insufficient quote amount"}
+            else:
+                self.quote_amount = self.quote_amount - cost - fee
+                self.base_amount = self.base_amount + bought_base_amount
+                order.status = "FILLED"
+
+                fill_info = {
+                    "order_id": order.order_id,
+                    "status": "FILLED",
+                    "time_opened": order.time_opened,
+                    "time_closed": self.time,
+                    "completion_percentage": 100,
+                    "filled_size": bought_base_amount,
+                    "avg_price": price,
+                    "fee": fee
+                }
+                order.info = fill_info
+        
+        elif order.side == "SELL":
+            # size = base_size i.e. if selling BTC-USD base size is in BTC
+            if "frac" in order.configuration.keys():
+                order.configuration["size"] = order.configuration["frac"] * self.base_amount
+            size = order.configuration["size"]
+
+            cost = size * price
+            fee = self.maker_fee * cost
+            if size > self.base_amount:
+                # insufficent base amount error
+                order.status = "FAILED"
+                order.info = {"reason":"insufficient base amount"}
+            else:
+                self.base_amount = self.base_amount - size
+                self.quote_amount = self.quote_amount + cost-fee
+                order.status = "FILLED"
+                fill_info = {
+                    "order_id": order.order_id,
+                    "status": "FILLED",
+                    "time_opened": order.time_opened,
+                    "time_closed": self.time,
+                    "completion_percentage": 100,
+                    "filled_size": size,
+                    "avg_price": price,
+                    "fee": fee
+                }
+                order.info = fill_info
+        order.time_closed = self.time
+
+    def stop_order(self, order:StopOrder):
         """
         place stop limit order
         """
-        pass
+        if order.triggered(self.close):
+            order.order.time_opened = self.time
+            self.place_order(order.order)
+            order.status = "FILLED"
+            fill_info = {
+                "stop_order_id": order.order_id,
+                "triggered_order_id": order.order.order_id,
+                "status": "FILLED",
+                "time_opened": order.time_opened,
+                "time_closed": self.time,
+            }
+            order.info = fill_info
+            order.time_closed = self.time
 
     def get_order_info(self, order_id):
         """
         returns order info, corresponding the to order status. i.e. filled order info will have avg_price, cost, fee, filled size etc
-        returns order info::
-
-            order_info = {
-                "order_id": order_status["order_id"],
-                "status": order_status["status"],
-                "time_opened": ,
-                "time_closed": ,
-                "completion_percentage": order_status["completion_percentage"],
-                "filled_size": order_status["filled_size"],
-                "avg_price": order_status["average_filled_price"],
-                "fee": order_status["total_fees"]
-            }
         """
         return self.orders[order_id].info
 

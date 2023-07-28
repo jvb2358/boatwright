@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 import os
 import json
+from ..Orders import *
 
 
 class Broker():
@@ -20,64 +21,37 @@ class Broker():
             self.secret_key = auth_data[broker_name]["secret"]
         self.quote_symbol = quote_symbol
     
-    def place_order(self, order):
-        # takes an order (see Orders.Orders.py) and the current price
-        # reads order type side etc, and places the appropriate order 
-        # adds any broker response to order.info 
+    def place_order(self, order:Order):
+        """
+        handles the order according to its type, MARKET, LIMIT or STOP
+        """
+        if not order.order_id in self.orders.keys():
+            self.orders[order.order_id] = order # add order to broker objects dictionary of orders
 
-        if order.type == "MARKET" and order.side == "BUY":
-            if "frac" in order.configuration.keys():
-                # buy with given fration of available base amount
-                order.configuration["size"] = self.calc_quote_size(base_symbol=order.base_symbol, quote_symbol=self.quote_symbol, frac=order.configuration["frac"])
-            order.info = self.market_order(order.order_id, order.base_symbol, order.side, order.configuration["size"])
-
-        elif order.type == "MARKET" and order.side == "SELL":
-            if "frac" in order.configuration.keys():
-                # sell with given fration of available product amount
-                order.configuration["size"] = self.calc_base_size(base_symbol=order.base_symbol, quote_symbol=self.quote_symbol, frac=order.configuration["frac"])
-                
-            order.info = self.market_order(order.order_id, order.base_symbol, order.side, order.configuration["size"])
-
-        elif order.type == "LIMIT" and order.side == "BUY":
-            order.info = self.limit_order(order.order_id, order.base_symbol, order.side, size, limit_price, end_date, post_only)
-
-        elif order.type == "LIMIT" and order.side == "SELL":
-            order.info = self.limit_order(order.order_id, order.base_symbol, order.side, order.size, limit_price, end_date, post_only)
-
+        # pass the order to the appropriate broker method
+        if order.type == "MARKET":
+           self.market_order(order)
+        elif order.type == "LIMIT":
+            self.limit_order(order)
         elif order.type == "STOP":
-            if "target_percent" in order.configuration.keys():
-                order.configuration["target_price"] = price * order.configuration["target_percent"] / 100
-            order.info = self.stop_order(order)
-        
-        if order.info["order_success"] is False:
-            order.status = "FAILED"
-
-    """
-    For market, limit, stop limit order, each method returns an order info dictionary as::
-
-        order_info = {
-                "order_id": order_response["order_id"],
-                "order_success": order_response["success"],  # Note: This is the success of the coinbase recieving a correct post_order api call, NOT the succesful fulfillment of the order 
-                "response": order_response["success_response" or "error_reponse"],  # details why an order succeeded or failed etc
-            }
-    """
+            self.stop_order(order)
 
     @abstractmethod
-    def market_order(self, order_id, base_symbol, side, size):
+    def market_order(self, order:MarketOrder):
         """
         place market order
         """
         pass
 
     @abstractmethod
-    def limit_order(self, order_id, base_symbol, side, size, limit_price, end_date, post_only):
+    def limit_order(self, order:LimitOrder):
         """
         place limit order
         """
         pass
 
     @abstractmethod
-    def stop_limit_order(self, order_id, base_symbol, side, size, stop_price, limit_price, stop_direction, end_date):
+    def stop_order(self, order:StopOrder):
         """
         place stop limit order
         """

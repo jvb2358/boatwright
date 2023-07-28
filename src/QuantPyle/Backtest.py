@@ -86,7 +86,7 @@ class Backtest():
                 for order in new_orders:
                     order.product_id = self.product_id
                     self.broker.place_order(order)
-                    self.orders.append(order)
+                    # self.orders.append(order)
             
             # 4. query the broker for updates on open orders
             # Note: strategies can maintain the list of orders if desired, and, on step, can handle order failures etc

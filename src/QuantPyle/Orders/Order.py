@@ -10,11 +10,11 @@ class Order(ABC):
 
     :note:
         The expected lifecycle for an order is:
-        1. A strategy creates an order (say when a buy is triggered)
+        1. A strategy creates an order (for example when a buy is triggered)
         2. A backtest or live execution process receives the order/s, and passes them to a broker
         3. The broker will process the order accordingly:
             if its a live execution the broker will reformat the order into the cooresponding API call to a live broker
-            if its a backtest, this will "execute" the order based on the BacktestBroker order type logics
+            if its a backtest, this will "execute" the order based on the BacktestBroker order type logic
     """
 
     def __init__(self, base_symbol:str, side:str, type:str, configuration:dict, time_opened:datetime, time_in_force:str="gtc", order_id:str=None):
@@ -22,7 +22,7 @@ class Order(ABC):
         self.side = side.upper() # buy, sell
         assert (self.side in ["BUY", "SELL"]), f"invalid order.side: {self.side}, must be \"BUY\" or \"SELL\""
         self.type = type.upper()  # market, stop, limit, stop_limit
-        assert (self.type in ["MARKET", "STOP", "LIMIT"]),f"invalid order.type: {self.type}, must be one of \"MARKET\", \"LIMIT\", \"STOP\""
+        assert (self.type in ["MARKET", "LIMIT", "STOP"]),f"invalid order.type: {self.type}, must be one of \"MARKET\", \"LIMIT\", \"STOP\""
         self.configuration = configuration  # dict of order type details
         self.time_opened = time_opened
         self.time_closed = None
@@ -87,7 +87,7 @@ class LimitOrder(Order):
     :param side: "BUY" or "SELL"
     :param limit_price: price which asset is bought or sold for
     :param time_opened: when the order is created
-    :param time_in_force: either "gtc" good till close, or a a datetime object, indicating gtd good till date
+    :param time_in_force: either "gtc" good till cancelled, or a datetime object, indicating gtd good till date
     :param size: amount of base asset to be bought or sold
     :param frac: alternative to size, 0-1 indicating the fractional amount of the base asset to be bought or sold
     :param order_id: unique identifier for the order, defaults to random uuid
@@ -101,7 +101,7 @@ class LimitOrder(Order):
     
     def triggered(self, open, high, low, close, volume):
         """
-        A method for BacktestBroker to check if limit order would execute at the given OHLCV bar
+        Checks if limit order would execute at the given OHLCV bar
         """
         avg = (open+high+low+close)/4
         if self.side == "BUY":
@@ -120,18 +120,21 @@ class StopOrder(Order):
     :param order: the market or limit order to be executed at the target price
     :param target_price: the target price which the order will be executed
     :param less_than: if True, than order executes when price dips below, else, when price rises above the target price
+    :param time_opened: when the order is created
+    :param time_in_force: either "gtc" good till cancelled, or a datetime object, indicating gtd good till date
+    :param order_id: unique identifier for the order, defaults to random uuid
     """
-    def __init__(self, order:Order, target_price:float=None, less_than:bool=True):
+    def __init__(self, order:Order, target_price:float, less_than:bool, time_opened:datetime, time_in_force="gtc", order_id:str=None):
         configuration = {
             "order": order,
             "target_price": target_price,
             "less_than": less_than
         }
-        super().__init__(base_symbol=order.base_symbol, side=order.side, type="stop", configuration=configuration)
+        super().__init__(base_symbol=order.base_symbol, side=order.side, type="stop", configuration=configuration, time_opened=time_opened, time_in_force=time_in_force, order_id=order_id)
 
     def triggered(self, close):
         """
-        A method for BacktestBroker to check if stop order would be triggered at the given close price
+        Checks if stop order would be triggered for the given close price
         """
         if self.configuration["less_than"]:
             return close <= self.configuration["target_price"]

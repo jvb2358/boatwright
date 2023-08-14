@@ -36,7 +36,7 @@ class BacktestBroker(Broker):
         self.low = data_row["low"]
         self.close = data_row["close"]
         self.volume = data_row["volume"]
-        self.time = data_row["timestamp"]
+        self.time = data_row["datetime"]
 
         self.update_open_orders()
         self.get_aum()
@@ -51,7 +51,20 @@ class BacktestBroker(Broker):
         """
         open_orders = [order for order_id, order in self.orders.items() if order.status == "OPEN"]
         for order in open_orders:
-            self.place_order(order)
+            if order.time_opened == self.time:
+                # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic. 
+                continue
+            elif order.expired(self.time):
+                order.status = "FAILED"
+                order.info = {
+                    "order_id": order.order_id,
+                    "status": "FAILED",
+                    "time_opened": order.time_opened,
+                    "time_closed": self.time,
+                    "reason": "expired"
+                }
+            else:
+                self.place_order(order)
     
     """
     For market, limit, stop limit order, each method returns an order info dictionary as::
@@ -99,7 +112,7 @@ class BacktestBroker(Broker):
                 fill_info = {
                     "order_id": order.order_id,
                     "status": "FILLED",
-                    "time_opened": self.time,
+                    "time_opened": order.time_opened,
                     "time_closed": self.time,
                     "completion_percentage": 100,
                     "filled_size": bought_base_amount,
@@ -130,7 +143,7 @@ class BacktestBroker(Broker):
                 fill_info = {
                     "order_id": order.order_id,
                     "status": "FILLED",
-                    "time_opened": self.time,
+                    "time_opened": order.time_opened,
                     "time_closed": self.time,
                     "completion_percentage": 100,
                     "filled_size": size,
@@ -219,12 +232,14 @@ class BacktestBroker(Broker):
         place stop limit order
         """
         if order.triggered(self.close):
-            order.order.time_opened = self.time
-            self.place_order(order.order)
+            order.configuration["order"].time_opened = self.time
+            self.place_order(order.configuration["order"])
+            # This might not be right, but I'm considering the stop order "filled" once it hits the target price.
+            # if this is a stop limit order, the limit order may not execute immediately
             order.status = "FILLED"
             fill_info = {
                 "stop_order_id": order.order_id,
-                "triggered_order_id": order.order.order_id,
+                "triggered_order_id": order.configuration["order"].order_id,
                 "status": "FILLED",
                 "time_opened": order.time_opened,
                 "time_closed": self.time,

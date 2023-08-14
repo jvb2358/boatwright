@@ -1,9 +1,9 @@
-from  QuantPyle import Strategy
-from QuantPyle.Orders.Order import marketOrder
+from QuantPyle import Strategy
+from QuantPyle.Orders.Order import MarketOrder
 
 class MACD(Strategy):
     """
-    A simple Moving Average Convergance Divergance (MACD) strategy
+    Moving Average Convergance Divergance (MACD) strategy
     """
 
     def __init__(self, fast_period:int=7, slow_period:int=14, base_symbol:str="BTC", strategy_id="example_MACD"):
@@ -24,14 +24,14 @@ class MACD(Strategy):
     
     def step(self, index, row):
         trigger = row["trigger"]
-        timestamp = row["timestamp"]
+        datetime = row["datetime"]
 
         new_orders = []
         if trigger == 1:
-            buy_order = marketOrder(base_symbol=self.base_symbol, side="BUY", time_opened=timestamp, frac=0.95)
+            buy_order = MarketOrder(base_symbol=self.base_symbol, side="BUY", time_opened=datetime, frac=0.95)
             new_orders.append(buy_order)
         if trigger == -1:
-            sell_order = marketOrder(base_symbol=self.base_symbol, side="SELL", time_opened=timestamp, frac=1)
+            sell_order = MarketOrder(base_symbol=self.base_symbol, side="SELL", time_opened=datetime, frac=1)
             new_orders.append(sell_order)
         return new_orders
     

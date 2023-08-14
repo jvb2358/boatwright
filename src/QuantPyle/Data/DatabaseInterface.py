@@ -279,7 +279,7 @@ class DatabaseInterface():
     
     def load(self, symbol:str, start:datetime.date, end:datetime.date, prerequisite_data_length:int=0, interval:int=1, interval_unit:str="min"):
         """
-        load data from the database
+        load data from the 'database' and returns it as a pd.Dataframe with columns [timestamp, datetime, open, high, low, close, volume]
 
         :param product_id: i.e BTC-USD
         :param start: start date of data to collect
@@ -366,6 +366,7 @@ class DatabaseInterface():
                 data_chunk = pd.DataFrame.from_dict(data_chunk)
             data = pd.concat([data, data_chunk])
         data.reset_index(inplace=True, drop=True)
+        data["datetime"] = pd.Series([datetime.datetime.fromtimestamp(t) for t in data["timestamp"]])
 
         # need to add resample for intervals still... 
 

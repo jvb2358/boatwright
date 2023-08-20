@@ -9,8 +9,8 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 
 # 1. define the strategy and broker model, load data
-s = MACD(fast_period=0, slow_period=0, base_symbol="BTC") # note that the parameters will be overwritten for each iteration of the parameter scan
 br = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
+s = MACD(fast_period=0, slow_period=0, broker=br, base_symbol="BTC") # note that the parameters will be overwritten for each iteration of the parameter scan
 
 start = datetime(year=2023, month=7, day=8, hour=0, minute=0)
 end = datetime(year=2023, month=7, day=9, hour=0, minute=0)
@@ -29,7 +29,7 @@ parameters_sets = generate_parameter_combinations(scan)
 parameters_sets = [p for p in parameters_sets if (p["fast_period"] < p["slow_period"])]
 
 # 3. declare the parameter scan, initialize data, and run
-parameter_scan = ParameterScan(strategy=s, scan=parameters_sets, broker=br, data=data)
+parameter_scan = ParameterScan(strategy=s, scan=parameters_sets, data=data)
 parameter_scan.make_backtests() # creates a backtest for each parameter combination
 parameter_scan.set_backtests_data() # set the data for each backtest, correcting for different prerequisite data lengths
 parameter_scan.run(verbose=True)

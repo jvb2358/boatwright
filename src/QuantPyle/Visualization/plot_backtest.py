@@ -16,9 +16,9 @@ def plot_backtest(backtest:Backtest, figsize=(7.5,4)):
     axs.append(ax)
     
     ax.plot(dates, backtest.data["aum"], label="aum", color="blue")
-    buy_and_hold = (backtest.broker.starting_aum / backtest.data["close"].iloc[0]) * backtest.data["close"]
+    buy_and_hold = (backtest.strategy.broker.starting_aum / backtest.data["close"].iloc[0]) * backtest.data["close"]
     ax.plot(dates, buy_and_hold, label="buy & hold", color="black")
-    ax.set_ylabel(backtest.broker.quote_symbol)
+    ax.set_ylabel(backtest.strategy.broker.quote_symbol)
     ax.legend(loc="best")
     fig.tight_layout()
 
@@ -29,7 +29,7 @@ def plot_backtest(backtest:Backtest, figsize=(7.5,4)):
     axs.append(ax)
     quote_fraction = backtest.data["quote_amount"] / backtest.data["aum"]
     base_fraction = backtest.data["base_amount"] * backtest.data["close"] / backtest.data["aum"]
-    ax.plot(dates, quote_fraction, color="black", label=backtest.broker.quote_symbol)
+    ax.plot(dates, quote_fraction, color="black", label=backtest.strategy.broker.quote_symbol)
     ax.plot(dates, base_fraction, color="blue", label=backtest.product_id)
     ax.set_ylabel("fraction")
     ax.legend(loc="best")
@@ -40,16 +40,16 @@ def plot_backtest(backtest:Backtest, figsize=(7.5,4)):
     figs.append(fig)
     axs.append(ax)
     ax.plot(dates, backtest.data["close"], label=backtest.product_id, color="black")
-    ax.set_ylabel(f"close price [{backtest.broker.quote_symbol}]")
+    ax.set_ylabel(f"close price [{backtest.strategy.broker.quote_symbol}]")
 
     # buy / sells markers
-    buy_orders = [o for id, o in backtest.broker.orders.items() if o.side=="BUY" and o.status=="FILLED" and not o.type == "STOP"]
-    buy_dates = [dt.datetime.fromtimestamp(order.time_closed) for order in buy_orders]
+    buy_orders = [o for id, o in backtest.strategy.broker.orders.items() if o.side=="BUY" and o.status=="FILLED" and not o.type == "STOP"]
+    buy_dates = [order.time_closed for order in buy_orders]
     buy_prices = [order.info["avg_price"] for order in buy_orders]
     ax.scatter(buy_dates, buy_prices, color="lime", marker="^", label="buy", zorder=5, alpha=0.75)
 
-    sell_orders = [o for id, o in backtest.broker.orders.items() if o.side=="SELL" and o.status=="FILLED" and not o.type == "STOP"]
-    sell_dates = [dt.datetime.fromtimestamp(order.time_closed) for order in sell_orders]
+    sell_orders = [o for id, o in backtest.strategy.broker.orders.items() if o.side=="SELL" and o.status=="FILLED" and not o.type == "STOP"]
+    sell_dates = [order.time_closed for order in sell_orders]
     sell_prices = [order.info["avg_price"] for order in sell_orders]
     ax.scatter(sell_dates, sell_prices, color="red", marker="v", label="sell", zorder=5, alpha=0.75)
     ax.legend(loc="best")

@@ -14,6 +14,6 @@ class PercentProfit(PerformanceMetric):
         profit % = 100 * (final_aum - starting_aum) / starting_aum
         """
         final_aum = backtest.data["aum"].iloc[-1]
-        profit = final_aum - backtest.broker.starting_aum
-        return 100 * profit / backtest.broker.starting_aum
+        profit = final_aum - backtest.strategy.broker.starting_aum
+        return 100 * profit / backtest.strategy.broker.starting_aum
 

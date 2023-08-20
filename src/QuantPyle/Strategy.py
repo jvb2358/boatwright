@@ -1,3 +1,4 @@
+from .Brokers.Broker import Broker
 from decimal import *
 import pandas as pd
 import numpy as np
@@ -14,9 +15,10 @@ class Strategy(ABC):
     :param strategy_id: optional strategy ID, defaults to the class name
     """
 
-    def __init__(self, base_symbol:str, strategy_id=None):
+    def __init__(self, base_symbol:str, broker:Broker, strategy_id=None):
         self.p = {} 
         self.base_symbol = base_symbol
+        self.broker = broker
         if strategy_id is None: self.strategy_id = self.__class__.__name__
         else: self.strategy_id = strategy_id
     

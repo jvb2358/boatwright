@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 br = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0.1, quote_symbol="USD")
 
 # 2. set the strategy, and the parameter scan to run periodically
-macd = MACD(fast_period=1, slow_period=1, base_symbol="BTC")
+macd = MACD(fast_period=1, slow_period=1, broker=br, base_symbol="BTC")
 
 scan = {
     "fast_period": [10,20,30,40,50],
@@ -20,7 +20,7 @@ scan = {
 }
 parameters_sets = generate_parameter_combinations(scan)
 parameters_sets = [p for p in parameters_sets if (p["fast_period"] < p["slow_period"])]
-ps = ParameterScan(strategy=macd, scan=parameters_sets, broker=br, data=None)
+ps = ParameterScan(strategy=macd, scan=parameters_sets, data=None)
 ps.make_backtests()
 
 
@@ -34,7 +34,7 @@ end = datetime(year=2023, month=5, day=1, hour=23, minute=5)
 data = DB.load(symbol=strategy.base_symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), interval=1, interval_unit="min")
 
 # 5. run the backtest
-backtest = Backtest(broker=br, strategy=strategy, data=data, debug=True)
+backtest = Backtest(strategy=strategy, data=data, debug=True)
 backtest.run(verbose=True)
 
 # analyze results

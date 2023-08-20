@@ -1,7 +1,6 @@
 from QuantPyle.Data.DatabaseInterface import DatabaseInterface
 from QuantPyle.Backtest import Backtest
 from QuantPyle.Brokers import BacktestBroker
-from QuantPyle.Visualization.plot_backtest import plot_backtest
 from marketOrderMACD import MarketMACD
 from limitOrderMACD import LimitMACD
 from stopOrderMACD import StopMACD
@@ -55,7 +54,6 @@ for backtest in [marketBacktest, limitBacktest, stopBacktest]:
     ax.scatter(buy_dates, buy_prices, color=color, marker="^", label=None, zorder=5, alpha=0.75)
 
     sell_orders = [o for id, o in backtest.broker.orders.items() if o.side=="SELL" and o.status=="FILLED" and not o.type == "STOP"]
-    # sell_dates = [dt.datetime.fromtimestamp(order.time_closed) for order in sell_orders]
     sell_dates = [order.time_closed for order in sell_orders]
     sell_prices = [order.info["avg_price"] for order in sell_orders]
     ax.scatter(sell_dates, sell_prices, color=color, marker="v", label=None, zorder=5, alpha=0.75)

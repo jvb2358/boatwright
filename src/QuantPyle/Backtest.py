@@ -18,16 +18,14 @@ class Backtest():
     :param data: candlestick data
     """
 
-    def __init__(self, broker:BacktestBroker, strategy:Strategy, data:pd.DataFrame, task_id=None, progress_function=None, debug=False):
-        self.broker = broker
+    def __init__(self, strategy:Strategy, data:pd.DataFrame, task_id=None, progress_function=None, debug=False):
         self.strategy = strategy
-        self.product_id = f"{self.strategy.base_symbol}-{self.broker.quote_symbol}"
+        self.product_id = f"{self.strategy.base_symbol}-{self.strategy.broker.quote_symbol}"
         self.data = data
         if task_id is None: task_id = uuid.uuid4().hex  # unique identifier
         self.task_id = task_id
         self.progress_function = progress_function
         self.debug = debug
-        self.orders = []
     
     def initialize_data(self):
         """load data, and calculate strategy signals. trim prerequisite data after."""
@@ -43,7 +41,7 @@ class Backtest():
         self.strategy.df = self.data
         
         # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
-        self.broker.reset()
+        self.strategy.broker.reset()
 
     def run(self, verbose=False):
         """
@@ -76,26 +74,15 @@ class Backtest():
                 print('current: ', index + 1, ', total: ', len(self.data.index), end="\r")
 
             # 1. broker triggers any pending orders, cancels expired orders etc, then updates aum
-            self.broker.step(row)
+            self.strategy.broker.step(row)
 
-            # 2. check stragey for any new orders
-            new_orders = self.strategy.step(index, row)
+            # 2. strategy triggers any new orders, and places them with the broker
+            self.strategy.step(index, row)
 
-            # 3. in the event of new orders, place the order with the broker
-            if new_orders is not None:
-                for order in new_orders:
-                    order.product_id = self.product_id
-                    self.broker.place_order(order)
-                    # self.orders.append(order)
-            
-            # 4. query the broker for updates on open orders
-            # Note: strategies can maintain the list of orders if desired, and, on step, can handle order failures etc
-            self.check_open_orders()
-
-            # 5. update data aum
-            aum.append(self.broker.get_aum())
-            quote_amount.append(self.broker.quote_amount)
-            base_amount.append(self.broker.base_amount)
+            # 3. update data aum
+            aum.append(self.strategy.broker.get_aum())
+            quote_amount.append(self.strategy.broker.quote_amount)
+            base_amount.append(self.strategy.broker.base_amount)
             
         # --------------------- End Loop through data rows -----------------------
         
@@ -112,15 +99,3 @@ class Backtest():
             )
         
         if verbose: print("\nCompleted Backtest")
-    
-    def check_open_orders(self):
-        """
-        checks each open order with broker to check if its been filled, cancelled etc
-        """
-        open_orders = [order for order in self.orders if order.status == "OPEN"]
-        for order in open_orders:
-            # Note: potential future bug, may execeed broker API rate limit calling get_order_status too quickly
-            order.info = self.broker.get_order_info(order.info["order_id"])
-            order.status = order.info["status"]
-            if order.status != "OPEN":
-                order.time_closed = order.info["time_closed"]

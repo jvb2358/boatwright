@@ -6,12 +6,12 @@ import copy
 
 class ActiveOptimization(Strategy):
     """
-    Every "opt_period" number of bars, run a parameter scan to determine the new "optimal" strategy parameters
+    Every "opt_period" number of bars, run a parameter scan to determine the new optimal strategy parameters
 
     in the future, we will generalize Active Optimization to take, instead of parameter scan, a generalized "optimization" object
     """
     def __init__(self, strategy:Strategy, parameter_scan:ParameterScan, opt_period:int, opt_length:int, debug=False):
-        super().__init__(strategy.base_symbol, "Actively Optimized: "+strategy.strategy_id)
+        super().__init__(strategy.base_symbol, strategy.broker, "Actively Optimized: "+strategy.strategy_id)
         self.strategy = strategy
         assert (parameter_scan.backtests is not None), "ActiveOptimization: parameter_scan must have backtests defined"
         self.parameter_scan = parameter_scan
@@ -29,7 +29,7 @@ class ActiveOptimization(Strategy):
 
         # get the recent data to use for the optimization
         length = self.opt_length + self.parameter_scan.calc_prerequisite_data_length()
-        opt_data = self.df[["timestamp", "open", "high", "low", "close", "volume"]].iloc[(index-length):index]
+        opt_data = self.df[["timestamp", "datetime", "open", "high", "low", "close", "volume"]].iloc[(index-length):index]
         opt_data.reset_index(drop=True, inplace=True)
 
         # run the parameter scan

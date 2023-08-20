@@ -10,16 +10,6 @@ import mplcursors
 import json
 
 
-def percent_profit(bt:Backtest):
-    final_aum = bt.data["aum"].iloc[-1]
-    profit = final_aum - bt.broker.starting_aum
-    return 100 * profit / bt.broker.starting_aum
-
-def percent_profit(bt:Backtest):
-    final_aum = bt.data["aum"].iloc[-1]
-    profit = final_aum - bt.broker.starting_aum
-    return 100 * profit / bt.broker.starting_aum
-
 def param_scan_1D(parameter_scan:ParameterScan, parameter:str, performance_metric:PerformanceMetric):
     """
     scatter plot of param vs metric_func

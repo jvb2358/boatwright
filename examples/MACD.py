@@ -1,4 +1,6 @@
 from QuantPyle import Strategy
+from QuantPyle.Brokers.Broker import Broker
+from QuantPyle.Brokers.BacktestBroker import BacktestBroker
 from QuantPyle.Orders.Order import MarketOrder
 
 class MACD(Strategy):
@@ -6,8 +8,8 @@ class MACD(Strategy):
     Moving Average Convergance Divergance (MACD) strategy
     """
 
-    def __init__(self, fast_period:int=7, slow_period:int=14, base_symbol:str="BTC", strategy_id="example_MACD"):
-        super().__init__(base_symbol, strategy_id)
+    def __init__(self, fast_period:int=7, slow_period:int=14, base_symbol:str="BTC", broker:Broker=BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD"), strategy_id="example_MACD"):
+        super().__init__(base_symbol, broker, strategy_id)
         self.p["fast_period"] = fast_period
         self.p["slow_period"] = slow_period
 
@@ -26,14 +28,12 @@ class MACD(Strategy):
         trigger = row["trigger"]
         datetime = row["datetime"]
 
-        new_orders = []
         if trigger == 1:
             buy_order = MarketOrder(base_symbol=self.base_symbol, side="BUY", time_opened=datetime, frac=0.95)
-            new_orders.append(buy_order)
+            self.broker.place_order(buy_order)
         if trigger == -1:
             sell_order = MarketOrder(base_symbol=self.base_symbol, side="SELL", time_opened=datetime, frac=1)
-            new_orders.append(sell_order)
-        return new_orders
+            self.broker.place_order(sell_order)
     
     def plot_info(self):
         info = {

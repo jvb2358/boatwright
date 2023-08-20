@@ -1,5 +1,4 @@
 from .Strategy import Strategy
-from .Brokers.BacktestBroker import BacktestBroker
 from .Backtest import Backtest
 from .BacktestExecuters.BacktestExecuter import BacktestExecuter
 from .BacktestExecuters.SequentialExecuter import SequentialExecuter
@@ -60,10 +59,9 @@ class ParameterScan():
     **Methods**
     """
 
-    def __init__(self, strategy:Strategy, scan:list, broker:BacktestBroker, data:pd.DataFrame, executer:BacktestExecuter=SequentialExecuter()):
+    def __init__(self, strategy:Strategy, scan:list, data:pd.DataFrame, executer:BacktestExecuter=SequentialExecuter()):
         self.strategy = strategy
         self.scan = scan
-        self.broker = broker
         self.data = data
         self.executer = executer
     
@@ -72,7 +70,7 @@ class ParameterScan():
         for params in self.scan:
             # ensure we arent editing the same objects over and over:
             s = copy.deepcopy(self.strategy) 
-            br = copy.deepcopy(self.broker)
+            # br = copy.deepcopy(self.broker)
 
             # update strategy parameters
             for param_key, param_value in params.items():
@@ -82,7 +80,8 @@ class ParameterScan():
                 if isinstance(param_value, np.ndarray): param_value = param_value.tolist()
                 s.p[param_key] = param_value
 
-            bt = Backtest(broker=br, strategy=s, data=self.data)
+            # bt = Backtest(broker=br, strategy=s, data=self.data)
+            bt = Backtest(strategy=s, data=self.data)
             self.backtests.append(bt)
     
     def set_backtests_data(self, data=None):

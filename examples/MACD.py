@@ -8,8 +8,8 @@ class MACD(Strategy):
     Moving Average Convergance Divergance (MACD) strategy
     """
 
-    def __init__(self, fast_period:int=7, slow_period:int=14, base_symbol:str="BTC", broker:Broker=BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD"), strategy_id="example_MACD"):
-        super().__init__(base_symbol, broker, strategy_id)
+    def __init__(self, fast_period:int=7, slow_period:int=14, symbol:str="BTC", broker:Broker=BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD"), strategy_id="example_MACD"):
+        super().__init__(symbol, broker, strategy_id)
         self.p["fast_period"] = fast_period
         self.p["slow_period"] = slow_period
 

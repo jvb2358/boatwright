@@ -6,8 +6,15 @@ from ..Orders import *
 
 class Broker():
     """
-    standardized class of broker interactions (make orders, check order, check accounts etc)
+    standardized class of broker interactions (place orders, check order, check accounts etc)
     In this way strategies backtesting and live execution can be made independant of the broker
+
+    Different brokers offer different functionality, particuarily in the types of orders and how order are processed. QuantiPy attempts to offer as many 
+
+    broker functionality:
+    orders: market, limit, stop and trailing_stop 
+        time_in_force = good till cancelled "gtc", good till date "gtd", good till close "gtcl"
+
     """
 
     def __init__(self, key=None, secret_key=None, broker_name=None, quote_symbol:str="USD"):
@@ -21,20 +28,8 @@ class Broker():
             self.secret_key = auth_data[broker_name]["secret"]
         self.quote_symbol = quote_symbol
     
-    def place_order(self, order:Order):
-        """
-        handles the order according to its type, MARKET, LIMIT or STOP
-        """
-        if not order.order_id in self.orders.keys():
-            self.orders[order.order_id] = order # add order to broker objects dictionary of orders
-
-        # pass the order to the appropriate broker method
-        if order.type == "MARKET":
-           self.market_order(order)
-        elif order.type == "LIMIT":
-            self.limit_order(order)
-        elif order.type == "STOP":
-            self.stop_order(order)
+    @abstractmethod
+    def step(self, ):
 
     @abstractmethod
     def market_order(self, order:MarketOrder):
@@ -56,6 +51,21 @@ class Broker():
         place stop limit order
         """
         pass
+
+    def place_order(self, order:Order):
+        """
+        handles the order according to its type, MARKET, LIMIT or STOP
+        """
+        if not order.order_id in self.orders.keys():
+            self.orders[order.order_id] = order # add order to broker objects dictionary of orders
+
+        # pass the order to the appropriate broker method
+        if order.type == "MARKET":
+           self.market_order(order)
+        elif order.type == "LIMIT":
+            self.limit_order(order)
+        elif order.type == "STOP":
+            self.stop_order(order)
 
     @abstractmethod
     def get_order_info(self, order_id):

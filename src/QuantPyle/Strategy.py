@@ -11,13 +11,14 @@ class Strategy(ABC):
     """
     Strategy class
 
-    :param base_symbols: list of symbols being to be traded by the strategy, i.e. ["AAPL"] or ["BTC", "ETH"]
+    :param symbol: symbol being to be traded by the strategy, i.e. "AAPL" or "BTC"
+    :param broker: a BacktestBroker or 
     :param strategy_id: optional strategy ID, defaults to the class name
     """
 
-    def __init__(self, base_symbol:str, broker:Broker, strategy_id=None):
+    def __init__(self, symbol:str, broker:Broker, strategy_id=None):
         self.p = {} 
-        self.base_symbol = base_symbol
+        self.symbol = symbol
         self.broker = broker
         if strategy_id is None: self.strategy_id = self.__class__.__name__
         else: self.strategy_id = strategy_id

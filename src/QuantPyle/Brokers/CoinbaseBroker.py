@@ -8,8 +8,8 @@ class CoinbaseBroker(Broker):
     Coinbase Broker interface
     """
 
-    def __init__(self, broker_api_key=None, broker_api_secret_key=None, broker_name=None, debug=False):
-        super().__init__(key=broker_api_key, secret_key=broker_api_secret_key, broker_name=broker_name)
+    def __init__(self, broker_api_key=None, broker_api_secret_key=None, broker_name=None, quote_symbol="USD", debug=False):
+        super().__init__(key=broker_api_key, secret_key=broker_api_secret_key, broker_name=broker_name, quote_symbol=quote_symbol)
         self.CB = CB.CoinbaseAdvanced(api_key=self.key, api_secret=self.secret_key, debug=debug)
         self.debug = debug
 

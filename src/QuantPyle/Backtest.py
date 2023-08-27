@@ -20,7 +20,7 @@ class Backtest():
 
     def __init__(self, strategy:Strategy, data:pd.DataFrame, task_id=None, progress_function=None, debug=False):
         self.strategy = strategy
-        self.product_id = f"{self.strategy.base_symbol}-{self.strategy.broker.quote_symbol}"
+        self.product_id = f"{self.strategy.symbol}-{self.strategy.broker.quote_symbol}"
         self.data = data
         if task_id is None: task_id = uuid.uuid4().hex  # unique identifier
         self.task_id = task_id

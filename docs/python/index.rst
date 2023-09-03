@@ -9,6 +9,7 @@ QuantPyle
     parameter_scan
     active_optimization
     BacktestExecuters/index
+    External_Interfaces/index
     Brokers/index
     Data/index
     Orders/index

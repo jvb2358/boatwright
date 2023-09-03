@@ -1,8 +1,4 @@
-# from decimal import *
-# import os
-from .Brokers import BacktestBroker
 from .Strategy import Strategy
-from .Data import DatabaseInterface
 import numpy as np
 import pandas as pd
 import uuid
@@ -16,6 +12,7 @@ class Backtest():
     :param broker: broker
     :param strategy: strategy
     :param data: candlestick data
+    :param debug: boolean toggle to print debugging information
     """
 
     def __init__(self, strategy:Strategy, data:pd.DataFrame, task_id=None, progress_function=None, debug=False):

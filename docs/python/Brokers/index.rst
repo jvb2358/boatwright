@@ -6,6 +6,7 @@ Brokers
 
     backtest
     coinbase
+    alpaca
     broker_APIs/index.rst
 
 .. automodule:: src.QuantPyle.Brokers.Broker

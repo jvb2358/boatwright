@@ -4,6 +4,7 @@ import json
 from Broker import Broker
 from ..Orders import *
 from broker_APIs.Alpaca_Trading_API import AlpacaTrading
+from ..config import config_data
 
 
 class AlpacaBroker(Broker):
@@ -12,13 +13,22 @@ class AlpacaBroker(Broker):
     """
 
     def __init__(self, key:str=None, secret_key:str=None, broker_name:str=None, quote_symbol:str="USD", paper:bool=True, debug=False):
+        if broker_name is not None:
+            key = config_data[broker_name]["key"]
+            secret_key = config_data[broker_name]["secret"]
         super().__init__(key=key, secret_key=secret_key, broker_name=broker_name, quote_symbol=quote_symbol)
         self.alpaca = AlpacaTrading(api_key=self.key, api_secret=self.secret_key, paper=paper, debug=debug)
         self.debug = debug
+    
+    def update_aum(self):
+        account_response = self.alpaca.retrieve_account()
+        self.quote_amount = account_response["cash"]
+        self.aum = account_response["equity"]
+        return self.aum
 
     def step(self, data_row):
         """
-        actions on each 'step', 
+        actions on each 'step'
         """
         self.open = data_row["open"]
         self.high = data_row["high"]
@@ -28,13 +38,29 @@ class AlpacaBroker(Broker):
         self.time = data_row["datetime"]
 
         self.update_open_orders()
-        self.get_aum()
+        self.update_aum()
+    
+    def handle_time_in_force(self, time_in_force):
+        if time_in_force == "gtc":
+            return "gtc"
+        elif time_in_force == "gfd":
+            return "day"
+        elif type(time_in_force) == datetime:
+            # Alpaca does not support good till date. instead it is handled locally by monitoring open orders on each step
+            return "gtc"
         
     def market_order(self, order:MarketOrder):
         """
         place market order
         """
-        response = self.alpaca.post_order(symbol=order.base_symbol, side=order.side, type="market", time_in_force="gtc", notional="5")
+        if "frac" in order.configuration.keys()
+            if order.side == "BUY":
+                order.configuration["size"] = order.configuration["frac"] * self.
+            elif order.side == "SELL":
+                order.configuration["size"] = 
+        
+
+        response = self.alpaca.post_order(symbol=order.base_symbol, side=order.side, type="market", time_in_force=self.handle_time_in_force(order.time_in_force), notional="5")
         print(response)
         order_id = response["id"]
         
@@ -72,14 +98,15 @@ class AlpacaBroker(Broker):
         """
         pass
 
-    @abstractmethod
     def get_product_info(self, base_symbol):
         """
-        returns product info as::
+        """
+        asset_info = self.alpaca.get_asset_by_id(base_symbol)
 
-            product_info = {
-                "base_symbol": response["base_symbol"],
-                "price": response["price"],
+
+        product_info = {
+                "base_symbol": asset_info["symbol"],
+                "price": asset["price"],
                 "volume": response["volume_24h"],
                 "base": response["base_display_symbol"],
                 "base_size_increment": response["base_increment"],
@@ -90,24 +117,24 @@ class AlpacaBroker(Broker):
                 "min_quote_size": response["quote_min_size"],
                 "max_quote_size": response["quote_max_size"],
             }
-        """
-        pass
-    
-    @abstractmethod
-    def get_aum(self):
-        pass
+        
 
-    @abstractmethod
     def get_account_balance(self, base_symbol):
         """
-        returns user account info for the specified base_symbol (i.e. how much BTC does user have)::
-
-            account_info = {
-                "available_balance": account_response["available_balance"]["value"],
-                "currency": account_response["available_balance"]["currency"]
-            }
+        returns user account info for the specified base_symbol (i.e. how much BTC user has)::
         """
-        pass
+        asset_response = self.alpaca.get_an_open_position(base_symbol)
+        if "code" in asset_response.keys():
+            if asset_response["message"] == 'position does not exist':
+                available_balance = 0
+        else:
+            available_balance = asset_response["qty"]
+
+        account_info = {
+                "available_balance": asset_response["qty"],
+                "currency": self.quote_symbol
+            }
+        return account_info
 
     @abstractmethod
     def cancel_order(self, order_id):
@@ -117,29 +144,3 @@ class AlpacaBroker(Broker):
         """
         pass
 
-    def calc_base_size(self, base_symbol, frac=1):
-        """
-        calculates the frac * available_base_amount truncated to base_increment
-        where, if base_symbol=BTC-USD, base_symbol=BTC, quote_symbol=USD
-        """
-        assert (frac >= 0 and frac <= 1),f"frac: {frac} must be between 0 and 1"
-
-        available = float(self.get_account_balance(base_symbol)["available_balance"])
-        product_info = self.get_product_info(base_symbol)
-        base_increment = float(product_info["base_size_increment"])
-        base_size = base_increment * int(frac * available / base_increment)
-        return base_size
-
-    def calc_quote_size(self, base_symbol, quote_symbol, frac=1):
-        """
-        calculates the frac * (available_quote_amount) worth of product truncated to quote_increment
-        where, if base_symbol=BTC-USD, base_symbol=BTC, quote_symbol=USD
-        """
-        assert (frac >= 0 and frac <= 1),f"frac: {frac} must be between 0 and 1"
-
-        base_symbol = base_symbol + "-" + quote_symbol
-        available = float(self.get_account_balance(quote_symbol)["available_balance"])
-        product_info = self.get_product_info(base_symbol)
-        quote_size_increment = float(product_info["quote_size_increment"])
-        quote_size = quote_size_increment * int(frac * available / quote_size_increment)
-        return quote_size

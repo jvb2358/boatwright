@@ -125,6 +125,27 @@ class AlpacaTrading():
         """
         path_url = f"assets/{symbol_or_asset_id}"
         return self.get(path_url)
+
+
+    # -----------------------------------------------------------------------------------
+    # ----------------- POSITIONS -------------------------------------------------------
+    # -----------------------------------------------------------------------------------
+
+    def get_an_open_position(self, symbol_or_asset_id):
+        """
+        Retrieves the account’s open position for the given symbol or assetId.
+        https://docs.alpaca.markets/reference/getopenposition
+        """
+        path_url = f"positions/{symbol_or_asset_id}"
+        return self.get(path_url)
+
+    def get_all_open_positions(self):
+        """
+        Retrieves a list of the account’s open positions
+        https://docs.alpaca.markets/reference/getallopenpositions
+        """
+        path_url = "positions/"
+        return self.get(path_url)
     
     # -----------------------------------------------------------------------------------
     # ----------------- ORDERS ----------------------------------------------------------

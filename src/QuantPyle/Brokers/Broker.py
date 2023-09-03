@@ -2,34 +2,92 @@ from abc import ABC, abstractmethod
 import os
 import json
 from ..Orders import *
+from ..config import config_data
 
 
 class Broker():
     """
     standardized class of broker interactions (place orders, check order, check accounts etc)
-    In this way strategies backtesting and live execution can be made independant of the broker
 
-    Different brokers offer different functionality, particuarily in the types of orders and how order are processed. QuantiPy attempts to offer as many 
+    note::
+        broker functionality:
+        orders: market, limit, stop and trailing_stop 
+            time_in_force = good till cancelled "gtc", good for day "gfd", good till date (indicated by datetime object)
+        accounts: 
 
-    broker functionality:
-    orders: market, limit, stop and trailing_stop 
-        time_in_force = good till cancelled "gtc", good till date "gtd", good till close "gtcl"
-
+    note::
+        Because different brokers offer different functionality, and have distinct API calls, QuantPyle Broker objects are necessary to standardize broker interactions for strategy development, backtesting and execution.
     """
 
     def __init__(self, key=None, secret_key=None, broker_name=None, quote_symbol:str="USD"):
         self.key = key
         self.secret_key = secret_key
         if broker_name is not None:
-            # load from auth_keys
-            auth_file = open(os.path.dirname(__file__) + '/../../../auth_keys.json')
-            auth_data = json.load(auth_file)
-            self.key = auth_data[broker_name]["key"]
-            self.secret_key = auth_data[broker_name]["secret"]
+            key = config_data[broker_name]["key"]
+            secret_key = config_data[broker_name]["secret"]
         self.quote_symbol = quote_symbol
     
     @abstractmethod
-    def step(self, ):
+    def step(self, data_row):
+        """
+        actions on each 'step' through a backtest, or live execution
+        """
+        self.open = data_row["open"]
+        self.high = data_row["high"]
+        self.low = data_row["low"]
+        self.close = data_row["close"]
+        self.volume = data_row["volume"]
+        self.time = data_row["datetime"]
+
+        self.update_open_orders()
+        self.update_aum()
+
+    # ------------------------ ACCOUNTS ------------------------
+    
+    @abstractmethod
+    def update_aum(self):
+        """
+        update values for cash, stock/crypto/forex etc assets, and total aum
+        """
+        pass
+    
+    @abstractmethod
+    def get_account_balance(self, base_symbol):
+        """
+        returns user account info for the specified base_symbol (e.g. how much BTC does user have)::
+
+            account_info = {
+                "available_balance": account_response["available_balance"]["value"],
+                "currency": account_response["available_balance"]["currency"]
+            }
+        """
+        pass
+
+    # ------------------------ ORDERS ------------------------
+    
+    @abstractmethod
+    def update_open_orders(self):
+        """
+        checks open orders to see if order get triggered, or was filled etc
+        """
+        pass
+
+    def place_order(self, order:Order):
+        """
+        handles the order according to its type, MARKET, LIMIT or STOP
+        """
+        if not order.order_id in self.orders.keys():
+            self.orders[order.order_id] = order # add order to broker objects dictionary of orders
+
+        # pass the order to the appropriate broker method
+        if order.type == "MARKET":
+           self.market_order(order)
+        elif order.type == "LIMIT":
+            self.limit_order(order)
+        elif order.type == "STOP":
+            self.stop_order(order)
+        elif order.type == "TRAILING":
+            self.stop_order(order)
 
     @abstractmethod
     def market_order(self, order:MarketOrder):
@@ -48,24 +106,16 @@ class Broker():
     @abstractmethod
     def stop_order(self, order:StopOrder):
         """
-        place stop limit order
+        place stop order
         """
         pass
 
-    def place_order(self, order:Order):
+    @abstractmethod
+    def stop_order(self, order:TrailingOrder):
         """
-        handles the order according to its type, MARKET, LIMIT or STOP
+        place trailing stop order
         """
-        if not order.order_id in self.orders.keys():
-            self.orders[order.order_id] = order # add order to broker objects dictionary of orders
-
-        # pass the order to the appropriate broker method
-        if order.type == "MARKET":
-           self.market_order(order)
-        elif order.type == "LIMIT":
-            self.limit_order(order)
-        elif order.type == "STOP":
-            self.stop_order(order)
+        pass
 
     @abstractmethod
     def get_order_info(self, order_id):
@@ -85,6 +135,16 @@ class Broker():
             }
         """
         pass
+    
+    @abstractmethod
+    def cancel_order(self, order_id):
+        """
+        cancels an open order
+        returns "success" or "fail"
+        """
+        pass
+    
+    # ------------------------ ASSET INFORMATION ------------------------
 
     @abstractmethod
     def get_product_info(self, base_symbol):
@@ -104,30 +164,6 @@ class Broker():
                 "min_quote_size": response["quote_min_size"],
                 "max_quote_size": response["quote_max_size"],
             }
-        """
-        pass
-    
-    @abstractmethod
-    def get_aum(self):
-        pass
-
-    @abstractmethod
-    def get_account_balance(self, base_symbol):
-        """
-        returns user account info for the specified base_symbol (i.e. how much BTC does user have)::
-
-            account_info = {
-                "available_balance": account_response["available_balance"]["value"],
-                "currency": account_response["available_balance"]["currency"]
-            }
-        """
-        pass
-
-    @abstractmethod
-    def cancel_order(self, order_id):
-        """
-        cancels an open order
-        returns "success" or "fail"
         """
         pass
 

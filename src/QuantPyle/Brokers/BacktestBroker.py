@@ -4,17 +4,23 @@ import os
 import json
 import pandas as pd
 import uuid
+from ..config import config_data
 
 class BacktestBroker(Broker):
     """
     Broker class for backtesting, containing models for how different orders would be filled.
     """
 
-    def __init__(self, key=None, secret_key=None, broker_name=None, maker_fee=0.004, taker_fee=0.006, slippage=0.01, quote_symbol="USD", starting_aum=1000):
-        super().__init__(key=key, secret_key=secret_key, broker_name=broker_name, quote_symbol=quote_symbol)
+    def __init__(self, broker_name=None, maker_fee=0.004, taker_fee=0.006, slippage=0.01, quote_symbol="USD", starting_aum=1000):
+        super().__init__(key=None, secret_key=None, broker_name=None, quote_symbol=quote_symbol)
         self.maker_fee = maker_fee
         self.taker_fee = taker_fee
         self.slippage = slippage
+        if broker_name is not None:
+            # retrieve fee and slippage configuration from config_data file
+            self.maker_fee = config_data[broker_name][maker_fee]
+            self.taker_fee = config_data[broker_name][taker_fee]
+            self.slippage = config_data[broker_name][slippage]
         self.starting_aum = starting_aum
         self.reset()
     
@@ -22,26 +28,12 @@ class BacktestBroker(Broker):
         """
         resets product amounts to 0, base amount to starting aum, and aum to starting aum, clears orders
         """
-        self.aum = self.starting_aum
+        self.aum = self.starting_aum 
         self.quote_amount = self.starting_aum # USD
         self.base_amount = 0 # BTC etc
         self.orders = {}
-    
-    def step(self, data_row):
-        """
-        actions on each 'step' through a backtest
-        """
-        self.open = data_row["open"]
-        self.high = data_row["high"]
-        self.low = data_row["low"]
-        self.close = data_row["close"]
-        self.volume = data_row["volume"]
-        self.time = data_row["datetime"]
 
-        self.update_open_orders()
-        self.get_aum()
-
-    def get_aum(self):
+    def update_aum(self):
         self.aum = self.quote_amount + (self.base_amount * self.close)
         return self.aum
     
@@ -246,6 +238,24 @@ class BacktestBroker(Broker):
             }
             order.info = fill_info
             order.time_closed = self.time
+    
+    def trailing_order(self, order:TrailingOrder):
+        """
+        place trailing stop order
+        """
+        if order.triggered(self.close):
+            order.configuration["order"].time_opened = self.time
+            self.place_order(order.configuration["order"])
+            order.status = "FILLED"
+            fill_info = {
+                "stop_order_id": order.order_id,
+                "triggered_order_id": order.configuration["order"].order_id,
+                "status": "FILLED",
+                "time_opened": order.time_opened,
+                "time_closed": self.time,
+            }
+            order.info = fill_info
+            order.time_closed = self.time
 
     def get_order_info(self, order_id):
         """
@@ -321,7 +331,8 @@ class BacktestBroker(Broker):
         cancels an open order
         returns "success" or "fail"
         """
-        pass
+        self.orders[order_id].status = "CANCELLED"
+        return "success"
 
     def calc_base_size(self, base_symbol, quote_symbol, frac=1):
         """

@@ -51,6 +51,10 @@ class Alpaca_Market_Data_API():
 			months = [1,2,3,4,6,12]
 			assert (interval in months), f"Alpaca_Market_Data_API.get_bars(): week interval must be one of {months}"
 		return str(interval) + timeframe
+	
+	# -----------------------------------------------------------------------------------
+    # ----------------- STOCKS ----------------------------------------------------------
+    # -----------------------------------------------------------------------------------
 
 	def get_stock_bars(self, symbols:str, interval:int, timeframe:str, start:datetime=None, end:datetime=None, limit:int=None, adjustment:str=None, asof:date=None, feed:str="iex", currency:str="USD", page_token:str=None):
 		"""
@@ -85,6 +89,10 @@ class Alpaca_Market_Data_API():
 		path_url = "v2/stocks/bars"
 		return self.get(path_url, args)
 	
+	# -----------------------------------------------------------------------------------
+    # ----------------- CRYPTO ----------------------------------------------------------
+    # -----------------------------------------------------------------------------------
+	
 	def get_crypto_bars(self, symbols:str, interval:int, timeframe:str, start:datetime=None, end:datetime=None, limit:int=None, page_token:str=None, loc:str="us"):
 		"""
 		The crypto bars API provides historical aggregates for a list of crypto symbols between the specified dates.
@@ -110,6 +118,10 @@ class Alpaca_Market_Data_API():
 		args.pop("loc", None)
 		return self.get(path_url, args)
 	
+	# -----------------------------------------------------------------------------------
+    # ----------------- FOREX -----------------------------------------------------------
+    # -----------------------------------------------------------------------------------
+	
 	def get_forex_rates(self, currency_pairs:str, timeframe:str="1Min", start:datetime=None, end:datetime=None, limit:int=1000, page_token:str=None):
 		"""
 		Get historical forex rates for the given currency pairs in the given time interval, and at the given timeframe (snapshot frequency).
@@ -130,5 +142,6 @@ class Alpaca_Market_Data_API():
 			args["page_token"] = page_token
 		
 		return self.get(path_url, args)
+
 		
 

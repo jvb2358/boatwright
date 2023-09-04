@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 import uuid
 from datetime import datetime
-
+import queue
+import asyncio
 
 class LiveExecution():
     """
@@ -24,13 +25,36 @@ class LiveExecution():
         if task_id is None: task_id = uuid.uuid4().hex  # unique identifier
         self.task_id = task_id
         self.debug = debug
+        self.stop = False
     
-    def start(self):
+    async def listener(self):
+        """
+        'listens' for data to arive in the datastream queue
+        """
+        while not self.stop:
+            try:
+                # print(self.queue.qsize())
+                bar = await self.queue.get()
+                print("live_execution bar: ", bar)
+                self.queue.task_done()
+            except asyncio.CancelledError:
+                break
+
+    async def start(self):
         """
         get strategy.prerequisite_length of recent data (Data availablity delay is gonna ruin my day)
         start websocket
         """
-        pass
+        self.queue = asyncio.Queue()
+        listener_task = asyncio.create_task(self.listener())
+        datastream_task = asyncio.create_task(self.data_stream.start(self.queue))
+        await asyncio.gather(datastream_task, listener_task)
     
-    def step(self):
-        pass
+    def step(self, bar):
+        """
+        actions on each new bar of data
+        """
+        # 
+        # update small pd.data instance (of size strategy.prequisite length, and just ohlcv)
+        # calculate signals (should just produce 1 new data row)
+        # 

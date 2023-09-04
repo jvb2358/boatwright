@@ -1,5 +1,5 @@
 from . import Broker
-from .broker_APIs import Coinbase_Advanced_API as CB
+from ..External_Interfaces.Coinbase.Coinbase_Advanced_API import CoinbaseAdvanced as CB
 import datetime
 
 

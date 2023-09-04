@@ -1,5 +1,5 @@
 from .Collector import Collector
-from ....Brokers.broker_APIs import Coinbase_Advanced_API as CB
+from ....External_Interfaces.Coinbase.Coinbase_Advanced_API import CoinbaseAdvanced
 from ....config import config_data
 import datetime
 import os
@@ -18,7 +18,7 @@ class CoinbaseCollector(Collector):
         self.quote_symbol = quote_symbol
         key = config_data["COINBASE"]["key"]
         secret_key = config_data["COINBASE"]["secret"]
-        self.CB = CB.CoinbaseAdvanced(api_key=key, api_secret=secret_key, debug=debug)
+        self.CB = CoinbaseAdvanced(api_key=key, api_secret=secret_key, debug=debug)
     
     def collect(self, symbol:str, start:datetime.date, end:datetime.date):
         # check database if data exists

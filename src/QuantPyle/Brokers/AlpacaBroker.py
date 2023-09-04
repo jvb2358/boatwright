@@ -3,7 +3,7 @@ import os
 import json
 from Broker import Broker
 from ..Orders import *
-from broker_APIs.Alpaca_Trading_API import AlpacaTrading
+from ..External_Interfaces.Alpaca.Alpaca_Trading_API import AlpacaTrading
 from ..config import config_data
 
 

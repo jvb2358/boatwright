@@ -23,7 +23,7 @@ class Alpaca_Crypto_wss_client2():
         launch websocket listener
         """
         print("Starting Websocket")
-        self.ws = websocket.WebSocketApp(self.url)
+        # self.ws = websocket.WebSocketApp(self.url)
         self.ws = websocket.WebSocketApp(self.url, on_open=self.on_open, on_message=self.on_message, on_close=self.on_close)
         self.ws.run_forever()
     

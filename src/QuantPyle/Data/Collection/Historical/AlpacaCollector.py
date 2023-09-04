@@ -1,5 +1,5 @@
 from .Collector import Collector
-from .Market_Data_APIs.Alpaca_Market_Data_API import Alpaca_Market_Data_API
+from ....External_Interfaces.Alpaca.Alpaca_Market_Data_API import Alpaca_Market_Data_API
 import datetime
 import os
 import json

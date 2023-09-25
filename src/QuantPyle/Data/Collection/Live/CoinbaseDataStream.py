@@ -3,6 +3,7 @@ from .DataStream import DataStream
 from ....config import config_data
 from datetime import datetime
 import asyncio
+import pandas as pd
 
 class CoinbaseDataStream(DataStream):
     """
@@ -27,16 +28,38 @@ class CoinbaseDataStream(DataStream):
                 print("passing...")
                 return
             
+            
+            # bar = {
+            #     "timestamp": float(candle["start"]),
+            #     "datetime": datetime.fromtimestamp(float(candle["start"])),
+            #     "open": float(candle["open"]),
+            #     "high": float(candle["high"]),
+            #     "low": float(candle["low"]),
+            #     "close": float(candle["close"]),
+            #     "volume": float(candle["volume"]),
+            # }
+
+            # Coinbase websocket defaults to 5 min bars (I think). but pings every 30sec. 
+
+            print(message["timestamp"]) # 2023-09-10T16:38:46.669430677Z
+            # print(message["timestamp"][:-7]+"+00:00")
+
+            dt = datetime.fromisoformat(message["timestamp"][:19])
+            # dt = datetime.strptime(message["timestamp"], format='%Y-%m-%dT%H:%M:%SZ')
+            print(dt)
+            print(dt.timestamp())
             candle = message["events"][0]["candles"][0]
             bar = {
-                "timestamp": float(candle["start"]),
-                "datetime": datetime.fromtimestamp(float(candle["start"])),
-                "open": float(candle["open"]),
-                "high": float(candle["high"]),
-                "low": float(candle["low"]),
-                "close": float(candle["close"]),
-                "volume": float(candle["volume"]),
+                "timestamp": [dt.timestamp()],
+                # "datetime": [datetime.fromtimestamp(float(candle["start"]))],
+                "datetime": [dt],
+                "open": [float(candle["open"])],
+                "high": [float(candle["high"])],
+                "low": [float(candle["low"])],
+                "close": [float(candle["close"])],
+                "volume": [float(candle["volume"])],
             }
+            bar = pd.DataFrame(bar)
             print("bar: ", bar)
             await self.queue.put(bar)
             print("queue size: ", self.queue.qsize())
@@ -44,7 +67,7 @@ class CoinbaseDataStream(DataStream):
             print("WARNING: Coinbase message not handled: ", message)
 
 
-    async def start(self, queue):
+    async def run(self, queue):
         """
         launch websocket
         """

@@ -46,10 +46,10 @@ class CoinbaseAdvanced():
     """
     HTTP/REST Client for Coinbase api v3
 
-    ..note::
+    .. note::
         License Note: 
         Quantyle is not responsible for USER Broker communications or interactions. 
-        Quantyle is providing a Coinbase Rest API for user convenience to facilitate their broker communications, but does not gurantee accuracy.
+        Quantyle is providing a Coinbase Advanced SDK for user convenience to facilitate broker communications.
         By using this library the USER accepts all responsibility for accurate broker communications, including any errors that may be introduced by this interface library.
     """
 
@@ -95,7 +95,7 @@ class CoinbaseAdvanced():
         return response
 
     def format_date(self, date):
-        """Coinbase accepts dates utc isoformat timestamps"""
+        """convert datetime objects to the Coinbase accepted date format: utc isoformat timestamps"""
         # Some outstanding confusion about v3 api datetime format:
         # https://forums.coinbasecloud.dev/t/create-order-request-body/2260/10
         # API actually expects it in the ISO_OFFSET_DATE_TIME format. example: 2022-12-27T04:16:47.571-05:00

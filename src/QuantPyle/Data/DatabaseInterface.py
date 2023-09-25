@@ -13,21 +13,27 @@ class DatabaseInterface():
     """
     collection of methods to read and write to the candles database
 
-    Candle Database Structure:
-    - SOURCE
-        - SYMBOL
-            - YEAR
-                - meta_data.json
-                - MONTH
+    .. note::
+        Candle Database Structure:
+
+        - SOURCE
+            - SYMBOL
+                - YEAR
                     - meta_data.json
-                    - DAY
+                    - MONTH
                         - meta_data.json
-                        - HOUR
+                        - DAY
                             - meta_data.json
-                            - data.csv
+                            - HOUR
+                                - meta_data.json
+                                - data.csv
     """
 
     def __init__(self, source, dir=None, debug=False):
+        """
+        :param source: i.e. Coinbase, Alpaca, yahoo, etc
+        :param dir: directory path 
+        """
         self.source = source
         if dir is None:
             dir = config_data["DATA_DIR"]
@@ -37,7 +43,7 @@ class DatabaseInterface():
         
     def save(self, symbol:str, data:pd.DataFrame):
         """
-        :param source: i.e. Coinbase, Alpaca, yahoo, etc
+        
         :param symbol: i.e BTC or AAPL
         :param data: timestamp, open, high, low, close, volume data
         """

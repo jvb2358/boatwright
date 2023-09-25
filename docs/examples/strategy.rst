@@ -1,3 +1,5 @@
+.. _MACD_example:
+
 Strategy Example
 ================
 

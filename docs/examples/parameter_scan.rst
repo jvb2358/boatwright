@@ -1,3 +1,5 @@
+.. _parameter_scan_example:
+
 Parameter Scan Example
 ======================
 

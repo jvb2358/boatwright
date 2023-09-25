@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 br = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0.1, quote_symbol="USD")
 
 # 2. set the strategy, and the parameter scan to run periodically
-macd = MACD(fast_period=1, slow_period=1, broker=br, base_symbol="BTC")
+macd = MACD(fast_period=1, slow_period=1, broker=br, symbol="BTC")
 
 scan = {
     "fast_period": [10,20,30,40,50],
@@ -31,7 +31,7 @@ strategy = ActiveOptimization(strategy=macd, parameter_scan=ps, opt_period=60, o
 DB = DatabaseInterface(source="COINBASE", debug=False)
 start = datetime(year=2023, month=5, day=1, hour=1, minute=0)
 end = datetime(year=2023, month=5, day=1, hour=23, minute=5)
-data = DB.load(symbol=strategy.base_symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), interval=1, interval_unit="min")
+data = DB.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), interval=1, interval_unit="min")
 
 # 5. run the backtest
 backtest = Backtest(strategy=strategy, data=data, debug=True)

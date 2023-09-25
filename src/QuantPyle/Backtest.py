@@ -74,10 +74,10 @@ class Backtest():
             self.strategy.broker.step(row)
 
             # 2. strategy triggers any new orders, and places them with the broker
-            self.strategy.step(index, row)
+            self.strategy.step(row)
 
-            # 3. update data aum
-            aum.append(self.strategy.broker.get_aum())
+            # 3. update backtest aum data
+            aum.append(self.strategy.broker.aum)
             quote_amount.append(self.strategy.broker.quote_amount)
             base_amount.append(self.strategy.broker.base_amount)
             

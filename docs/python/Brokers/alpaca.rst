@@ -1,3 +1,5 @@
+.. _alpaca_broker:
+
 AlpacaBroker
 ============
 

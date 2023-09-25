@@ -87,7 +87,7 @@ class BacktestBroker(Broker):
                 order.configuration["size"] = order.configuration["frac"] * self.quote_amount
             size = order.configuration["size"]
 
-            product_info = self.get_product_info(order.base_symbol)
+            product_info = self.get_product_info(order.symbol)
             base_increment = float(product_info["base_size_increment"])
             bought_base_amount = base_increment * int((size / price) / base_increment)
             cost = bought_base_amount * price

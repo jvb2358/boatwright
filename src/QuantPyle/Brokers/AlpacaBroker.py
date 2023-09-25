@@ -53,16 +53,17 @@ class AlpacaBroker(Broker):
         """
         place market order
         """
-        if "frac" in order.configuration.keys()
-            if order.side == "BUY":
-                order.configuration["size"] = order.configuration["frac"] * self.
-            elif order.side == "SELL":
-                order.configuration["size"] = 
+        pass
+        # if "frac" in order.configuration.keys():
+        #     if order.side == "BUY":
+        #         order.configuration["size"] = order.configuration["frac"] * self.
+        #     elif order.side == "SELL":
+        #         order.configuration["size"] = 
         
 
-        response = self.alpaca.post_order(symbol=order.base_symbol, side=order.side, type="market", time_in_force=self.handle_time_in_force(order.time_in_force), notional="5")
-        print(response)
-        order_id = response["id"]
+        # response = self.alpaca.post_order(symbol=order.base_symbol, side=order.side, type="market", time_in_force=self.handle_time_in_force(order.time_in_force), notional="5")
+        # print(response)
+        # order_id = response["id"]
         
 
     @abstractmethod

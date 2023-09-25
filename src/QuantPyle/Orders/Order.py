@@ -5,7 +5,7 @@ from datetime import datetime
 
 class Order(ABC):
     """
-    :param symbol: i.e. BTC or AAPL
+    :param symbol: e.g. "BTC" or "AAPL"
     :param side: "BUY" or "SELL"
     :param type: "MARKET", "LIMIT", "STOP", or "TRAILING"
     :param configuration: dict indicating order details according to order type
@@ -62,23 +62,23 @@ class MarketOrder(Order):
     """
     Market Order
     
-    :param base_symbol: i.e. BTC or AAPL
+    :param symbol: i.e. BTC or AAPL
     :param side: "BUY" or "SELL"
     :param time_opened: when the order is created
     :param size: amount of base asset to be bought or sold
     :param frac: alternative to size, 0-1 indicating the fractional amount of the base asset to be bought or sold
     :param order_id: unique identifier for the order, defaults to random uuid
     """
-    def __init__(self, base_symbol:str, side:str, time_opened:datetime, size:float=None, frac:float=1, order_id:str=None):
+    def __init__(self, symbol:str, side:str, time_opened:datetime, size:float=None, frac:float=1, order_id:str=None):
         if size is not None: configuration = {"size": size}
         elif frac is not None: configuration = {"frac": frac}
-        super().__init__(base_symbol, side, "market", configuration, time_opened, order_id=order_id)
+        super().__init__(symbol, side, "market", configuration, time_opened, order_id=order_id)
 
 class LimitOrder(Order):
     """
     Limit orders execute trades at the specified price or better. They may not execute immediately. 
 
-    :param base_symbol: i.e. BTC or AAPL
+    :param symbol: i.e. BTC or AAPL
     :param side: "BUY" or "SELL"
     :param limit_price: price which asset is bought or sold for
     :param time_opened: when the order is created
@@ -87,12 +87,12 @@ class LimitOrder(Order):
     :param frac: alternative to size, 0-1 indicating the fractional amount of the base asset to be bought or sold
     :param order_id: unique identifier for the order, defaults to random uuid
     """
-    def __init__(self, base_symbol:str, side:str, limit_price:float, time_opened:datetime, time_in_force="gtc", size:float=None, frac:float=1, order_id:str=None):
+    def __init__(self, symbol:str, side:str, limit_price:float, time_opened:datetime, time_in_force="gtc", size:float=None, frac:float=1, order_id:str=None):
         if size is not None: configuration = {"size": size}
         elif frac is not None: configuration = {"frac": frac}
         configuration["limit_price"] = limit_price
         configuration["time_in_force"] = time_in_force
-        super().__init__(base_symbol, side, "limit", configuration, time_opened, order_id=order_id)
+        super().__init__(symbol, side, "limit", configuration, time_opened, order_id=order_id)
     
     def triggered(self, open, high, low, close, volume):
         """
@@ -125,7 +125,7 @@ class StopOrder(Order):
             "target_price": target_price,
             "less_than": less_than
         }
-        super().__init__(base_symbol=order.base_symbol, side=order.side, type="stop", configuration=configuration, time_opened=time_opened, time_in_force=time_in_force, order_id=order_id)
+        super().__init__(symbol=order.symbol, side=order.side, type="stop", configuration=configuration, time_opened=time_opened, time_in_force=time_in_force, order_id=order_id)
 
     def triggered(self, price):
         """
@@ -158,31 +158,31 @@ class TrailingOrder(Order):
             "less_than": less_than,
             "min": min
         }
-        super().__init__(base_symbol=order.base_symbol, side=order.side, type="trailing", configuration=configuration, time_opened=time_opened, time_in_force=time_in_force, order_id=order_id)
+        super().__init__(symbol=order.symbol, side=order.side, type="trailing", configuration=configuration, time_opened=time_opened, time_in_force=time_in_force, order_id=order_id)
         self.min = price
         self.max = price
 
-        def triggered(self, price):
-            # update min and max price
-            if price < self.min: self.min = price
-            if price > self.max: self.max = price
+    def triggered(self, price):
+        # update min and max price
+        if price < self.min: self.min = price
+        if price > self.max: self.max = price
 
-            # check if percent price change triggers order:
-            if self.configuration["min"] is True and self.configuration["less_than"] is True:
-                if 100*(self.min - price)/self.min > self.configuration["target_pct"]: return True
-                else: return False
-
-            elif self.configuration["min"] is True and self.configuration["less_than"] is False:
-                if 100*(price - self.min)/self.min > self.configuration["target_pct"]: return True
-                else: return False
-
-            elif self.configuration["min"] is False and self.configuration["less_than"] is True:
-                if 100*(self.max - price)/self.max > self.configuration["target_pct"]: return True
-                else: return False
-
-            elif self.configuration["min"] is False and self.configuration["less_than"] is False:
-                if 100*(price - self.max)/self.max > self.configuration["target_pct"]: return True
-                else: return False
-            
+        # check if percent price change triggers order:
+        if self.configuration["min"] is True and self.configuration["less_than"] is True:
+            if 100*(self.min - price)/self.min > self.configuration["target_pct"]: return True
             else: return False
+
+        elif self.configuration["min"] is True and self.configuration["less_than"] is False:
+            if 100*(price - self.min)/self.min > self.configuration["target_pct"]: return True
+            else: return False
+
+        elif self.configuration["min"] is False and self.configuration["less_than"] is True:
+            if 100*(self.max - price)/self.max > self.configuration["target_pct"]: return True
+            else: return False
+
+        elif self.configuration["min"] is False and self.configuration["less_than"] is False:
+            if 100*(price - self.max)/self.max > self.configuration["target_pct"]: return True
+            else: return False
+        
+        else: return False
         

@@ -1,7 +1,7 @@
 from QuantPyle import Strategy
-from QuantPyle.Brokers.Broker import Broker
-from QuantPyle.Brokers.BacktestBroker import BacktestBroker
+from QuantPyle.Brokers import Broker, BacktestBroker
 from QuantPyle.Orders.Order import MarketOrder
+from QuantPyle.Indicators import ema, crossover
 
 class MACD(Strategy):
     """
@@ -14,25 +14,24 @@ class MACD(Strategy):
         self.p["slow_period"] = slow_period
 
     def calculate_signals(self, df):
-        self.df = df
-        self.df["fast"] = self.calc_ema(inputs=["close"], period=self.p['fast_period'])
-        self.df["slow"] = self.calc_ema(inputs=["close"], period=self.p['slow_period'])
-        self.df["macd"] = self.df["fast"] - self.df["slow"]
-        self.df["trigger"] = self.calc_crossover(inputs=["macd", 0])
-        return self.df
+        df["fast"] = ema(df["close"], period=self.p['fast_period'])
+        df["slow"] = ema(df["close"], period=self.p['slow_period'])
+        df["macd"] = df["fast"] - df["slow"]
+        df["trigger"] = crossover(df["macd"], 0)
+        return df
     
     def calc_prerequisite_data_length(self):
         return self.p['slow_period']
     
-    def step(self, index, row):
+    def step(self, row):
         trigger = row["trigger"]
         datetime = row["datetime"]
 
         if trigger == 1:
-            buy_order = MarketOrder(base_symbol=self.base_symbol, side="BUY", time_opened=datetime, frac=0.95)
+            buy_order = MarketOrder(symbol=self.symbol, side="BUY", time_opened=datetime, frac=0.95)
             self.broker.place_order(buy_order)
         if trigger == -1:
-            sell_order = MarketOrder(base_symbol=self.base_symbol, side="SELL", time_opened=datetime, frac=1)
+            sell_order = MarketOrder(symbol=self.symbol, side="SELL", time_opened=datetime, frac=1)
             self.broker.place_order(sell_order)
     
     def plot_info(self):

@@ -6,7 +6,8 @@ import datetime as dt
 
 def plot_backtest(backtest:Backtest, figsize=(7.5,4)):
     
-    dates = [dt.datetime.fromtimestamp(ts) for ts in backtest.data["timestamp"]]
+    # dates = [dt.datetime.fromtimestamp(ts) for ts in backtest.data["timestamp"]]
+    dates = backtest.data["datetime"]
     figs = []
     axs = []
 
@@ -20,7 +21,6 @@ def plot_backtest(backtest:Backtest, figsize=(7.5,4)):
     ax.plot(dates, buy_and_hold, label="buy & hold", color="black")
     ax.set_ylabel(backtest.strategy.broker.quote_symbol)
     ax.legend(loc="best")
-    fig.tight_layout()
 
     # Asset 
     fig = plt.figure(figsize=figsize)
@@ -76,4 +76,4 @@ def plot_backtest(backtest:Backtest, figsize=(7.5,4)):
     for f in figs:
         f.tight_layout()
     
-    return axs
+    return figs, axs

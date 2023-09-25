@@ -1,3 +1,5 @@
+.. _coinbase_broker:
+
 CoinbaseBroker
 ==============
 

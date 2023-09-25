@@ -2,3 +2,8 @@ from .ActiveOptimization import *
 from .Backtest import *
 from .ParameterScan import *
 from .Strategy import *
+from .Data import *
+from .Brokers import *
+from .External_Interfaces import *
+from .PerformanceMetrics import *
+from .Visualization import *

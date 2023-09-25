@@ -34,7 +34,7 @@ class DataStream(ABC):
         # self.queue = asyncio.Queue()
     
     @abstractmethod
-    def start(self, queue):
+    def run(self, queue):
         """
         launch websocket
         """

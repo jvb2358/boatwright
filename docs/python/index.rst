@@ -1,17 +1,19 @@
-QuantPyle
-=========
+Modules Reference
+=================
 
 .. toctree::
-    :maxdepth: 5
+    :maxdepth: 2
 
     strategy
     backtest
+    live_execution
     parameter_scan
     active_optimization
-    BacktestExecuters/index
-    External_Interfaces/index
     Brokers/index
-    Data/index
     Orders/index
+    Data/index
+    Indicators/index
     PerformanceMetrics/index
+    External_Interfaces/index
+    BacktestExecuters/index
     Visualization/index

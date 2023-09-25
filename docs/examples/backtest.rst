@@ -1,7 +1,10 @@
+.. _backtest_example:
+
 Backtest Example
 ================
 
-This example executes a backtest of a the example MACD strategy on BTC data
+This example executes a backtest of the :ref:`MACD_example` against BTC data.
+For details regarding how figures were generated see the :ref:`plot_backtest` routine.
 
 **Python source code:** :download:`../../examples/backtest.py`
 

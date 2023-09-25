@@ -9,14 +9,10 @@ class Broker():
     """
     standardized class of broker interactions (place orders, check order, check accounts etc)
 
-    note::
+    .. note::
         broker functionality:
         orders: market, limit, stop and trailing_stop 
-            time_in_force = good till cancelled "gtc", good for day "gfd", good till date (indicated by datetime object)
-        accounts: 
-
-    note::
-        Because different brokers offer different functionality, and have distinct API calls, QuantPyle Broker objects are necessary to standardize broker interactions for strategy development, backtesting and execution.
+        time_in_force: good till cancelled "gtc", good for day "gfd", good till date (indicated by datetime object)
     """
 
     def __init__(self, key=None, secret_key=None, broker_name=None, quote_symbol:str="USD"):
@@ -27,16 +23,16 @@ class Broker():
             secret_key = config_data[broker_name]["secret"]
         self.quote_symbol = quote_symbol
     
-    @abstractmethod
+    # @abstractmethod
     def step(self, data_row):
         """
         actions on each 'step' through a backtest, or live execution
         """
-        self.open = data_row["open"]
-        self.high = data_row["high"]
-        self.low = data_row["low"]
-        self.close = data_row["close"]
-        self.volume = data_row["volume"]
+        self.open = float(data_row["open"])
+        self.high = float(data_row["high"])
+        self.low = float(data_row["low"])
+        self.close = float(data_row["close"])
+        self.volume = float(data_row["volume"])
         self.time = data_row["datetime"]
 
         self.update_open_orders()

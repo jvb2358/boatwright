@@ -1,3 +1,5 @@
+.. _backtest_broker:
+
 BacktestBroker
 ==============
 

@@ -1,3 +1,5 @@
+.. _examples:
+
 Examples
 ========
 
@@ -5,6 +7,8 @@ Examples
    :maxdepth: 5
    
    strategy
+   collect_historical_data
    backtest
+   bollinger_bands
    parameter_scan
    active_optimization

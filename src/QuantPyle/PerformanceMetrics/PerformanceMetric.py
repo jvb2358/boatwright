@@ -3,7 +3,7 @@ from ..Backtest import Backtest
 
 class PerformanceMetric(ABC):
     """
-    parent class for backtest performance metrics i.e. ROI, sharpe and calmer ratios etc
+    parent class for backtest performance metrics e.g. ROI, sharpe, calmer ratio etc
     """
 
     def __init__(self, label:str):

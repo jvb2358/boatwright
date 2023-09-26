@@ -1,9 +1,9 @@
 .. _introduction:
 
-QuantPyle Introduction
-======================
+Introduction
+============
 
-This tutorial first introduces some basic concepts and terminology of automated trading and second the structure and intended usage of the QuantPyle package.
+This page first introduces some basic concepts and terminology of automated trading and second the structure and intended usage of the QuantPyle package.
 
 Brief Introduction to Automated Trading
 ---------------------------------------
@@ -80,7 +80,7 @@ The :ref:`Data <data>` module contains routines for collecting historical market
 Analgous to a :class:`Backtest`, the :ref:`QuantPyle.LiveExecution <live_execution>` class is to composed of a :class:`Strategy` and a :ref:`QuantPyle.DataStream <datastream>` which collects data from an external websocket.
 :ref:`QuantPyle.LiveExecution <live_execution>` and supporting classes are written to work asychronously. 
 
-:ref:`QuantPyle.Optimization <optimization>` is treated as any sequential run of backtests searching for the minimization of some loss function (presumably related to profitability). 
+:ref:`QuantPyle.Optimization <optimizations>` is treated as any sequential run of backtests searching for the minimization of some loss function (presumably related to profitability). 
 The simplest optimization (and currently only the optimization routine implemented) is a :ref:`QuantPyle.Optimization.ParameterScan <parameter_scan>` which runs all combinations of strategies parameters to identify the best performing parameter set.
 :ref:`active_optimization` is itself a :class:`QuantPyle.Strategy` which is composed of a :class:`QuantPyle.Strategy` and :class:`QuantPyle.Optimization`; the optimization is run periodically to continuously update strategy parameters. 
 

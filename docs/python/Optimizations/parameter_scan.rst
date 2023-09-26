@@ -3,7 +3,7 @@
 ParameterScan
 =============
 
-.. automodule:: src.QuantPyle.ParameterScan
+.. automodule:: src.QuantPyle.Optimizations.ParameterScan
 
 .. autoclass:: ParameterScan
     :members:

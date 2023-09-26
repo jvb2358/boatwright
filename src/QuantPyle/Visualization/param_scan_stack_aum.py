@@ -1,4 +1,4 @@
-from ..ParameterScan import ParameterScan
+from ..Optimizations.ParameterScan import ParameterScan
 import datetime as dt
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates

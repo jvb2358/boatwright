@@ -2,7 +2,7 @@ from QuantPyle.Data import DatabaseInterface
 from QuantPyle import Backtest
 from QuantPyle.Brokers import BacktestBroker
 from QuantPyle.Visualization import plot_backtest
-from QuantPyle.ParameterScan import ParameterScan, generate_parameter_combinations
+from QuantPyle.Optimizations.ParameterScan import ParameterScan, generate_parameter_combinations
 from QuantPyle import ActiveOptimization
 from MACD import MACD
 from datetime import datetime

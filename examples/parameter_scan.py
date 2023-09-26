@@ -1,5 +1,6 @@
 import QuantPyle
-from QuantPyle.ParameterScan import generate_parameter_combinations
+from QuantPyle.Optimizations import generate_parameter_combinations, ParameterScan
+from QuantPyle.PerformanceMetrics import PercentProfit
 from MACD import MACD
 from datetime import datetime
 import matplotlib.pyplot as plt
@@ -25,10 +26,13 @@ parameters_sets = generate_parameter_combinations(scan)
 parameters_sets = [p for p in parameters_sets if (p["fast_period"] < p["slow_period"])]
 
 # 3. declare the parameter scan, initialize data, and run
-parameter_scan = QuantPyle.ParameterScan(strategy=s, scan=parameters_sets, data=data)
+loss_function = lambda b: -PercentProfit().calculate(b) # by minimizing the negative percent profit, profit is maximized
+parameter_scan = ParameterScan(strategy=s, loss_function=loss_function, scan=parameters_sets, data=data)
 parameter_scan.make_backtests() # creates a backtest for each parameter combination
 parameter_scan.set_backtests_data() # set the data for each backtest, correcting for different prerequisite data lengths
-parameter_scan.run(verbose=True)
+optimal_strategy = parameter_scan.run(verbose=True)
+
+print("Optimal Parameters: ", optimal_strategy.p)
 
 # 4. analyze results
 QuantPyle.Visualization.param_scan_stack_aum(parameter_scan)

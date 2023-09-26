@@ -1,0 +1,61 @@
+from abc import ABC, abstractmethod
+import itertools
+from ..Strategy import Strategy
+from ..BacktestExecuters.BacktestExecuter import BacktestExecuter
+from ..BacktestExecuters.SequentialExecuter import SequentialExecuter
+import numpy as np
+import pandas as pd
+
+
+class Optimization(ABC):
+    """
+    Optimizations here are considered to be any routine which systematicly runs backtests searching for better performing strategy parameters by means of a loss function
+
+    :param strategy: the strategy being optimized
+    :param loss_function: a method taking a backtest which is minimized by the optimization, e.g. f_loss = -ROI(backtest) would maximize profit
+    :param broker: broker object.
+    :param data: candle stick data to conduct backtests on
+    :param executer: handles the running of all the backtests
+    """
+
+    def __init__(self, strategy:Strategy, loss_function, data:pd.DataFrame, executer:BacktestExecuter=SequentialExecuter()):
+        self.strategy = strategy
+        self.loss_function = loss_function
+        self.data = data
+        self.executer = executer
+    
+    @abstractmethod
+    def run(self, verbose=False):
+        """
+        runs backtests using the backtest executer
+        """
+        pass
+    
+    @abstractmethod
+    def calc_prerequisite_data_length(self):
+        """
+        calculates the largest possible prerequiste data length possible for the strategy and parameter space
+        """
+        pass
+
+
+def generate_parameter_combinations(parameter_values):
+    """
+    uses parameter_values like {"fast_period": [10,20,30], "slow_period":[50,100]}
+    returns parameter combinations like [{"fast_period":10, "slow_period": 50}, {"fast_period":10, "slow_period": 100}, {"period":20, "slow_period": 50} ... ]
+    """
+    parameters = list(parameter_values.keys())
+    parameter_scans = list(parameter_values.values())
+    
+    # generates list of combinations of the values
+    combos = list(itertools.product(*parameter_scans))
+    
+    # generate a list of dictionaries for each parameter combination
+    parameter_combinations = []
+    for c in combos:
+        params = {}
+        for i in range(len(parameters)):
+            params[parameters[i]] = c[i]
+        parameter_combinations.append(params)
+    return parameter_combinations
+        

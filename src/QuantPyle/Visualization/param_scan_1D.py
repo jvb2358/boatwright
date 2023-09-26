@@ -1,4 +1,4 @@
-from ..ParameterScan import ParameterScan
+from ..Optimizations.ParameterScan import ParameterScan
 from ..Backtest import Backtest
 from ..PerformanceMetrics.PerformanceMetric import PerformanceMetric
 import datetime as dt

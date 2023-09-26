@@ -3,7 +3,7 @@
 Brokers
 =======
 
-This package endeavors to generalize, without limiting users, automated trading strategies, which includes the type of orders and how order are managed with a broker.
+QuantPyle endeavors to generalize, without limiting users, automated trading strategies, which includes the type of orders and how order are managed with a broker.
 However, brokers do differ in the available orders types, order managament, backend logic for order placement on exchanges, and of course in their API call format.
 This is to say that the backtest broker will not exactly replicate any live broker, inheriently introducing error to backtests.
 Further, it makes it difficult to generalize what a broker is and can do. 

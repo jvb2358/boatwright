@@ -4,15 +4,15 @@ Modules Reference
 .. toctree::
     :maxdepth: 2
 
-    strategy
-    backtest
-    live_execution
-    parameter_scan
-    active_optimization
-    Brokers/index
-    Orders/index
     Data/index
     Indicators/index
+    strategy
+    Brokers/index
+    Orders/index
+    backtest
+    live_execution
+    Optimizations/index
+    active_optimization
     PerformanceMetrics/index
     External_Interfaces/index
     BacktestExecuters/index

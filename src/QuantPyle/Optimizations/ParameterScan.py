@@ -1,35 +1,15 @@
-from .Strategy import Strategy
-from .Backtest import Backtest
-from .BacktestExecuters.BacktestExecuter import BacktestExecuter
-from .BacktestExecuters.SequentialExecuter import SequentialExecuter
+from ..Strategy import Strategy
+from ..Backtest import Backtest
+from .Optimization import Optimization
+from ..BacktestExecuters.BacktestExecuter import BacktestExecuter
+from ..BacktestExecuters.SequentialExecuter import SequentialExecuter
 import numpy as np
 import pandas as pd
-import itertools
+
 import copy
 
 
-def generate_parameter_combinations(parameter_values):
-        """
-        uses parameter_values like {"fast_period": [10,20,30], "slow_period":[50,100]}
-        returns parameter combinations like [{"fast_period":10, "slow_period": 50}, {"fast_period":10, "slow_period": 100}, {"period":20, "slow_period": 50} ... ]
-        """
-        parameters = list(parameter_values.keys())
-        parameter_scans = list(parameter_values.values())
-        
-        # generates list of combinations of the values
-        combos = list(itertools.product(*parameter_scans))
-        
-        # generate a list of dictionaries for each parameter combination
-        parameter_combinations = []
-        for c in combos:
-            params = {}
-            for i in range(len(parameters)):
-                params[parameters[i]] = c[i]
-            parameter_combinations.append(params)
-        return parameter_combinations
-
-
-class ParameterScan():
+class ParameterScan(Optimization):
     """
     A parameter scan runs a set of backtests for each combination of the specified set of parameters
 
@@ -59,7 +39,8 @@ class ParameterScan():
     **Methods**
     """
 
-    def __init__(self, strategy:Strategy, scan:list, data:pd.DataFrame, executer:BacktestExecuter=SequentialExecuter()):
+    def __init__(self, strategy:Strategy, loss_function, scan:list, data:pd.DataFrame, executer:BacktestExecuter=SequentialExecuter()):
+        super().__init__(strategy, loss_function, data, executer)
         self.strategy = strategy
         self.scan = scan
         self.data = data
@@ -69,8 +50,7 @@ class ParameterScan():
         self.backtests = []
         for params in self.scan:
             # ensure we arent editing the same objects over and over:
-            s = copy.deepcopy(self.strategy) 
-            # br = copy.deepcopy(self.broker)
+            s = copy.deepcopy(self.strategy)
 
             # update strategy parameters
             for param_key, param_value in params.items():
@@ -80,7 +60,6 @@ class ParameterScan():
                 if isinstance(param_value, np.ndarray): param_value = param_value.tolist()
                 s.p[param_key] = param_value
 
-            # bt = Backtest(broker=br, strategy=s, data=self.data)
             bt = Backtest(strategy=s, data=self.data)
             self.backtests.append(bt)
     
@@ -100,6 +79,9 @@ class ParameterScan():
         runs backtests using the backtest executer
         """
         self.executer.run(self.backtests, verbose=verbose)
+        losses = [self.loss_function(b) for b in self.backtests]
+        min_dex = np.argmin(losses)
+        return self.backtests[min_dex].strategy
     
     def calc_prerequisite_data_length(self):
         # choose the largest prequisite data length in the parameter scan

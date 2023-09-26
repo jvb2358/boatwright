@@ -1,6 +1,6 @@
 from .ActiveOptimization import *
 from .Backtest import *
-from .Optimizations.ParameterScan import *
+from .Optimizations import *
 from .Strategy import *
 from .Data import *
 from .Brokers import *

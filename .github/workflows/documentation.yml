@@ -16,7 +16,6 @@ jobs:
           pip install sphinx sphinx_rtd_theme myst_parser furo
       - name: Sphinx build
         run: |
-          pip install .
           pwd; ls;
           sphinx-build docs _build
           pwd; ls

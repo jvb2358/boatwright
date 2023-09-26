@@ -3,7 +3,7 @@
 Strategy
 ========
 
-.. automodule:: QuantPyle.Strategy
+.. automodule:: src.QuantPyle.Strategy
 
 .. autoclass:: Strategy
     :members:

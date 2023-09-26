@@ -1,5 +1,5 @@
 import requests
-from .....Brokers.broker_APIs.Alpaca_Trading_API import AlpacaAuth
+from .Alpaca_Trading_API import AlpacaAuth
 import time
 import hmac
 import hashlib

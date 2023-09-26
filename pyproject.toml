@@ -22,7 +22,7 @@ dependencies = [
   'mplcursors',
   'numpy',
   'pandas',
-  'websocket-client',
+  'websockets',
   'requests'
 ]
 

@@ -1,0 +1,435 @@
+<!doctype html>
+<html class="no-js" lang="en">
+  <head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
+<link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Examples" href="../examples/index.html" /><link rel="prev" title="QuantPyle" href="../index.html" />
+
+    <!-- Generated with Sphinx 6.2.1 and Furo 2023.03.27 -->
+        <title>Introduction - QuantPyle documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?digest=fad236701ea90a88636c2a8c73b44ae642ed2a53" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?digest=30d1aed668e5c3a91c3e3bf6a60b675221979f0e" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-half" viewBox="0 0 24 24">
+    <title>Auto light/dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-shadow">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M13 12h5" />
+      <path d="M13 15h4" />
+      <path d="M13 18h1" />
+      <path d="M13 9h4" />
+      <path d="M13 6h1" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc">
+<label class="overlay sidebar-overlay" for="__navigation">
+  <div class="visually-hidden">Hide navigation sidebar</div>
+</label>
+<label class="overlay toc-overlay" for="__toc">
+  <div class="visually-hidden">Hide table of contents sidebar</div>
+</label>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <div class="visually-hidden">Toggle site navigation sidebar</div>
+        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">QuantPyle  documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle">
+          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <div class="visually-hidden">Toggle table of contents sidebar</div>
+        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  
+  <span class="sidebar-brand-text">QuantPyle  documentation</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Introduction</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../examples/index.html">Examples</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../examples/strategy.html">Strategy Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/collect_historical_data.html">Collect Historical Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/backtest.html">Backtest Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/bollinger_bands.html">Bollinger Bands Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/parameter_scan.html">Parameter Scan Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../examples/active_optimization.html">Active Optimization Example</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../python/index.html">Modules Reference</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../python/Data/index.html">Data</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../python/Data/Collection/index.html">Collection</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../python/Data/Collection/Historical/index.html">Historical Data Collection</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../python/Data/Collection/Historical/AlpacaCollector.html">AlpacaCollector</a></li>
+<li class="toctree-l5"><a class="reference internal" href="../python/Data/Collection/Historical/CoinbaseCollector.html">CoinbaseCollector</a></li>
+</ul>
+</li>
+<li class="toctree-l4 has-children"><a class="reference internal" href="../python/Data/Collection/Live/index.html">Live Data Collection</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l5"><a class="reference internal" href="../python/Data/Collection/Live/coinbaseDataStream.html">Coinbase DataStream</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Data/Database.html">DatabaseInterface</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../python/Indicators/index.html">Technical Indicators</a><input class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../python/Indicators/moving_averages.html">Moving Averages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Indicators/logical_comparisons.html">Logical Comparisons</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Indicators/min_and_max.html">minimum and maximum signals</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Indicators/polynomial_fitting.html">Polynomial Fitting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Indicators/traditional_indicators.html">Traditional Indicators</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Indicators/hindsight_optimal_position.html">Hindsight Optimal Position</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../python/strategy.html">Strategy</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../python/Brokers/index.html">Brokers</a><input class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../python/Brokers/backtest.html">BacktestBroker</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Brokers/coinbase.html">CoinbaseBroker</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Brokers/alpaca.html">AlpacaBroker</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../python/Orders/index.html">Orders</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../python/backtest.html">Backtest</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../python/live_execution.html">Live Execution</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../python/Optimizations/index.html">Optimizations</a><input class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../python/Optimizations/parameter_scan.html">ParameterScan</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../python/active_optimization.html">ActiveOptimization</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../python/PerformanceMetrics/index.html">Performance Metrics</a><input class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../python/PerformanceMetrics/PercentProfit.html">Percent Profit</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../python/External_Interfaces/index.html">External Interfaces</a><input class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../python/External_Interfaces/Alpaca/alpaca_market_data_sdk.html">Alpaca Market Data SDK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/External_Interfaces/Alpaca/alpaca_trading_sdk.html">Alpaca Trading SDK</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/External_Interfaces/Coinbase/coinbase_advanced_sdk.html">Coinbase Advanced SDK</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../python/BacktestExecuters/index.html">BacktestExecuters</a><input class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../python/BacktestExecuters/parallel.html">ParallelExecuter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/BacktestExecuters/sequential.html">SequentialExecuter</a></li>
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../python/Visualization/index.html">Visualization</a><input class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../python/Visualization/plot_backtest.html">Plot Backtest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Visualization/param_scan_1D.html">Parameter Scan 1D analysis</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Visualization/param_scan_stack_aum.html">Parameter Scan Stack AUM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../python/Visualization/plot_live_execution.html">Plot Live Execution</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle">
+              <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
+              <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <div class="visually-hidden">Toggle table of contents sidebar</div>
+            <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+          </label>
+        </div>
+        <article role="main">
+          <section id="introduction">
+<span id="id1"></span><h1>Introduction<a class="headerlink" href="#introduction" title="Permalink to this heading">#</a></h1>
+<p>This page first introduces some basic concepts and terminology of automated trading and second the structure and intended usage of the QuantPyle package.</p>
+<section id="brief-introduction-to-automated-trading">
+<h2>Brief Introduction to Automated Trading<a class="headerlink" href="#brief-introduction-to-automated-trading" title="Permalink to this heading">#</a></h2>
+<p>Automated trading is any computational implementation of a systematic trading strategy.
+A strategy is the defining logic on how to buy and sell assets, e.g. stocks or crypto coins.
+Stock, and now commonly crypto, assets are bought and sold via a broker by placing orders which specify how the trade should be executed.
+Typically, strategies monitor one or more technical indicator for some event which triggers the generation of buy or sell orders.
+Technical indicators can be as simple as the moving average of price data, or as complicated as the agregation of news, statistical analysis, and orderflow monitoring into a neural net.
+There is virtually no limitation on what a technical indicator or trading strategy can be.
+It is highly desirable to test strategies on existing market data, refferred to as backtesting, before executing the strategy with live funds.
+Extensive backtesting, spanning market conditions or strategy parameters can be conducted to further optimize a strategies performance.</p>
+</section>
+<section id="the-quantpyle-python-package">
+<h2>The QuantPyle Python Package<a class="headerlink" href="#the-quantpyle-python-package" title="Permalink to this heading">#</a></h2>
+<p>The aim of QuantPyle is to facilitate the development and deployment of automated trading strategies by providing an objected oriented framework and implementing key functionality.
+The use of Python is so users can leverage the inumerous and powerful open source resources available, in addition to the tools available in QuantPyle.
+Indeed, QuantPyle includes several of software development kits (SDK) for 3rd party application programming interfaces (API) to support market data acquisition and external broker interactions.</p>
+<section id="features">
+<h3>Features:<a class="headerlink" href="#features" title="Permalink to this heading">#</a></h3>
+<ol class="arabic simple">
+<li><p>Historical and real time market data acquisition</p></li>
+<li><p>Technical indicators library</p></li>
+<li><p>Backtesting and simulated broker model</p></li>
+<li><p>Performance metrics library</p></li>
+<li><p>Live execution of strategies with order placement to external brokers on real time data</p></li>
+<li><p>Graphical visualization of backtests and live execution via matplotlib</p></li>
+<li><p>Optimization routines: parameter scan, (gradient descent, random forest, and other optimization algorithms forthcoming)</p></li>
+<li><p>Automated optimization of strategies at periodic intervals (“Active Optimization”)</p></li>
+</ol>
+</section>
+<section id="module-src.QuantPyle">
+<span id="structure-and-limitations"></span><h3>Structure (and limitations…):<a class="headerlink" href="#module-src.QuantPyle" title="Permalink to this heading">#</a></h3>
+<p><a class="reference internal" href="../python/strategy.html#strategy"><span class="std std-ref">Quantyle.Strategy</span></a> are defined by a trading symbol e.g. “AAPL” or “BTC”, a <a class="reference internal" href="../python/Brokers/index.html#broker"><span class="std std-ref">Quantyle.Broker</span></a> for handling orders, and three required methods which define the trading decision logic and order managment:</p>
+<ul class="simple">
+<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">calculate_signals()</span></code> for computing technical indicators and other signals</p></li>
+<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">step()</span></code> for completing any actions e.g. check indicators for buy/sell triggers, create an order and execute it with the broker</p></li>
+<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">calculate_prerequisite_data_length()</span></code> which communicates to <code class="xref py py-class docutils literal notranslate"><span class="pre">backtest</span></code> and <code class="xref py py-class docutils literal notranslate"><span class="pre">live</span> <span class="pre">execution</span></code> the minimum amount of data necessary for all technical indicators in the strategy to produce values e.g. a simple moving average with period=10, needs 10 bars of data before the signal can generate.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For the moment QuatPyle is designed such that strategies trade one symbol, support for multiple symbol trading will be explored in the future.</p>
+</div>
+<p>The parent <a class="reference internal" href="../python/Brokers/index.html#broker"><span class="std std-ref">Quantyle.Broker</span></a> class imposes a number of methods for user broker interactions (<code class="xref py py-meth docutils literal notranslate"><span class="pre">place_order()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">cancel_order()</span></code>, <code class="xref py py-meth docutils literal notranslate"><span class="pre">get_account_balance()</span></code> etc).
+For backtesting <a class="reference internal" href="../python/Brokers/backtest.html#backtest-broker"><span class="std std-ref">BacktestBroker</span></a> is provided which simulates how different order types are be executed for realistic backtesting.
+For live execution <a class="reference internal" href="../python/Brokers/coinbase.html#coinbase-broker"><span class="std std-ref">CoinbaseBroker</span></a> and <a class="reference internal" href="../python/Brokers/alpaca.html#alpaca-broker"><span class="std std-ref">AlpacaBroker</span></a> are implemented, which are of type <code class="xref py py-class docutils literal notranslate"><span class="pre">QuantPyle.Broker</span></code>, and whose methods use the appropriate <a class="reference internal" href="../python/External_Interfaces/index.html#external-interfaces"><span class="std std-ref">External Interfaces</span></a> SDK to make requests to the cooresponding broker API.
+The point of <code class="xref py py-class docutils literal notranslate"><span class="pre">QuantPyle.Broker</span></code> is to keep strategies independent of any specific broker which can differ in API request structure and available feautures, and in doing so enables QuantPyle to support multiple brokers.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>At the time of writing this only Coinbase and Alpaca are implemented, more will be developed in the future.
+Further, not every API endpoint is supported by the SDKs; priority was given to key functionality for <code class="xref py py-class docutils literal notranslate"><span class="pre">QuantPyle.Broker</span></code>.
+More in package support will be developed in the future, but for the meantime users may need to develop their own SDKs to utilize more complex broker features.</p>
+</div>
+<p>As part of the generalization of broker interactions a set of <a class="reference internal" href="../python/Orders/index.html#orders"><span class="std std-ref">QuantPyle.Order</span></a> classes are defined (below). Additional order types are not currently supported by the <code class="xref py py-class docutils literal notranslate"><span class="pre">BacktestBroker</span></code></p>
+<ul class="simple">
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">MarketOrder</span></code></p></li>
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">LimitOrder</span></code></p></li>
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">StopOrder</span></code></p></li>
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">TrailingOrder</span></code></p></li>
+</ul>
+<p>The life cycle of an order is:</p>
+<ol class="arabic simple">
+<li><p>Orders are generated by strategies</p></li>
+<li><p>Strategies place (or cancel) orders with a broker</p></li>
+<li><dl class="simple">
+<dt>The <code class="xref py py-class docutils literal notranslate"><span class="pre">QuantPyle.Broker</span></code> handles the order</dt><dd><ul class="simple">
+<li><p>in a backtest the <code class="xref py py-class docutils literal notranslate"><span class="pre">BacktestBroker</span></code> models order execution</p></li>
+<li><p>in live execution the order is translated to the appropriate API request</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">QuantPyle.Broker</span></code> maintains a dictionary of all orders, monitoring for activity and updating <code class="xref py py-attr docutils literal notranslate"><span class="pre">Order.status</span></code> accordingly</p></li>
+</ol>
+<p>A <a class="reference internal" href="../python/backtest.html#backtest"><span class="std std-ref">QuantPyle.Backtest</span></a> is composed of a <a class="reference internal" href="../python/strategy.html#module-QuantPyle.Strategy" title="QuantPyle.Strategy"><code class="xref py py-class docutils literal notranslate"><span class="pre">QuantPyle.Strategy</span></code></a> and data, which is passed as a <code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code> with columns <cite>[“timestamp”, “datetime”, “open”, “high”, “low”, “close”, “volume”]</cite>.
+The <a class="reference internal" href="../python/Data/index.html#data"><span class="std std-ref">Data</span></a> module contains routines for collecting historical market data via external APIs, and a simple <a class="reference internal" href="../python/Data/Database.html#database-interface"><span class="std std-ref">DatabaseInterface</span></a> implimentation which saves data locally as <cite>.csv</cite> files.
+Analgous to a <a class="reference internal" href="../python/backtest.html#module-src.QuantPyle.Backtest" title="src.QuantPyle.Backtest"><code class="xref py py-class docutils literal notranslate"><span class="pre">Backtest</span></code></a>, the <a class="reference internal" href="../python/live_execution.html#live-execution"><span class="std std-ref">QuantPyle.LiveExecution</span></a> class is to composed of a <code class="xref py py-class docutils literal notranslate"><span class="pre">Strategy</span></code> and a <a class="reference internal" href="../python/Data/Collection/Live/index.html#datastream"><span class="std std-ref">QuantPyle.DataStream</span></a> which collects data from an external websocket.
+<a class="reference internal" href="../python/live_execution.html#live-execution"><span class="std std-ref">QuantPyle.LiveExecution</span></a> and supporting classes are written to work asychronously.</p>
+<p><a class="reference internal" href="../python/Optimizations/index.html#optimizations"><span class="std std-ref">QuantPyle.Optimization</span></a> is treated as any sequential run of backtests searching for the minimization of some loss function (presumably related to profitability).
+The simplest optimization (and currently only the optimization routine implemented) is a <a class="reference internal" href="../python/Optimizations/parameter_scan.html#parameter-scan"><span class="std std-ref">QuantPyle.Optimization.ParameterScan</span></a> which runs all combinations of strategies parameters to identify the best performing parameter set.
+<a class="reference internal" href="../python/active_optimization.html#active-optimization"><span class="std std-ref">ActiveOptimization</span></a> is itself a <a class="reference internal" href="../python/strategy.html#module-QuantPyle.Strategy" title="QuantPyle.Strategy"><code class="xref py py-class docutils literal notranslate"><span class="pre">QuantPyle.Strategy</span></code></a> which is composed of a <a class="reference internal" href="../python/strategy.html#module-QuantPyle.Strategy" title="QuantPyle.Strategy"><code class="xref py py-class docutils literal notranslate"><span class="pre">QuantPyle.Strategy</span></code></a> and <code class="xref py py-class docutils literal notranslate"><span class="pre">QuantPyle.Optimization</span></code>; the optimization is run periodically to continuously update strategy parameters.</p>
+<p>Analysis of backtests or live execution instances are not inherit to the <a class="reference internal" href="../python/backtest.html#module-src.QuantPyle.Backtest" title="src.QuantPyle.Backtest"><code class="xref py py-class docutils literal notranslate"><span class="pre">Backtest</span></code></a> or <a class="reference internal" href="../python/live_execution.html#module-src.QuantPyle.LiveExecution" title="src.QuantPyle.LiveExecution"><code class="xref py py-class docutils literal notranslate"><span class="pre">LiveExecution</span></code></a> classes.
+Rather the <a class="reference internal" href="../python/PerformanceMetrics/index.html#performance-metrics"><span class="std std-ref">QuantPyle.PerformanceMetrics</span></a> and <a class="reference internal" href="../python/Visualization/index.html#visualization"><span class="std std-ref">QuantPyle.Visualization</span></a> modules written to accept <a class="reference internal" href="../python/backtest.html#module-src.QuantPyle.Backtest" title="src.QuantPyle.Backtest"><code class="xref py py-class docutils literal notranslate"><span class="pre">Backtest</span></code></a> or <a class="reference internal" href="../python/live_execution.html#module-src.QuantPyle.LiveExecution" title="src.QuantPyle.LiveExecution"><code class="xref py py-class docutils literal notranslate"><span class="pre">LiveExecution</span></code></a> objects as input.</p>
+<p>Please see the <a class="reference internal" href="../examples/index.html#examples"><span class="std std-ref">Examples</span></a> to review intended use case of QuantPyle’s features.</p>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../examples/index.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Examples</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Home</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2023, Jonathan Van Blarcum
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Introduction</a><ul>
+<li><a class="reference internal" href="#brief-introduction-to-automated-trading">Brief Introduction to Automated Trading</a></li>
+<li><a class="reference internal" href="#the-quantpyle-python-package">The QuantPyle Python Package</a><ul>
+<li><a class="reference internal" href="#features">Features:</a></li>
+<li><a class="reference internal" href="#module-src.QuantPyle">Structure (and limitations…):</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script data-url_root="../" id="documentation_options" src="../_static/documentation_options.js"></script>
+    <script src="../_static/doctools.js"></script>
+    <script src="../_static/sphinx_highlight.js"></script>
+    <script src="../_static/scripts/furo.js"></script>
+    </body>
+</html>

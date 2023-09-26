@@ -18,7 +18,8 @@ class ParameterScan(Optimization):
     :param broker: broker object.
     :param data: candle stick data to conduct backtests on
     :param executer: handles the running of all the backtests
-    ::
+    
+    .. note::
         # example parameter_scan list:
 
         [{
@@ -37,6 +38,7 @@ class ParameterScan(Optimization):
         ]
 
     **Methods**
+
     """
 
     def __init__(self, strategy:Strategy, loss_function, scan:list, data:pd.DataFrame, executer:BacktestExecuter=SequentialExecuter()):

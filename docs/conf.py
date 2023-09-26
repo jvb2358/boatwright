@@ -25,6 +25,7 @@ extensions = [
     'sphinx.ext.doctest',
     'sphinx.ext.autodoc',
     'sphinx.ext.autosummary',
+    'sphinx.ext.githubpages'
     # 'sphinx.ext.todo',
     # 'sphinx.ext.imgmath',
     # 'sphinx.ext.viewcode',

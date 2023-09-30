@@ -143,20 +143,19 @@ class TrailingOrder(Order):
     e.g. a trailing stop loss order initiates a sell order when the price drops some percent below the maximum price.
 
     :param order: the market or limit order to be executed when trailing stop is triggered
-    :param target_percent: percent price change relative to the min or max price (since time opened) that triggers the stop
-    :param less_than: if True, than order executes when percent price change (relative to the min or max) dips below, else, when price rises above the target percent
-    :param min: if True, than compares price movement relative to min, if False than max, price since time_opened
+    :param price: current asset price, which is used as the first min & max values
     :param time_opened: when the order is created
+    :param pct_greater_than_min: order is triggered if 100*(price - min) / min > pct_greater_than_min
+    :param pct_less_than_max: order is triggered if 100*(price - max) / max < pct_greater_than_min
     :param time_in_force: either "gtc" good till cancelled, "gfd" good for day, or a datetime object indicating "gtd" good till date
     :param order_id: unique identifier for the order, defaults to random uuid
     """
 
-    def __init__(self, order:Order, target_pct:int, less_than:bool, min:bool, price:float, time_opened:datetime, time_in_force="gtc", order_id:str=None):
+    def __init__(self, order:Order, price:float, time_opened:datetime, pct_greater_than_min:float=None, pct_less_than_max:float=None, time_in_force="gtc", order_id:str=None):
         configuration = {
             "order": order,
-            "target_pct": target_pct,
-            "less_than": less_than,
-            "min": min
+            "pct_greater_than_min": pct_greater_than_min,
+            "pct_less_than_max": pct_less_than_max
         }
         super().__init__(symbol=order.symbol, side=order.side, type="trailing", configuration=configuration, time_opened=time_opened, time_in_force=time_in_force, order_id=order_id)
         self.min = price
@@ -167,22 +166,12 @@ class TrailingOrder(Order):
         if price < self.min: self.min = price
         if price > self.max: self.max = price
 
-        # check if percent price change triggers order:
-        if self.configuration["min"] is True and self.configuration["less_than"] is True:
-            if 100*(self.min - price)/self.min > self.configuration["target_pct"]: return True
-            else: return False
-
-        elif self.configuration["min"] is True and self.configuration["less_than"] is False:
-            if 100*(price - self.min)/self.min > self.configuration["target_pct"]: return True
-            else: return False
-
-        elif self.configuration["min"] is False and self.configuration["less_than"] is True:
-            if 100*(self.max - price)/self.max > self.configuration["target_pct"]: return True
-            else: return False
-
-        elif self.configuration["min"] is False and self.configuration["less_than"] is False:
-            if 100*(price - self.max)/self.max > self.configuration["target_pct"]: return True
-            else: return False
-        
-        else: return False
+        # check if percent price change triggers order
+        if self.configuration["pct_greater_than_min"] is not None:
+            if 100*(price - self.min)/self.min > self.configuration["pct_greater_than_min"]:
+                return True
+        if self.configuration["pct_less_than_max"] is not None:
+            if 100*(price - self.max)/self.max < self.configuration["pct_less_than_max"]:
+                return True
+        return False
         

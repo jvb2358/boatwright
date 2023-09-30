@@ -1,14 +1,16 @@
-import QuantPyle
+from QuantPyle import Strategy, Backtest
+from QuantPyle.Data import CSVdatabase
 from QuantPyle.Brokers import Broker, BacktestBroker
-from QuantPyle.Orders import MarketOrder, TrailingOrder
+from QuantPyle.Orders  import MarketOrder, TrailingOrder
 from QuantPyle.Indicators import bollinger_bands, crossover
+from QuantPyle.Visualization import plot_backtest
 from datetime import datetime
 import matplotlib.pyplot as plt
 
 
-class BollingerBands(QuantPyle.Strategy):
+class BollingerBands(Strategy):
     """
-    Bollinger Bands (BB) trading
+    An example strategy using Bollinger Bands (BB) as a technical indicator and Trailing Orders
     """
 
     def __init__(self, period:int=7, std_devs:int=2, symbol:str="BTC", broker:Broker=BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD"), strategy_id="BollingerBands"):
@@ -37,13 +39,13 @@ class BollingerBands(QuantPyle.Strategy):
             market_buy = MarketOrder(symbol=self.symbol, side="BUY", time_opened=datetime, frac=0.25)
             # This trailing orders will execute the market order when the price increases 1% with respect to the minimum price (since order placement)
             # This should help avoid entering a trade if the price is continueing to swing down
-            buy_order = TrailingOrder(market_buy, target_pct=1, less_than=False, min=True, price=price, time_opened=datetime, time_in_force="gtc")
+            buy_order = TrailingOrder(market_buy, price=price, time_opened=datetime, pct_greater_than_min=0.75)
             self.broker.place_order(buy_order)
         if sell_trigger == 1:
             market_sell = MarketOrder(symbol=self.symbol, side="SELL", time_opened=datetime, frac=0.5)
             # This trailing orders will execute the market order when the price decreases 1% with respect to the maximum price (since order placement)
             # This should help avoid exiting a trade if the price is continueing to swing up
-            sell_order = TrailingOrder(market_sell, target_pct=0.5, less_than=True, min=False, price=price, time_opened=datetime, time_in_force="gtc")
+            sell_order = TrailingOrder(market_sell, price=price, time_opened=datetime, pct_less_than_max=-0.75)
             self.broker.place_order(sell_order)
     
     def plot_info(self):
@@ -65,15 +67,15 @@ broker = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD"
 strategy = BollingerBands(period=60, std_devs=2, symbol="BTC", broker=broker)
 
 # 3. load data for the backtet (including prequisite data for necessary for signal generation)
-database = QuantPyle.Data.DatabaseInterface(source="COINBASE", debug=False)
+database = CSVdatabase(source="COINBASE", debug=False)
 start = datetime(year=2023, month=8, day=1, hour=1, minute=0)
 end = datetime(year=2023, month=8, day=15, hour=12, minute=0)
 data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), interval=1, interval_unit="min")
 
 # 4. declare and run the backtest
-backtest = QuantPyle.Backtest(strategy=strategy, data=data, debug=False)
+backtest = Backtest(strategy=strategy, data=data, debug=False)
 backtest.run()
 
 # 5. analyze results
-QuantPyle.Visualization.plot_backtest(backtest)
+plot_backtest(backtest)
 plt.show()

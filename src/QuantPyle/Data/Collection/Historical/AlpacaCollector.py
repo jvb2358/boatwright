@@ -12,8 +12,8 @@ class AlpacaCollector(Collector):
     collects historical data from alpaca
     """
 
-    def __init__(self, debug=False):
-        super().__init__(source="ALPACA", dir=None, debug=debug)
+    def __init__(self, database=None, debug:bool=False):
+        super().__init__(source="ALPACA", database=database, dir=None, debug=debug)
         # load from auth_keys
         key = config_data["ALPACA"]["key"]
         secret_key = config_data["ALPACA"]["secret"]
@@ -54,4 +54,4 @@ class AlpacaCollector(Collector):
             #     df = self.fill_missing_data(df)
 
             self.DB.save(symbol, df)
-            time.sleep(0.35)
+            time.sleep(0.35) # Accounts for API rate limit

@@ -16,6 +16,3 @@ This example shows how to write an example bollinger bands strategy, and execute
 .. image:: images/bollinger/aum.png
     :align: center
 
-.. image:: images/bollinger/assets.png
-    :align: center
-

@@ -9,9 +9,14 @@ import warnings
 from ..config import config_data
 
 
-class DatabaseInterface():
+class CSVdatabase():
     """
-    collection of methods to read and write to the candles database
+    Read and write candles (OHLCV) data to and from .csv files.
+    This system expects to recieve minute resolution bars.
+
+    :param source: i.e. Coinbase, Alpaca, yahoo, etc
+    :param dir: directory path
+    :param debug: boolean toggle for printing debuging information
 
     .. note::
         Candle Database Structure:
@@ -29,26 +34,22 @@ class DatabaseInterface():
                                 - data.csv
     """
 
-    def __init__(self, source, dir=None, debug=False):
-        """
-        :param source: i.e. Coinbase, Alpaca, yahoo, etc
-        :param dir: directory path 
-        """
+    def __init__(self, source:str, dir:str=None, debug:bool=False):
         self.source = source
         if dir is None:
             dir = config_data["DATA_DIR"]
         self.dir = dir
         self.debug = debug
 
-        
     def save(self, symbol:str, data:pd.DataFrame):
         """
-        
+        save data to .csv
+
         :param symbol: i.e BTC or AAPL
         :param data: timestamp, open, high, low, close, volume data
         """
         if self.debug:
-            print("DatabaseInterface.save()")
+            print("CSVdatabase.save()")
             print(data)
         
         df_start = datetime.datetime.fromtimestamp(data.iloc[0]['timestamp'])
@@ -60,8 +61,6 @@ class DatabaseInterface():
         hour_chunks = self.make_hour_chunks(data)
         for chunk in hour_chunks:
             self.write(symbol, chunk)
-        
-
     
     def make_hour_chunks(self, data:pd.DataFrame):
         """
@@ -69,7 +68,7 @@ class DatabaseInterface():
         """
 
         if self.debug:
-            print("DatabaseInterface.make_hour_chunks()")
+            print("CSVdatabase.make_hour_chunks()")
 
         df_start = datetime.datetime.fromtimestamp(data.iloc[0]['timestamp'])
         df_end = datetime.datetime.fromtimestamp(data.iloc[-1]['timestamp'])
@@ -119,12 +118,12 @@ class DatabaseInterface():
         writes data to the apporiate file. Assumes data is all part of the same "hour chunk"
         """
         if self.debug:
-            print("DatabaseInterface.write()")
+            print("CSVdatabase.write()")
             print(data)
 
         df_start = datetime.datetime.fromtimestamp(data.iloc[0]['timestamp'])
         df_end = datetime.datetime.fromtimestamp(data.iloc[-1]['timestamp'])
-        assert (df_end.hour == df_start.hour),f"DatabaseInterface.write(): Trying to write with data that belong in different hour chunks. start: {df_start}, end: {df_end}"
+        assert (df_end.hour == df_start.hour),f"CSVdatabase.write(): Trying to write with data that belong in different hour chunks. start: {df_start}, end: {df_end}"
         path = self.get_filepath(symbol, df_start, level="hour")
         
         if not os.path.exists(path):
@@ -179,7 +178,7 @@ class DatabaseInterface():
     def update_metadata(self, symbol:str, date:datetime.date, new_volume:float):
         """for a given date, update all the metadata from hour level to year level"""
         if self.debug:
-            print("DatabaseInterface.update_metadata()")
+            print("CSVdatabase.update_metadata()")
 
         path = self.get_filepath(symbol, date, level="hour")
         with open(path+"meta_data.json") as f:
@@ -245,7 +244,7 @@ class DatabaseInterface():
         """
         for the given product/date, returns the filepath at the specified level
         """
-        assert(level in ["year","month","day","hour"]),"DatabaseInterface.get_filepath(): level must be [\"year\",\"month\",\"day\",\"hour\"]"
+        assert(level in ["year","month","day","hour"]),"CSVdatabase.get_filepath(): level must be [\"year\",\"month\",\"day\",\"hour\"]"
 
         year = date.year
         month = date.month
@@ -295,10 +294,10 @@ class DatabaseInterface():
         :param interval_unit: year, month, week, day, or min
         """
         if self.debug:
-            print("DatabaseInterface.load()")
+            print("CSVdatabase.load()")
         
         intervals = ["year","month","day","hour","min"]
-        assert(interval_unit in intervals),"DatabaseInterface.load(): interval_unit must be [\"year\",\"month\",\"day\",\"hour\",\"min\"]"
+        assert(interval_unit in intervals),"CSVdatabase.load(): interval_unit must be [\"year\",\"month\",\"day\",\"hour\",\"min\"]"
         
         prerequisite_data_length = int(prerequisite_data_length) # handle if int is bases as a np.int
         if prerequisite_data_length > 0:

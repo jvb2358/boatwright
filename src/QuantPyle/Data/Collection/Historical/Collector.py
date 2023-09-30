@@ -1,16 +1,20 @@
 from abc import ABC, abstractmethod
 import datetime
-from ...DatabaseInterface import DatabaseInterface
+from ...CSVdatabase import CSVdatabase
 import pandas as pd
 
 class Collector(ABC):
     """
     collects candlestick data from somewhere and saves it to the local database
+
+    :param source: 
     """
 
-    def __init__(self, source:str, dir=None, debug=False):
+    def __init__(self, source:str, database=None, dir=None, debug=False):
         self.source = source
-        self.DB = DatabaseInterface(source=source, dir=dir, debug=debug)
+        self.DB = database
+        if self.DB is None:
+            self.DB = CSVdatabase(source=source, dir=dir, debug=debug)
         self.debug = debug
     
     @abstractmethod
@@ -53,9 +57,8 @@ class Collector(ABC):
     
     def fill_missing_data(self, data):
         """
-        so not to point fingers, but coinbase will return data with gaps of candle data missing. 
-        This function fills those gaps. with "best guess" for that data based on the previous and next data.
-        possible bug if the data that is missing is the first or last timestamp... 
+        It is not uncommon to find missing bars of data from external sources. 
+        This method fills missing rows of data with an approximation based on the bars on either side.
         """
         print("Caution: filling missing data from API")
         i=0

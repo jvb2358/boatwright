@@ -1,1 +1,1 @@
-from .DatabaseInterface import DatabaseInterface
+from .CSVdatabase import CSVdatabase

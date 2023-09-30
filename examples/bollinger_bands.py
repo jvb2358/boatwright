@@ -33,13 +33,18 @@ class BollingerBands(QuantPyle.Strategy):
         price = row["close"]
 
         if buy_trigger == -1:
+            
             market_buy = MarketOrder(symbol=self.symbol, side="BUY", time_opened=datetime, frac=0.25)
-            # buy_order = TrailingOrder(market_buy, target_pct=0.2, less_than=False, min=True, price=price, time_opened=datetime, time_in_force="gtc")
-            self.broker.place_order(market_buy)
+            # This trailing orders will execute the market order when the price increases 1% with respect to the minimum price (since order placement)
+            # This should help avoid entering a trade if the price is continueing to swing down
+            buy_order = TrailingOrder(market_buy, target_pct=1, less_than=False, min=True, price=price, time_opened=datetime, time_in_force="gtc")
+            self.broker.place_order(buy_order)
         if sell_trigger == 1:
             market_sell = MarketOrder(symbol=self.symbol, side="SELL", time_opened=datetime, frac=0.5)
-            # sell_order = TrailingOrder(market_sell, target_pct=0.2, less_than=False, min=True, price=price, time_opened=datetime, time_in_force="gtc")
-            self.broker.place_order(market_sell)
+            # This trailing orders will execute the market order when the price decreases 1% with respect to the maximum price (since order placement)
+            # This should help avoid exiting a trade if the price is continueing to swing up
+            sell_order = TrailingOrder(market_sell, target_pct=0.5, less_than=True, min=False, price=price, time_opened=datetime, time_in_force="gtc")
+            self.broker.place_order(sell_order)
     
     def plot_info(self):
         info = {

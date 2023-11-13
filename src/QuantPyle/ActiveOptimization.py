@@ -11,7 +11,7 @@ class ActiveOptimization(Strategy):
     .. note::
         in the future, we will generalize Active Optimization to take, instead of parameter scan, a generalized "optimization" object
     """
-    def __init__(self, strategy:Strategy, parameter_scan:ParameterScan, opt_period:int, opt_length:int, debug=False):
+    def __init__(self, strategy:Strategy, parameter_scan:ParameterScan, opt_period:int, opt_length:int, debug=False, verbose=False):
         super().__init__(strategy.symbol, strategy.broker, "Actively Optimized: "+strategy.strategy_id)
         self.strategy = strategy
         assert (parameter_scan.backtests is not None), "ActiveOptimization: parameter_scan must have backtests defined"
@@ -19,6 +19,8 @@ class ActiveOptimization(Strategy):
         self.opt_period = opt_period # number of bars between each optimization
         self.opt_length = opt_length # number of bars of backdata to us in the optimization
         self.debug = debug
+        self.verbose = verbose
+        self.datetime_of_las_opt = None
     
     def calc_prerequisite_data_length(self):
         # choose the largest prequisite data length in the parameter scan
@@ -27,6 +29,7 @@ class ActiveOptimization(Strategy):
     
     def optimize(self, index):
         if self.debug: print("ActiveOptimization.optimize()")
+        if self.verbose: print(f"optimizing, current date: {str(self.df.at[index, 'datetime'])}")
 
         # get the recent data to use for the optimization
         length = self.opt_length + self.parameter_scan.calc_prerequisite_data_length()
@@ -36,7 +39,7 @@ class ActiveOptimization(Strategy):
         # run the parameter scan
         # in future updates, this will be "optimal_parameters = self.optimizer.run(opt_data)"
         self.parameter_scan.set_backtests_data(data=opt_data)
-        self.parameter_scan.run()
+        self.parameter_scan.run(verbose=self.verbose)
 
         # find the most profitable backtest in the parameter scan, return those strategy parameters
         final_aums = [bt.data["aum"].iloc[-1] for bt in self.parameter_scan.backtests]
@@ -45,10 +48,13 @@ class ActiveOptimization(Strategy):
 
     def calculate_signals(self, data:pd.DataFrame):
         self.df = data
-        self.df["reoptimize"] = pd.Series([False] * len(self.df)) # updates whenever another optimization occurs, just to keep track of when optimizations occur
+        self.df["reoptimize"] = pd.Series([False] * len(self.df)) # just to keep track of when optimizations occur
+        if self.datetime_of_las_opt is None:
+            self.datetime_of_las_opt = self.df.at[0, 'datetime']
 
         # step_size for 1min data = 1, for 1hr data = 60, etc
-        step_size = self.df["timestamp"].iloc[1] - self.df["timestamp"].iloc[0]
+        # step_size = self.df["timestamp"].iloc[1] - self.df["timestamp"].iloc[0]
+        step_size = self.df.at[1, 'datetime'] - self.df.at[0, 'datetime']
         
         # start loop with enough data 'behind' to run first optimization
         i = self.calc_prerequisite_data_length()
@@ -56,11 +62,18 @@ class ActiveOptimization(Strategy):
             if self.debug: print( f"active opt calc signals step: {i} of {len(self.df)}")
 
             # optimize parameters when timestamp is a multiple of opt_period (should work for backtest and live execution)
-            if self.df["timestamp"].iloc[i] % (self.opt_period * step_size) == 0:
+            # if self.df["timestamp"].iloc[i] % (self.opt_period * step_size) == 0:
+            #     optimal_parameters = self.optimize(i)
+            #     self.strategy.p = optimal_parameters
+            #     # self.df["reoptimize"].iloc[i] = True
+            #     self.df.at[i, 'reoptimize'] = True
+
+            if self.df.at[i, "datetime"] - self.datetime_of_las_opt >= self.opt_period * step_size:
                 optimal_parameters = self.optimize(i)
                 self.strategy.p = optimal_parameters
                 # self.df["reoptimize"].iloc[i] = True
                 self.df.at[i, 'reoptimize'] = True
+                self.datetime_of_las_opt = self.df.at[i, "datetime"]
             """
             NOTE: if a backtest or live execution starts at a timestamp which does not trigger an optimization, it will use whatever parameters are initialized in strategy
             but jon, why not just run an initial optimization? because then in live execution, where calc_signals gets called every step, ie every minute, an optimization would run
@@ -69,7 +82,7 @@ class ActiveOptimization(Strategy):
             # generate data_slice
             slice_start = i - self.strategy.calc_prerequisite_data_length()
             slice_length = self.opt_period
-            if i+slice_length >= len(self.df): slice_length = len(self.df) - i# protect against going beyond data length
+            if i+slice_length >= len(self.df): slice_length = len(self.df) - i # protect against going beyond data length
             slice_end = i + slice_length
             data_slice = copy.deepcopy(self.df.iloc[slice_start:slice_end])
             data_slice.reset_index(drop=True, inplace=True)

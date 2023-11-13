@@ -9,13 +9,20 @@ from ..config import config_data
 class BacktestBroker(Broker):
     """
     Broker class for backtesting, containing models for how different orders would be filled.
+
+    :param broker_name: if not None, loads the other parameters from config_data
+    :param maker_fee: percent fee to post a trade
+    :param taker_fee: percent fee to take a trade
+    :param slippage: percent price slip, upward for buys, downward for sells, for market orders 
+    :param quote_symbol: reference currency of account, e.g. "USD"
+    :param starting_aum: starting value of total 'assets under managment' in reference currency
     """
 
-    def __init__(self, broker_name=None, maker_fee=0.004, taker_fee=0.006, slippage=0.01, quote_symbol="USD", starting_aum=1000):
+    def __init__(self, broker_name=None, maker_fee:float=0.4, taker_fee:float=0.6, slippage:float=25, quote_symbol:str="USD", starting_aum:float=1000):
         super().__init__(key=None, secret_key=None, broker_name=None, quote_symbol=quote_symbol)
-        self.maker_fee = maker_fee
-        self.taker_fee = taker_fee
-        self.slippage = slippage
+        self.maker_fee = maker_fee / 100
+        self.taker_fee = taker_fee / 100
+        self.slippage = slippage / 200 
         if broker_name is not None:
             # retrieve fee and slippage configuration from config_data file
             self.maker_fee = config_data[broker_name][maker_fee]

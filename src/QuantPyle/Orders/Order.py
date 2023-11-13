@@ -44,7 +44,7 @@ class Order(ABC):
     def print_order(self):
         # helpful for debugging / testing purposes.
         order_dict = {
-            "base_symbol": self.base_symbol,
+            "symbol": self.symbol,
             "side": self.side,
             "type": self.type,
             "configuration": self.configuration,

@@ -1,9 +1,11 @@
-from QuantPyle.Data import DatabaseInterface
+from QuantPyle.Data import CSVdatabase
 from QuantPyle import Backtest
 from QuantPyle.Brokers import BacktestBroker
 from QuantPyle.Visualization import plot_backtest
-from QuantPyle.Optimizations.ParameterScan import ParameterScan, generate_parameter_combinations
+from QuantPyle.Optimizations.ParameterScan import ParameterScan
+from QuantPyle.Optimizations.Optimization import generate_parameter_combinations
 from QuantPyle import ActiveOptimization
+from QuantPyle.PerformanceMetrics import PercentProfit
 from MACD import MACD
 from datetime import datetime
 import matplotlib.pyplot as plt
@@ -20,15 +22,17 @@ scan = {
 }
 parameters_sets = generate_parameter_combinations(scan)
 parameters_sets = [p for p in parameters_sets if (p["fast_period"] < p["slow_period"])]
-ps = ParameterScan(strategy=macd, scan=parameters_sets, data=None)
+
+loss_function = lambda b: -PercentProfit().calculate(b) # by minimizing the negative percent profit, profit is maximized
+ps = ParameterScan(strategy=macd, loss_function=loss_function, scan=parameters_sets, data=None)
 ps.make_backtests()
 
 
 # 3. declare the ActiveOptimzation strategy which optimizes macd using the parameter scan every 60 bars, using the previous 60 bars
-strategy = ActiveOptimization(strategy=macd, parameter_scan=ps, opt_period=60, opt_length=60, debug=True)
+strategy = ActiveOptimization(strategy=macd, parameter_scan=ps, opt_period=3*60, opt_length=60, debug=True)
 
 # 4. load data for the backtest 
-DB = DatabaseInterface(source="COINBASE", debug=False)
+DB = CSVdatabase(source="COINBASE", debug=False)
 start = datetime(year=2023, month=5, day=1, hour=1, minute=0)
 end = datetime(year=2023, month=5, day=1, hour=23, minute=5)
 data = DB.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), interval=1, interval_unit="min")

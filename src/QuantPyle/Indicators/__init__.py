@@ -1,9 +1,13 @@
+# from parallel_pandas import ParallelPandas
 from .moving_averages import *
 from .logical_comparisons import *
 from .min_and_max import *
 from .polynomial_fitting import *
 from .traditional_indicators import *
 from .hindsight_optimal_position import *
+
+#initialize parallel-pandas
+# ParallelPandas.initialize(n_cpu=16, split_factor=4, disable_pr_bar=False)
 
 
 

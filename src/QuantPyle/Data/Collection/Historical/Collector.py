@@ -18,33 +18,51 @@ class Collector(ABC):
         self.debug = debug
     
     @abstractmethod
-    def collect(symbol:str, start:datetime.date, end:datetime.date):
+    def collect(symbol:str, start:datetime.date, end:datetime.date, granularity:str="MINUTE"):
         """ 
-        rerurn dataframe with columns: timestamp, open, low, high, close, volume
+        returns dataframe with columns: timestamp, open, low, high, close, volume
         """
         pass
 
-    def make_time_chunks(self, start:datetime.datetime, end:datetime.datetime, max_size):
+    def make_time_chunks(self, start:datetime.datetime, end:datetime.datetime, max_size, granularity:str="MINUTE"):
         """
         breaks the date range into a set of smaller date ranges of max_size or smaller
         returns a list of start and end datetime objects, 
         """
         if self.debug:
             print("Collector.make_time_chunks()")
-
+        
+        max_size = max_size-1
         timedelta = end - start
-        total_minutes = timedelta.total_seconds() / 60
-        if total_minutes <= max_size:
+        
+        granularity = granularity.upper()
+        if granularity == "MINUTE":
+            tchunk = datetime.timedelta(minutes=max_size)
+            tstep = datetime.timedelta(minutes=1)
+            total_time = timedelta.total_seconds() / 60
+        if granularity == "HOUR":
+            tchunk = datetime.timedelta(hours=max_size)
+            tstep = datetime.timedelta(hours=1)
+            total_time = timedelta.total_seconds() / (60*60)
+        if granularity == "DAY":
+            tchunk = datetime.timedelta(days=max_size)
+            tstep = datetime.timedelta(days=1)
+            total_time = timedelta.total_seconds() / (60*60*24)
+
+        
+        
+
+        if total_time <= max_size:
             return [{"start":start, "end":end}]
         
-        date_ranges = [{"start":start, "end":start + datetime.timedelta(minutes=max_size-1)}]
+        date_ranges = [{"start":start, "end":start + tchunk}]
 
-        next_start = date_ranges[-1]["end"] + datetime.timedelta(minutes=1)
-        next_end = next_start + datetime.timedelta(minutes=max_size-1)
-        while date_ranges[-1]["end"] + datetime.timedelta(minutes=max_size-1) <= end:
+        next_start = date_ranges[-1]["end"] + tstep
+        next_end = next_start + tchunk
+        while date_ranges[-1]["end"] + tchunk <= end:
             date_ranges.append({"start":next_start, "end":next_end})
-            next_start = date_ranges[-1]["end"] + datetime.timedelta(minutes=1)
-            next_end = next_start + datetime.timedelta(minutes=max_size-1)
+            next_start = date_ranges[-1]["end"] + tstep
+            next_end = next_start + tchunk
         
         date_ranges.append({"start":next_start, "end":end})
         

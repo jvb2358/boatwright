@@ -6,7 +6,8 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 
 # 1. define the strategy and broker model, load data
-br =  QuantPyle.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
+# br =  QuantPyle.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
+br =  QuantPyle.Brokers.BacktestBroker(taker_fee=0.004, maker_fee=0.006, slippage=0, quote_symbol="USD")
 s = MACD(fast_period=0, slow_period=0, broker=br, symbol="BTC") # note that the parameters will be overwritten for each iteration of the parameter scan
 
 start = datetime(year=2023, month=7, day=8, hour=0, minute=0)

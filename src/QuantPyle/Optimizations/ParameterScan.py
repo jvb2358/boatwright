@@ -1,11 +1,9 @@
 from ..Strategy import Strategy
 from ..Backtest import Backtest
 from .Optimization import Optimization
-from ..BacktestExecuters.BacktestExecuter import BacktestExecuter
-from ..BacktestExecuters.SequentialExecuter import SequentialExecuter
+from ..BacktestExecutors import BacktestExecutor, SequentialExecutor
 import numpy as np
 import pandas as pd
-
 import copy
 
 
@@ -13,11 +11,11 @@ class ParameterScan(Optimization):
     """
     A parameter scan runs a set of backtests for each combination of the specified set of parameters
 
-    :param strategy: strategy object.
+    :param strategy: strategy
     :param parameter_scan: list of strategy parameters
-    :param broker: broker object.
-    :param data: candle stick data to conduct backtests on
-    :param executer: handles the running of all the backtests
+    :param broker: broker
+    :param data: OHLCV data to conduct backtests
+    :param executer: handles running the backtests
     
     .. note::
         # example parameter_scan list:
@@ -41,14 +39,17 @@ class ParameterScan(Optimization):
 
     """
 
-    def __init__(self, strategy:Strategy, loss_function, scan:list, data:pd.DataFrame, executer:BacktestExecuter=SequentialExecuter()):
-        super().__init__(strategy, loss_function, data, executer)
+    def __init__(self, strategy:Strategy, loss_function, scan:list, data:pd.DataFrame, executor:BacktestExecutor=SequentialExecutor()):
+        super().__init__(strategy, loss_function, data, executor)
         self.strategy = strategy
         self.scan = scan
         self.data = data
-        self.executer = executer
+        self.executor = executor
     
     def make_backtests(self):
+        """
+        Generates a list of backtests (self.backtests) each with a different combination of parameters
+        """
         self.backtests = []
         for params in self.scan:
             # ensure we arent editing the same objects over and over:
@@ -64,10 +65,15 @@ class ParameterScan(Optimization):
 
             bt = Backtest(strategy=s, data=self.data)
             self.backtests.append(bt)
+        if self.data is not None:
+            self.set_backtests_data()
     
     def set_backtests_data(self, data=None):
+        """
+        For each backtest trim excess data from the start, such that each backtest is for the same date range
+        """
         if data is not None: self.data = data
-        # for each backtest trim excess data from the start, such that each backtest is for the same date range
+        
         prereq_lengths = [bt.strategy.calc_prerequisite_data_length() for bt in self.backtests]
         start_dex = max(prereq_lengths)
         for bt in self.backtests:
@@ -78,9 +84,9 @@ class ParameterScan(Optimization):
     
     def run(self, verbose=False):
         """
-        runs backtests using the backtest executer
+        runs backtests using the executer
         """
-        self.executer.run(self.backtests, verbose=verbose)
+        self.backtests = self.executor.run(self.backtests, verbose=verbose)
         losses = [self.loss_function(b) for b in self.backtests]
         min_dex = np.argmin(losses)
         return self.backtests[min_dex].strategy

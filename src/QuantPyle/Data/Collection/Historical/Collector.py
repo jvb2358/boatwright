@@ -1,20 +1,17 @@
 from abc import ABC, abstractmethod
 import datetime
-from ...CSVdatabase import CSVdatabase
 import pandas as pd
 
 class Collector(ABC):
     """
     collects candlestick data from somewhere and saves it to the local database
 
-    :param source: 
+    :param source: e.g. "ALPACA" or "COINBASE"
+    :param debug: boolean toggle to print debugging information
     """
 
-    def __init__(self, source:str, database=None, dir=None, debug=False):
+    def __init__(self, source:str, debug=False):
         self.source = source
-        self.DB = database
-        if self.DB is None:
-            self.DB = CSVdatabase(source=source, dir=dir, debug=debug)
         self.debug = debug
     
     @abstractmethod
@@ -24,10 +21,15 @@ class Collector(ABC):
         """
         pass
 
-    def make_time_chunks(self, start:datetime.datetime, end:datetime.datetime, max_size, granularity:str="MINUTE"):
+    def make_time_chunks(self, start:datetime.datetime, end:datetime.datetime, max_size:int, granularity:str="MINUTE"):
         """
         breaks the date range into a set of smaller date ranges of max_size or smaller
-        returns a list of start and end datetime objects, 
+        returns a list of start and end datetime objects
+
+        :param start: start date
+        :param end: end date
+        :param max_size: chunk size, in number of bars
+        :param granularity: "MINUTE", "HOUR", or "DAY"
         """
         if self.debug:
             print("Collector.make_time_chunks()")
@@ -48,9 +50,6 @@ class Collector(ABC):
             tchunk = datetime.timedelta(days=max_size)
             tstep = datetime.timedelta(days=1)
             total_time = timedelta.total_seconds() / (60*60*24)
-
-        
-        
 
         if total_time <= max_size:
             return [{"start":start, "end":end}]

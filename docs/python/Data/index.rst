@@ -7,4 +7,4 @@ Data
     :maxdepth: 5
 
     Collection/index
-    Database.rst
+    CSVdatabase.rst

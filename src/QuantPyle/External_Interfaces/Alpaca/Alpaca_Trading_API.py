@@ -32,12 +32,6 @@ class AlpacaTrading():
     """
     HTTP/REST Client for Alpaca Trading API
     The rate limit is 200 requests every minute per API key.
-
-    ..note::
-        License Note: 
-        Quantyle is not responsible for USER Broker communications or interactions. 
-        Quantyle is providing a Alpaca Rest API for user convenience to facilitate their broker communications, but does not gurantee accuracy.
-        By using this library the USER accepts all responsibility for accurate broker communications, including any errors that may be introduced by this interface library.
     """
 
     def __init__(self, api_key, api_secret, paper=False, debug=False):

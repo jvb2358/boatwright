@@ -70,11 +70,11 @@ strategy = BollingerBands(period=60, std_devs=2, symbol="BTC", broker=broker)
 database = CSVdatabase(source="COINBASE", debug=False)
 start = datetime(year=2023, month=8, day=1, hour=1, minute=0)
 end = datetime(year=2023, month=8, day=15, hour=12, minute=0)
-data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), interval=1, interval_unit="min")
+data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE")
 
 # 4. declare and run the backtest
 backtest = Backtest(strategy=strategy, data=data, debug=False)
-backtest.run()
+backtest.run(verbose=True)
 
 # 5. analyze results
 plot_backtest(backtest)

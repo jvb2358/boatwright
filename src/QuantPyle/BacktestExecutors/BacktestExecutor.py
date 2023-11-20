@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 
 
-class BacktestExecuter(ABC):
+class BacktestExecutor(ABC):
     """
-    parent class for different methods to calculate multitple backtests, i.e. in parallel
+    parent class for different methods to calculate multitple backtests, i.e. in sequentially or parallel
     """
     def __init__(self):
         # uhhhh.... i dont think this needs anything???
@@ -12,6 +12,6 @@ class BacktestExecuter(ABC):
     @abstractmethod
     def run(self, backtests:list):
         """
-        run run run, as fast as you can, execute all the backtests as fast as you can.
+        run backtests
         """
         pass

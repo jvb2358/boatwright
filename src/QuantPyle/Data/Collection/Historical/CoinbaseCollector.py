@@ -2,8 +2,6 @@ from .Collector import Collector
 from ....External_Interfaces.Coinbase.Coinbase_Advanced_API import CoinbaseAdvanced
 from ....config import config_data
 import datetime
-import os
-import json
 import pandas as pd
 import time
 
@@ -11,26 +9,31 @@ import time
 class CoinbaseCollector(Collector):
     """
     collects data from coinbase
+
+    :param quote_symbol: e.g. "USD"
+    :param debug: boolean toggle to print debugging information
+    :param key: Alpaca API key, defaults to key specified config.json
+    :param secret_key: Alpaca API secret key, defaults to secret key specified config.json
     """
 
-    def __init__(self, database=None, quote_symbol:str="USD", debug:bool=False):
-        super().__init__(source="COINBASE", database=database, dir=None, debug=debug)
+    def __init__(self, quote_symbol:str="USD", debug:bool=False, key:str=None, secret_key:str=None):
+        super().__init__(source="COINBASE", debug=debug)
         self.quote_symbol = quote_symbol
-        key = config_data["COINBASE"]["key"]
-        secret_key = config_data["COINBASE"]["secret"]
+        if key is None: key = config_data["COINBASE"]["key"]
+        if secret_key is None: secret_key = config_data["COINBASE"]["secret"]
         self.CB = CoinbaseAdvanced(api_key=key, api_secret=secret_key, debug=debug)
     
-    def collect(self, symbol:str, start:datetime.date, end:datetime.date, granularity_unit:str="MINUTE", fill_missing:bool=False, verbose=False):
+    def collect(self, symbol:str, start:datetime.date, end:datetime.date, granularity_unit:str="MINUTE", verbose:bool=False):
         """
         makes a series of API calls to coinbase collecting historical data, and returns it as one pd.DataFrame
 
         :param symbol: The symbol to collect e.g. BTC
-        :param start: start date 
-        :param end: end date 
-        :param unit: either "MINUTES", "HOURS", "DAYS"
-        :fill_missing: boolean toggle for filling missing bars with estimations
+        :param start: collection start date
+        :param end: collection end date
+        :param granularity_unit: either "MINUTE", "HOUR", "DAY"
+        :param verbose: boolean toggle for printing progress to terminal
         """
-        # check database if data exists
+
         # break into date range chunks with respect to limit. Number of candles should be less that 300
         # loop through each chunk
         if self.debug:
@@ -41,13 +44,10 @@ class CoinbaseCollector(Collector):
 
         if granularity_unit == "MINUTE": 
             granularity = "ONE_MINUTE"
-            gran = 60
         elif granularity_unit == "HOUR": 
             granularity = "ONE_HOUR"
-            gran = 60*60
         elif granularity_unit == "DAY":
             granularity = "ONE_DAY"
-            gran = 60*60*24
 
         data = pd.DataFrame(columns=["timestamp", "open", "high", "low", "close", "volume"])
         if verbose: chunk_count = 0
@@ -65,15 +65,14 @@ class CoinbaseCollector(Collector):
                 if self.debug: print(response)
             
             
-            if len(df.index) < ((chunk["end"] - chunk["start"]).seconds / gran) and fill_missing:
-                # returned data was less than request... bummer
-                df = self.fill_missing_data(df)
+            # if len(df.index) < ((chunk["end"] - chunk["start"]).seconds / gran) and fill_missing:
+            #     # returned data was less than request... bummer
+            #     df = self.fill_missing_data(df)
             
-            # self.DB.save(symbol, df, unit)
             data = pd.concat([data, df], ignore_index=True)
             time.sleep(0.15) # This naively accounts for the coinbase API rate limit
         data["datetime"] = pd.Series([datetime.datetime.fromtimestamp(t) for t in data["timestamp"]])
-        if verbose: print("Finished collecting data")
+        if verbose: print("\nFinished collecting data")
         return data
 
         

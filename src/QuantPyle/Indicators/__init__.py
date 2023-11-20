@@ -6,10 +6,6 @@ from .traditional_indicators import *
 from .hindsight_optimal_position import *
 # from pandarallel import pandarallel
 
-#initialize parallel-pandas
-# ParallelPandas.initialize(n_cpu=16, split_factor=4, disable_pr_bar=False)
-
-
 
 # def normalize(self, arr, t_min, t_max):
     #     norm_arr = []

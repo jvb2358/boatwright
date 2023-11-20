@@ -6,6 +6,7 @@ import pandas as pd
 import json
 import os
 import warnings
+from tqdm import tqdm
 from ..config import config_data
 
 
@@ -13,9 +14,9 @@ class CSVdatabase():
     """
     Read and write candles (OHLCV) data to and from .csv files.
 
-    :param source: i.e. Coinbase, Alpaca, yahoo, etc
-    :param dir: directory path
-    :param debug: boolean toggle for printing debuging information
+    :param source: e.g. COINBASE, ALPACA, YAHOO, etc
+    :param dir: directory path, defaults to location specified in config.json "DATA_DIR"
+    :param debug: boolean toggle for printing debugging information
 
     .. note::
         Candle Database Structure:
@@ -33,18 +34,18 @@ class CSVdatabase():
 
     def __init__(self, source:str, dir:str=None, debug:bool=False):
         self.source = source
-        if dir is None:
-            dir = config_data["DATA_DIR"]
+        if dir is None: dir = config_data["DATA_DIR"]
         self.dir = dir
         self.debug = debug
 
-    def save(self, symbol:str, data:pd.DataFrame, granularity_unit:str):
+    def save(self, symbol:str, data:pd.DataFrame, granularity_unit:str, verbose:bool=False):
         """
         save data to .csv
 
         :param symbol: i.e BTC or AAPL
         :param data: timestamp, datetime, open, high, low, close, volume data
         :param granularity: either "MINUTE", "HOUR", "DAY"
+        :param verbose: boolean toggle to print progress to terminal
         """
         if self.debug:
             print("CSVdatabase.save()")
@@ -57,12 +58,18 @@ class CSVdatabase():
         elif granularity_unit == "DAY": level="month"
 
         chunks = self.make_date_chunks(data, granularity_unit)
+        if verbose: 
+            print("saving data to CSV database")
+            chunks = tqdm(chunks)
         for chunk in chunks:
             self.write(symbol, chunk, level)
     
     def make_date_chunks(self, data:pd.DataFrame, granularity_unit:str):
         """
         takes a dataframe, and returns a list of dataframes, where each is a chunk of data with respect to the granularity_unit
+
+        :param data: data to be chunked
+        :param granularity_unit: "MINUTE", "HOUR", or "DAY"
         """
         granularity_unit = granularity_unit.upper()
         assert(granularity_unit in ["MINUTE", "HOUR", "DAY"])
@@ -161,6 +168,10 @@ class CSVdatabase():
     def get_filepath(self, symbol:str, date:datetime.date, level:str="hour"):
         """
         for the given product/date, returns the filepath at the specified level
+
+        :param symbol: e.g. "AAPL" or "BTC"
+        :param date: date to generate the filepath for
+        :param level: "year", "month", "day", or "hour"
         """
         assert(level in ["year","month","day","hour"]),"CSVdatabase.get_filepath(): level must be [\"year\",\"month\",\"day\",\"hour\"]"
 
@@ -186,46 +197,53 @@ class CSVdatabase():
     def calc_prerequisite_start(self, start:datetime, prerequisite_data_length:int, granularity:int, granularity_unit:str):
         """
         calculate the date such that the prequisite number of bars is loaded before the start date
+
+        :param start: start date
+        :param prerequisite_data_length: number of bars to be loaded before start date
+        :param granularity: data granularity
+        :param granularity_unit: "MINUTE", "HOUR" or "DAY"
         """
         granularity_unit = granularity_unit.upper()
         if granularity_unit == "DAY":
             delta = timedelta(days=prerequisite_data_length*granularity)
         elif granularity_unit == "HOUR":
             delta = timedelta(hours=prerequisite_data_length*granularity)
-        elif granularity_unit == "MIN":
+        elif granularity_unit == "MINUTE":
             delta = timedelta(minutes=prerequisite_data_length*granularity)
         prerequisite_start = start - delta
         return prerequisite_start
     
-    def load(self, symbol:str, start:datetime.date, end:datetime.date, prerequisite_data_length:int=0, granularity:int=1, granularity_unit:str="MINUTE"):
+    def load(self, symbol:str, start:datetime.date, end:datetime.date, prerequisite_data_length:int=0, granularity:int=1, granularity_unit:str="MINUTE", verbose:bool=False):
         """
         load data from the 'database' and returns it as a pd.Dataframe with columns [timestamp, datetime, open, high, low, close, volume]
+        
+        .. note::
+            granularity=5, granularity_unit="MINUTE" yields 5 minute bars
 
-        :param product_id: i.e BTC-USD
+        :param product_id: e.g. BTC-USD
         :param start: start date of data to collect
         :param end: end date of data to collect
         :param prequisite_data_length: amount of extra data to load before start
         :param interval: time between each bar of data (in interval_units)
+        :param granularity: data granularity
         :param granularity_unit: "DAY", "HOUR" or "MINUTE"
+        :param verbose: boolean toggle for printing progress to terminal
         """
         if self.debug:
             print("CSVdatabase.load()")
         
         granularity_unit = granularity_unit.upper()
-        granularity_units = ["DAY","HOUR","MINUTE"]
-        assert(granularity_unit in granularity_units),"CSVdatabase.load(): granularity_unit must be [\"DAY\",\"HOUR\",\"MINUTE\"]"
+        assert(granularity_unit in ["DAY","HOUR","MINUTE"]),"CSVdatabase.load(): granularity_unit must be [\"DAY\",\"HOUR\",\"MINUTE\"]"
         
         prerequisite_data_length = int(prerequisite_data_length) # handle if int is bases as a np.int
         if prerequisite_data_length > 0:
             start = self.calc_prerequisite_start(start, prerequisite_data_length, granularity, granularity_unit)
         
-        if granularity_unit == "MINUTE": 
-            # tdelta = datetime.timedelta(hours=1)
+        if granularity_unit == "MINUTE":
             def next_break(x): return x + datetime.timedelta(hours=1)
             path_start = datetime.datetime(year=start.year, month=start.month, day=start.day, hour=start.hour, minute=0)
             path_end = end
-        elif granularity_unit == "HOUR": 
-            # tdelta = datetime.timedelta(days=1)
+        elif granularity_unit == "HOUR":
             def next_break(x): return x + datetime.timedelta(days=1)
             path_start = datetime.datetime(year=start.year, month=start.month, day=start.day, hour=start.hour, minute=0)
             path_end = datetime.datetime(year=end.year, month=end.month, day=end.day, hour=end.hour, minute=0)
@@ -244,6 +262,9 @@ class CSVdatabase():
         elif granularity_unit == "HOUR": level = "day"
         elif granularity_unit == "DAY": level = "month"
         paths = [self.get_filepath(symbol, d, level) for d in path_dates]
+        if verbose:
+            print("Loading data from CSV database")
+            paths = tqdm(paths)
 
         # load the data in each path and concatinate into one DataFrame
         data = pd.DataFrame() # empty dataframe to fill

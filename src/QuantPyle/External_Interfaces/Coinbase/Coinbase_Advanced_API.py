@@ -45,12 +45,6 @@ class CoinbaseAdvancedAuth(AuthBase):
 class CoinbaseAdvanced():
     """
     HTTP/REST Client for Coinbase api v3
-
-    .. note::
-        License Note: 
-        Quantyle is not responsible for USER Broker communications or interactions. 
-        Quantyle is providing a Coinbase Advanced SDK for user convenience to facilitate broker communications.
-        By using this library the USER accepts all responsibility for accurate broker communications, including any errors that may be introduced by this interface library.
     """
 
     def __init__(self, api_key, api_secret, debug=False):

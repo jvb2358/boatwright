@@ -15,6 +15,7 @@ class Strategy(ABC):
     :param symbol: symbol being to be traded by the strategy, e.g. "AAPL" or "BTC"
     :param broker: broker object which orders will be placed with, e.g. :class:`.Brokers.BacktestBroker` for backtests or a broker API interface for live execution
     :param strategy_id: optional strategy ID, defaults to the class name
+
     """
 
     def __init__(self, symbol:str, broker:Broker, strategy_id=None):

@@ -40,7 +40,7 @@ Structure (and limitations...):
 
 .. automodule:: src.QuantPyle
 
-:ref:`Quantyle.Strategy <strategy>` are defined by a trading symbol e.g. "AAPL" or "BTC", a :ref:`Quantyle.Broker <Broker>` for handling orders, and three required methods which define the trading decision logic and order managment:
+:ref:`QuantPyle.Strategy <strategy>` are defined by a trading symbol e.g. "AAPL" or "BTC", a :ref:`QuantPyle.Broker <Broker>` for handling orders, and three required methods which define the trading decision logic and order managment:
 
 - :meth:`calculate_signals` for computing technical indicators and other signals
 - :meth:`step` for completing any actions e.g. check indicators for buy/sell triggers, create an order and execute it with the broker
@@ -49,7 +49,7 @@ Structure (and limitations...):
 .. note::
     For the moment QuatPyle is designed such that strategies trade one symbol, support for multiple symbol trading will be explored in the future. 
 
-The parent :ref:`Quantyle.Broker <Broker>` class imposes a number of methods for user broker interactions (:meth:`place_order`, :meth:`cancel_order`, :meth:`get_account_balance` etc).  
+The parent :ref:`QuantPyle.Broker <Broker>` class imposes a number of methods for user broker interactions (:meth:`place_order`, :meth:`cancel_order`, :meth:`get_account_balance` etc).  
 For backtesting :ref:`BacktestBroker <backtest_broker>` is provided which simulates how different order types are be executed for realistic backtesting.
 For live execution :ref:`CoinbaseBroker <coinbase_broker>` and :ref:`AlpacaBroker <alpaca_broker>` are implemented, which are of type :class:`QuantPyle.Broker`, and whose methods use the appropriate :ref:`external_interfaces` SDK to make requests to the cooresponding broker API.
 The point of :class:`QuantPyle.Broker` is to keep strategies independent of any specific broker which can differ in API request structure and available feautures, and in doing so enables QuantPyle to support multiple brokers.

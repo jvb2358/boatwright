@@ -9,14 +9,16 @@ New users are encouraged to review the :ref:`introduction`, and :ref:`examples`
    :maxdepth: 1
    :caption: Contents:
 
+   installation/index
    introduction/index
    examples/index
+   performance/index
    python/index
 
 
 
 Indices and tables
-==================
+~~~~~~~~~~~~~~~~~~
 
 * :ref:`genindex`
 * :ref:`modindex`

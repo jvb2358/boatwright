@@ -7,9 +7,6 @@ import datetime as dt
 from scipy.stats import skewnorm
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-
-# import quantyle_lib.StrategyLibrary as Strats
-# from quantyle_lib.quantyle_process import QuantyleProcess
 from ..Trade import Trade
 
 # get Django settings

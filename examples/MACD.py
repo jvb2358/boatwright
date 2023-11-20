@@ -1,7 +1,7 @@
 from QuantPyle import Strategy
 from QuantPyle.Brokers import Broker, BacktestBroker
 from QuantPyle.Orders.Order import MarketOrder
-from QuantPyle.Indicators import ema, crossover
+from QuantPyle.Indicators import sma, crossover
 
 class MACD(Strategy):
     """
@@ -14,8 +14,8 @@ class MACD(Strategy):
         self.p["slow_period"] = slow_period
 
     def calculate_signals(self, df):
-        df["fast"] = ema(df["close"], period=self.p['fast_period'])
-        df["slow"] = ema(df["close"], period=self.p['slow_period'])
+        df["fast"] = sma(df["close"], period=self.p['fast_period'])
+        df["slow"] = sma(df["close"], period=self.p['slow_period'])
         df["macd"] = df["fast"] - df["slow"]
         df["trigger"] = crossover(df["macd"], 0)
         return df

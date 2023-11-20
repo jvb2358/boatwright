@@ -2,17 +2,20 @@ from .Strategy import Strategy
 import numpy as np
 import pandas as pd
 import uuid
+import time
 from datetime import datetime
+from tqdm import tqdm
 
 
 class Backtest():
     """
     Backtest class:
 
-    :param broker: broker
     :param strategy: strategy
+    :param broker: broker
     :param data: candlestick data
     :param debug: boolean toggle to print debugging information
+
     """
 
     def __init__(self, strategy:Strategy, data:pd.DataFrame, task_id=None, progress_function=None, debug=False):
@@ -25,7 +28,9 @@ class Backtest():
         self.debug = debug
     
     def initialize_data(self):
-        """load data, and calculate strategy signals. trim prerequisite data after."""
+        """
+        load data, and calculate strategy signals. trim prerequisite data after.
+        """
         if self.debug:
             print("Backtest.initialize_data()")
         
@@ -43,8 +48,11 @@ class Backtest():
     def run(self, verbose=False):
         """
         Execute the backtest
+
+        :param verbose: boolean toggle for printing progress to the terminal
         """
         if self.debug: print("Backtest.run()")
+        start_time = time.time()
         
         if verbose: print("Calulcating Signals")
         self.initialize_data()
@@ -53,22 +61,22 @@ class Backtest():
         base_amount = []
 
         # --------------------- Loop through data rows -----------------------
-        if verbose: print("Starting Backtest \n")
-        for index, row in self.data.iterrows():
+        if verbose: 
+            print("Starting Backtest")
+            iterrows = tqdm(self.data.iterrows(), total=self.data.shape[0])
+        else:
+            iterrows = self.data.iterrows()
+        for index, row in iterrows:
 
-            if index >= len(self.data):
-                print("Uh ohhhhh")
-                print(self.data)
-
-            # progress info:
-            if self.progress_function is not None:
-                self.progress_function(
-                    task_id=self.task_id,
-                    state='PROGRESS',
-                    meta={'current': (index + 1), 'total': len(self.data.index)}
-                )
-            if verbose:
-                print('current: ', index + 1, ', total: ', len(self.data.index), end="\r")
+            # # progress info:
+            # if self.progress_function is not None:
+            #     self.progress_function(
+            #         task_id=self.task_id,
+            #         state='PROGRESS',
+            #         meta={'current': (index + 1), 'total': len(self.data.index)}
+            #     )
+            # if verbose:
+            #     print('current: ', index + 1, ', total: ', len(self.data.index), end="\r")
 
             # 1. broker triggers any pending orders, cancels expired orders etc, then updates aum
             self.strategy.broker.step(row)
@@ -83,16 +91,18 @@ class Backtest():
             
         # --------------------- End Loop through data rows -----------------------
         
-
         self.data["aum"] = aum
         self.data["quote_amount"] = quote_amount
         self.data["base_amount"] = base_amount
 
-        if self.progress_function is not None:
-            self.progress_function(
-                task_id=self.task_id,
-                state='COMPLETE',
-                meta=None
-            )
+        end_time = time.time()
+        self.runtime = end_time - start_time
+
+        # if self.progress_function is not None:
+        #     self.progress_function(
+        #         task_id=self.task_id,
+        #         state='COMPLETE',
+        #         meta=None
+        #     )
         
-        if verbose: print("\nCompleted Backtest")
+        # if verbose: print("\nCompleted Backtest")

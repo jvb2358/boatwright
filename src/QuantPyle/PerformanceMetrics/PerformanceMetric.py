@@ -4,6 +4,8 @@ from ..Backtest import Backtest
 class PerformanceMetric(ABC):
     """
     parent class for backtest performance metrics e.g. ROI, sharpe, calmer ratio etc
+
+    :param label: label
     """
 
     def __init__(self, label:str):
@@ -13,6 +15,8 @@ class PerformanceMetric(ABC):
     def calculate(self, backtest:Backtest):
         """
         calculates the peroformance metric for the given backtest
+
+        :param backtest: the backtest
         """
         pass
 

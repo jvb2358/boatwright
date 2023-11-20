@@ -6,7 +6,10 @@ Performance Metrics
 .. toctree::
     :maxdepth: 5
 
-    PercentProfit.rst
+    roi.rst
+    percent_profit.rst
+    max_drawdown.rst
+    sharpe_ratio.rst
 
 .. automodule:: src.QuantPyle.PerformanceMetrics.PerformanceMetric
 

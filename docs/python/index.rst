@@ -2,7 +2,7 @@ Modules Reference
 =================
 
 .. toctree::
-    :maxdepth: 2
+    :maxdepth: 1
 
     Data/index
     Indicators/index
@@ -15,5 +15,5 @@ Modules Reference
     active_optimization
     PerformanceMetrics/index
     External_Interfaces/index
-    BacktestExecuters/index
+    BacktestExecutors/index
     Visualization/index

@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
 import itertools
 from ..Strategy import Strategy
-from ..BacktestExecuters.BacktestExecuter import BacktestExecuter
-from ..BacktestExecuters.SequentialExecuter import SequentialExecuter
+from ..BacktestExecutors.BacktestExecutor import BacktestExecutor
+from ..BacktestExecutors.SequentialExecutor import SequentialExecutor
 import numpy as np
 import pandas as pd
 
@@ -16,9 +16,11 @@ class Optimization(ABC):
     :param broker: broker object.
     :param data: candle stick data to conduct backtests on
     :param executer: handles the running of all the backtests
+
+    **Methods**
     """
 
-    def __init__(self, strategy:Strategy, loss_function, data:pd.DataFrame, executer:BacktestExecuter=SequentialExecuter()):
+    def __init__(self, strategy:Strategy, loss_function, data:pd.DataFrame, executer:BacktestExecutor=SequentialExecutor()):
         self.strategy = strategy
         self.loss_function = loss_function
         self.data = data
@@ -39,9 +41,9 @@ class Optimization(ABC):
         pass
 
 
-def generate_parameter_combinations(parameter_values):
+def generate_parameter_combinations(parameter_values:dict):
     """
-    uses parameter_values like {"fast_period": [10,20,30], "slow_period":[50,100]}
+    takes parameter_values like {"fast_period": [10,20,30], "slow_period":[50,100]}
     returns parameter combinations like [{"fast_period":10, "slow_period": 50}, {"fast_period":10, "slow_period": 100}, {"period":20, "slow_period": 50} ... ]
     """
     parameters = list(parameter_values.keys())

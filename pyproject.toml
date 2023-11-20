@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "QuantPyle"
 version = "0.0.1"
 authors = [
-  { name="Jonathan Van Blarcum", email="jvb2358@gmail.com" },
+  { name="Jonathan Van Blarcum", email="quantpyle@gmail.com" },
 ]
 description = "A python package for developing, backtesting, optimizing and executing automated trading strategies"
 readme = "README.md"
@@ -23,7 +23,9 @@ dependencies = [
   'numpy',
   'pandas',
   'websockets',
-  'requests'
+  'requests',
+  'tqdm',
+  'multiprocess'
 ]
 
 [tool.setuptools]
@@ -32,3 +34,4 @@ package-dir = {"" = "src"}
 [project.urls]
 "Homepage" = "https://github.com/jvb2358/QuantPyle"
 "Bug Tracker" = "https://github.com/jvb2358/QuantPyle/issues"
+"Documentaion" = "https://jvb2358.github.io/QuantPyle/index.html"

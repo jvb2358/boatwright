@@ -1,5 +1,4 @@
 import pandas as pd
-import sys
 
 
 def sma(s:pd.Series, period=30):
@@ -9,11 +8,7 @@ def sma(s:pd.Series, period=30):
     :param s: input series
     :param period: length of rolling window
     """
-    if "pandarallel" in sys.modules:
-        def f(s): return s.mean()
-        return s.rolling(period).parallel_apply(f, raw=False)
-    else:
-        return s.rolling(period).mean()
+    return s.rolling(period).mean()
 
 def ema(s:pd.Series, period=30):
     """
@@ -22,9 +17,7 @@ def ema(s:pd.Series, period=30):
     :param s: input series
     :param period: length of rolling window
     """
-    # print(period)
-    return s.ewm(span=period, adjust=False).mean()
-    # return s.ewm(span=period).mean()
+    return s.ewm(span=period).mean()
 
 def vwap(close:pd.Series, volume:pd.Series, period=30):
     """

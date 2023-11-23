@@ -62,7 +62,7 @@ class ParameterScan(Optimization):
                 if isinstance(param_value, np.floating): param_value = float(param_value)
                 if isinstance(param_value, np.ndarray): param_value = param_value.tolist()
                 s.p[param_key] = param_value
-
+            
             bt = Backtest(strategy=s, data=self.data)
             self.backtests.append(bt)
         if self.data is not None:

@@ -12,7 +12,7 @@ def polynomial_fit(series:pd.Series, period:int=10, poly_order:int=3, weight:flo
     :param x: value input to solved fit, f(x=0) will calculate the polynomial at the current index, positive values like f(x=5), will extrapolate a value 5 bars ahead
     """
     xs = np.arange(-period, 0, 1)
-    w = [i**weight for i in range(len(x))]
+    w = [i**weight for i in range(len(xs))]
 
     def polyFit(y):
         fit = np.poly1d(np.polyfit(xs, y, poly_order, w=w))

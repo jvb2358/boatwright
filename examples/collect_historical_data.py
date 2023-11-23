@@ -1,14 +1,19 @@
-from QuantPyle.Data.Collection.Historical.CoinbaseCollector import CoinbaseCollector
+from QuantPyle.Data.Collection.Historical import CoinbaseCollector, AlpacaCollector, YahooCollector
 from QuantPyle.Data.CSVdatabase import CSVdatabase
+import yfinance as yf
 from datetime import datetime
 
-collector = CoinbaseCollector(debug=False)
-database = CSVdatabase(source="COINBASE")
+start = datetime(year=2023, month=11, day=15, hour=0, minute=0)
+end = datetime(year=2023, month=11, day=20, hour=0, minute=0)
 
-start = datetime(year=2023, month=6, day=1, hour=0, minute=0)
-end = datetime(year=2023, month=11, day=1, hour=0, minute=0)
-symbol="ETH"
-
+# Collect data from Coinbase
+collector = CoinbaseCollector()
 for granularity_unit in ["MINUTE", "HOUR", "DAY"]:
-    data = collector.collect(symbol, start, end, granularity_unit, verbose=True) # retrieves data via Coinbase API 
-    database.save(symbol, data, granularity_unit, verbose=True) # saves data as .csv files
+    data = collector.collect("BTC", start, end, granularity_unit, verbose=True) # retrieves data via Coinbase API 
+    CSVdatabase(source="COINBASE").save("BTC", data, granularity_unit, verbose=True) # saves data as .csv files
+
+# Collect data from Alpaca
+collector = AlpacaCollector()
+for granularity_unit in ["MINUTE", "HOUR", "DAY"]:
+    data = collector.collect("AAPL", start, end, granularity_unit, verbose=True) # retrieves data via Alpaca API 
+    CSVdatabase(source="ALPACA").save("AAPL", data, granularity_unit, verbose=True) # saves data as .csv files

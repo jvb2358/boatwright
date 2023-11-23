@@ -39,9 +39,8 @@ class ParameterScan(Optimization):
 
     """
 
-    def __init__(self, strategy:Strategy, loss_function, scan:list, data:pd.DataFrame, executor:BacktestExecutor=SequentialExecutor()):
-        super().__init__(strategy, loss_function, data, executor)
-        self.strategy = strategy
+    def __init__(self, strategy_class, symbol, broker, loss_function, scan:list, data:pd.DataFrame, executor:BacktestExecutor=SequentialExecutor()):
+        super().__init__(strategy_class, symbol, broker, loss_function, data, executor)
         self.scan = scan
         self.data = data
         self.executor = executor
@@ -53,16 +52,15 @@ class ParameterScan(Optimization):
         self.backtests = []
         for params in self.scan:
             # ensure we arent editing the same objects over and over:
-            s = copy.deepcopy(self.strategy)
+            # s = copy.deepcopy(self.strategy)
 
             # update strategy parameters
             for param_key, param_value in params.items():
-                # common to use np.arange, or np.linspace... so offer some protection against these non json serializable datatypes
-                if isinstance(param_value, np.integer): param_value = int(param_value)
-                if isinstance(param_value, np.floating): param_value = float(param_value)
-                if isinstance(param_value, np.ndarray): param_value = param_value.tolist()
-                s.p[param_key] = param_value
-            
+                # common to use np.arange, or np.linspace... so offer some protection against these pesky non json serializable datatypes
+                if isinstance(param_value, np.integer): params[param_key] = int(param_value)
+                if isinstance(param_value, np.floating): params[param_key] = float(param_value)
+                if isinstance(param_value, np.ndarray): params[param_key] = param_value.tolist()
+            s = self.strategy_class(symbol=self.symbol, broker=self.broker, **params)
             bt = Backtest(strategy=s, data=self.data)
             self.backtests.append(bt)
         if self.data is not None:

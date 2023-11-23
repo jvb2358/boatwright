@@ -20,8 +20,10 @@ class Optimization(ABC):
     **Methods**
     """
 
-    def __init__(self, strategy:Strategy, loss_function, data:pd.DataFrame, executer:BacktestExecutor=SequentialExecutor()):
-        self.strategy = strategy
+    def __init__(self, strategy_class, symbol, broker, loss_function, data:pd.DataFrame, executer:BacktestExecutor=SequentialExecutor()):
+        self.strategy_class = strategy_class
+        self.symbol = symbol
+        self.broker = broker
         self.loss_function = loss_function
         self.data = data
         self.executer = executer

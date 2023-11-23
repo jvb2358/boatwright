@@ -14,8 +14,8 @@ def param_scan_stack_aum(PS:ParameterScan, figsize=(8,5)):
     """
     fig, ax = plt.subplots(figsize=figsize)
     fig.suptitle("Parameter Scan")
-    ax.set_title(f"strategy: {PS.strategy.strategy_id}")
-    ax.set_ylabel(PS.strategy.broker.quote_symbol)
+    ax.set_title(f"strategy: {PS.strategy_class.__name__}")
+    ax.set_ylabel(PS.broker.quote_symbol)
     
     final_aums = [bt.data["aum"].iloc[-1] for bt in PS.backtests]
     norm = colors.Normalize(vmin=min(final_aums), vmax=max(final_aums))
@@ -40,7 +40,7 @@ def param_scan_stack_aum(PS:ParameterScan, figsize=(8,5)):
         mplcursors.cursor(line, hover=mplcursors.HoverMode.Transient).connect("add", display_line_info)
     
     dates = [dt.datetime.fromtimestamp(ts) for ts in bt.data["timestamp"]]
-    buy_and_hold = (PS.strategy.broker.starting_aum / bt.data["close"].iloc[0]) * bt.data["close"]
+    buy_and_hold = (PS.broker.starting_aum / bt.data["close"].iloc[0]) * bt.data["close"]
     ax.plot(dates, buy_and_hold, label="buy & hold", color="black")
 
     fig.colorbar(cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, label="final aum")

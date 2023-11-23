@@ -7,13 +7,14 @@ import matplotlib.pyplot as plt
 
 # 1. define the strategy and broker model, load data
 # br =  QuantPyle.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
-br =  QuantPyle.Brokers.BacktestBroker(taker_fee=0.004, maker_fee=0.006, slippage=0, quote_symbol="USD")
-s = MACD(fast_period=0, slow_period=0, broker=br, symbol="BTC") # note that the parameters will be overwritten for each iteration of the parameter scan
+broker =  QuantPyle.Brokers.BacktestBroker(taker_fee=0.004, maker_fee=0.006, slippage=0, quote_symbol="USD")
+symbol="BTC"
+# s = MACD(fast_period=0, slow_period=0, broker=br, symbol="BTC") # note that the parameters will be overwritten for each iteration of the parameter scan
 
 start = datetime(year=2023, month=7, day=8, hour=0, minute=0)
 end = datetime(year=2023, month=7, day=9, hour=0, minute=0)
 db = QuantPyle.Data.CSVdatabase(source="COINBASE")
-data = db.load(symbol=s.symbol, start=start, end=end, granularity=1, granularity_unit="MINUTE")
+data = db.load(symbol=symbol, start=start, end=end, granularity=1, granularity_unit="MINUTE")
 # NOTE: for each backtest data will be trimmed off the start of this data chunk such that each backtest (which have different prerequisite data requirements) is across the same date/time range
 
 
@@ -28,7 +29,7 @@ parameters_sets = [p for p in parameters_sets if (p["fast_period"] < p["slow_per
 
 # 3. declare the parameter scan, initialize data, and run
 loss_function = lambda b: -PercentProfit().calculate(b) # by minimizing the negative percent profit, profit is maximized
-parameter_scan = ParameterScan(strategy=s, loss_function=loss_function, scan=parameters_sets, data=data)
+parameter_scan = ParameterScan(strategy_class=MACD, symbol=symbol, broker=broker, loss_function=loss_function, scan=parameters_sets, data=data)
 parameter_scan.make_backtests() # creates a backtest for each parameter combination
 optimal_strategy = parameter_scan.run(verbose=True)
 

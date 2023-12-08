@@ -113,7 +113,8 @@ class LiveExectutionVisualizer():
                 if info["ax_n"] > 2: ax.clear() 
                 plot_kwargs = info
                 plot_kwargs.pop("ax_n")
-                ax.plot(dates, self.live_executor.cumulative_data[key], label=key, **plot_kwargs)
+                if not "label" in plot_kwargs.keys(): plot_kwargs["label"] = key
+                ax.plot(dates, self.live_executor.cumulative_data[key], **plot_kwargs)
                 ax.legend(loc='upper right')
 
             for a in self.axs:

@@ -4,7 +4,7 @@ import matplotlib.dates as mdates
 import datetime as dt
 
 
-def plot_backtest(backtest:Backtest, figsize=(7.5,4)):
+def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
     
     # dates = [dt.datetime.fromtimestamp(ts) for ts in backtest.data["timestamp"]]
     dates = backtest.data["datetime"]
@@ -64,7 +64,8 @@ def plot_backtest(backtest:Backtest, figsize=(7.5,4)):
         ax = axs[info["ax_n"]]
         plot_kwargs = info
         plot_kwargs.pop("ax_n")
-        ax.plot(dates, backtest.data[key], label=key, **plot_kwargs)
+        if not "label" in plot_kwargs.keys(): plot_kwargs["label"] = key
+        ax.plot(dates, backtest.data[key], **plot_kwargs)
         ax.legend(loc="best")
 
     # make the dates axes pretty

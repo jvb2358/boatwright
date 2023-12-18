@@ -1,5 +1,6 @@
 from .ActiveOptimization import *
 from .Backtest import *
+from .PortfolioBacktest import *
 from .Optimizations import *
 from .Strategy import *
 from .Data import *

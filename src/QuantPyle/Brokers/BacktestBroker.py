@@ -38,7 +38,13 @@ class BacktestBroker(Broker):
         self.aum = self.starting_aum 
         self.quote_amount = self.starting_aum # USD
         self.base_amount = 0 # BTC etc
-        self.orders = {}
+        self.orders = {
+            "OPEN": {},
+            "PARTIALLY_FILLED": {},
+            "FILLED": {},
+            "CANCELLED": {},
+            "FAILED": {}
+        }
 
     def update_aum(self):
         self.aum = self.quote_amount + (self.base_amount * self.close)
@@ -46,14 +52,16 @@ class BacktestBroker(Broker):
     
     def update_open_orders(self):
         """
-        Try placing open orders to see if any are triggered by the new bar prices
+        checks orders in orders["OPEN"] if any expire or trigger
         """
-        open_orders = [order for order_id, order in self.orders.items() if order.status == "OPEN"]
-        for order in open_orders:
+        open_orders = list(self.orders["OPEN"].keys())
+        for o_id in open_orders:
+            order = self.orders["OPEN"][o_id]
             if order.time_opened == self.time:
-                # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic. 
+                # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
                 continue
             elif order.expired(self.time):
+                self.orders["OPEN"].pop(order.order_id)
                 order.status = "FAILED"
                 order.info = {
                     "order_id": order.order_id,
@@ -62,28 +70,18 @@ class BacktestBroker(Broker):
                     "time_closed": self.time,
                     "reason": "expired"
                 }
+                self.orders["FAILED"][order.order_id] = order
             else:
                 self.place_order(order)
-    
-    """
-    For market, limit, stop limit order, each method returns an order info dictionary as::
 
-        order_info = {
-                "order_id": order_response["order_id"],
-                "order_success": order_response["success"],  # Note: This is the success of the coinbase recieving a correct post_order api call, NOT the succesful fulfillment of the order 
-                "order_configuration": {
-                    "order_type": "market", 
-                    "product_id": product_id,
-                    "side": side,
-                    "size": size,
-                }
-            }
-    """
-
+    # ----------------------------- MARKET ORDER -----------------------------
     def market_order(self, order:MarketOrder):
         """
         place market order
         """ 
+        if order.time_opened == self.time:
+            # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
+            return
 
         if order.side == "BUY":
             # simple model for what avg price will be:
@@ -103,6 +101,7 @@ class BacktestBroker(Broker):
                 # insufficient funds, fail the order
                 order.status = "FAILED"
                 order.info = {"reason":"insufficient quote amount"}
+
             else:
                 self.quote_amount = self.quote_amount - cost - fee
                 self.base_amount = self.base_amount + bought_base_amount
@@ -154,11 +153,14 @@ class BacktestBroker(Broker):
         order.time_closed = self.time
         self.orders[order.order_id] = order
 
-
+    # ----------------------------- LIMIT ORDER -----------------------------
     def limit_order(self, order:LimitOrder):
         """
         place limit order
         """
+        if order.time_opened == self.time:
+            # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
+            return
 
         if not order.triggered(self.open, self.high, self.low, self.close, self.volume):
             # order not triggered, just leave it be
@@ -226,10 +228,15 @@ class BacktestBroker(Broker):
                 order.info = fill_info
         order.time_closed = self.time
 
+    # ----------------------------- STOP ORDER -----------------------------
     def stop_order(self, order:StopOrder):
         """
         place stop limit order
         """
+        if order.time_opened == self.time:
+            # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
+            return
+        
         if order.triggered(self.close):
             order.configuration["order"].time_opened = self.time
             self.place_order(order.configuration["order"])
@@ -246,10 +253,15 @@ class BacktestBroker(Broker):
             order.info = fill_info
             order.time_closed = self.time
     
+    # ----------------------------- TRAILING ORDER -----------------------------
     def trailing_order(self, order:TrailingOrder):
         """
         place trailing stop order
         """
+        if order.time_opened == self.time:
+            # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
+            return
+        
         if order.triggered(self.close):
             order.configuration["order"].time_opened = self.time
             self.place_order(order.configuration["order"])
@@ -266,7 +278,7 @@ class BacktestBroker(Broker):
 
     def get_order_info(self, order_id):
         """
-        returns order info, corresponding the to order status. i.e. filled order info will have avg_price, cost, fee, filled size etc
+        returns order , corresponding the to order status. i.e. filled order info will have avg_price, cost, fee, filled size etc
         """
         return self.orders[order_id].info
 

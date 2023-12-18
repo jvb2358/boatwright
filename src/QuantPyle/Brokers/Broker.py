@@ -11,7 +11,7 @@ class Broker():
 
     .. note::
         broker functionality:
-        orders: market, limit, stop and trailing_stop 
+        orders: market, limit, stop and trailing 
         time_in_force: good till cancelled "gtc", good for day "gfd", good till date (indicated by datetime object)
     """
 
@@ -22,6 +22,13 @@ class Broker():
             key = config_data[broker_name]["key"]
             secret_key = config_data[broker_name]["secret"]
         self.quote_symbol = quote_symbol
+        self.orders = {
+            "OPEN": {},
+            "PARTIALLY_FILLED": {},
+            "FILLED": {},
+            "CANCELLED": {},
+            "FAILED": {}
+        }
     
     # @abstractmethod
     def step(self, data_row):
@@ -70,12 +77,14 @@ class Broker():
 
     def place_order(self, order:Order):
         """
-        handles the order according to its type, MARKET, LIMIT or STOP
+        handles the order according to its type, MARKET, LIMIT, STOP or TRAILING
         """
-        if not order.order_id in self.orders.keys():
-            self.orders[order.order_id] = order # add order to broker objects dictionary of orders
 
-        # pass the order to the appropriate broker method
+        # remove the order from the orders dict e.g. remove the order from the OPEN orders dict
+        if order.order_id in self.orders[order.status].keys():
+            self.orders[order.status].pop(order.order_id)
+
+        # place order with broker
         if order.type == "MARKET":
            self.market_order(order)
         elif order.type == "LIMIT":
@@ -83,7 +92,11 @@ class Broker():
         elif order.type == "STOP":
             self.stop_order(order)
         elif order.type == "TRAILING":
-            self.stop_order(order)
+            self.trailing_order(order)
+        
+        # readd order to the orders dict
+        if not order.order_id in self.orders[order.status].keys():
+            self.orders[order.status][order.order_id] = order # add order to broker objects dictionary of orders
 
     @abstractmethod
     def market_order(self, order:MarketOrder):
@@ -107,7 +120,7 @@ class Broker():
         pass
 
     @abstractmethod
-    def stop_order(self, order:TrailingOrder):
+    def trailing_order(self, order:TrailingOrder):
         """
         place trailing stop order
         """

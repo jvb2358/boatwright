@@ -1,9 +1,6 @@
 from .Strategy import Strategy
-import numpy as np
 import pandas as pd
-import uuid
 import time
-from datetime import datetime
 from tqdm import tqdm
 
 
@@ -13,18 +10,14 @@ class Backtest():
 
     :param strategy: strategy
     :param broker: broker
-    :param data: candlestick data
+    :param data: candle data 
     :param debug: boolean toggle to print debugging information
 
     """
 
-    def __init__(self, strategy:Strategy, data:pd.DataFrame, task_id=None, progress_function=None, debug=False):
+    def __init__(self, strategy:Strategy, data:pd.DataFrame, debug=False):
         self.strategy = strategy
-        self.product_id = f"{self.strategy.symbol}-{self.strategy.broker.quote_symbol}"
         self.data = data
-        if task_id is None: task_id = uuid.uuid4().hex  # unique identifier
-        self.task_id = task_id
-        self.progress_function = progress_function
         self.debug = debug
     
     def initialize_data(self):
@@ -68,16 +61,6 @@ class Backtest():
             iterrows = self.data.iterrows()
         for index, row in iterrows:
 
-            # # progress info:
-            # if self.progress_function is not None:
-            #     self.progress_function(
-            #         task_id=self.task_id,
-            #         state='PROGRESS',
-            #         meta={'current': (index + 1), 'total': len(self.data.index)}
-            #     )
-            # if verbose:
-            #     print('current: ', index + 1, ', total: ', len(self.data.index), end="\r")
-
             # 1. broker triggers any pending orders, cancels expired orders etc, then updates aum
             self.strategy.broker.step(row)
 
@@ -97,12 +80,3 @@ class Backtest():
 
         end_time = time.time()
         self.runtime = end_time - start_time
-
-        # if self.progress_function is not None:
-        #     self.progress_function(
-        #         task_id=self.task_id,
-        #         state='COMPLETE',
-        #         meta=None
-        #     )
-        
-        # if verbose: print("\nCompleted Backtest")

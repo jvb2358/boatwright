@@ -4,7 +4,7 @@ from QuantPyle.Brokers import Broker, BacktestBroker
 from QuantPyle.Orders  import MarketOrder, TrailingOrder
 from QuantPyle.Indicators import bollinger_bands, crossover
 from QuantPyle.Visualization import plot_backtest
-from datetime import datetime
+from datetime import datetime, timedelta
 import matplotlib.pyplot as plt
 
 
@@ -17,6 +17,7 @@ class BollingerBands(Strategy):
         super().__init__(symbol, broker, strategy_id)
         self.p["period"] = period
         self.p["std_devs"] = std_devs
+        self.position = False
 
     def calculate_signals(self, df):
         self.df = df
@@ -35,17 +36,16 @@ class BollingerBands(Strategy):
         price = row["close"]
 
         if buy_trigger == -1:
-            
             market_buy = MarketOrder(symbol=self.symbol, side="BUY", time_opened=datetime, frac=0.25)
             # This trailing orders will execute the market order when the price increases 1% with respect to the minimum price (since order placement)
             # This should help avoid entering a trade if the price is continueing to swing down
-            buy_order = TrailingOrder(market_buy, price=price, time_opened=datetime, pct_greater_than_min=0.75)
+            buy_order = TrailingOrder(market_buy, price=price, time_opened=datetime, pct_greater_than_min=0.25, time_in_force=datetime+timedelta(minutes=30))
             self.broker.place_order(buy_order)
         if sell_trigger == 1:
             market_sell = MarketOrder(symbol=self.symbol, side="SELL", time_opened=datetime, frac=0.5)
             # This trailing orders will execute the market order when the price decreases 1% with respect to the maximum price (since order placement)
             # This should help avoid exiting a trade if the price is continueing to swing up
-            sell_order = TrailingOrder(market_sell, price=price, time_opened=datetime, pct_less_than_max=-0.75)
+            sell_order = TrailingOrder(market_sell, price=price, time_opened=datetime, pct_less_than_max=-0.25, time_in_force=datetime+timedelta(minutes=30))
             self.broker.place_order(sell_order)
     
     def plot_info(self):

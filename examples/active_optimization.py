@@ -26,9 +26,10 @@ parameters_sets = [p for p in parameters_sets if (p["fast_period"] < p["slow_per
 
 loss_function = lambda b: -PercentProfit().calculate(b) # by minimizing the negative percent profit, profit is maximized
 executor = ParallelExecutor(n_procs=3)
-ps = ParameterScan(strategy=macd, loss_function=loss_function, scan=parameters_sets, data=None, executor=executor)
-ps.make_backtests()
 
+loss_function = lambda b: -PercentProfit().calculate(b) # by minimizing the negative percent profit, profit is maximized
+ps = ParameterScan(strategy_class=MACD, symbol="BTC", broker=br, loss_function=loss_function, scan=parameters_sets, data=None, executor=executor)
+ps.make_backtests()
 
 # 3. declare the ActiveOptimzation strategy which optimizes macd using the parameter scan every 60 bars, using the previous 60 bars
 strategy = ActiveOptimization(strategy=macd, parameter_scan=ps, opt_period=3*60, opt_length=60, debug=False)

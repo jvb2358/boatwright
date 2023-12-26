@@ -30,7 +30,7 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
     quote_fraction = backtest.data["quote_amount"] / backtest.data["aum"]
     base_fraction = backtest.data["base_amount"] * backtest.data["close"] / backtest.data["aum"]
     ax.plot(dates, quote_fraction, color="black", label=backtest.strategy.broker.quote_symbol)
-    ax.plot(dates, base_fraction, color="blue", label=backtest.product_id)
+    ax.plot(dates, base_fraction, color="blue", label=backtest.strategy.symbol)
     ax.set_ylabel("fraction")
     ax.legend(loc="best")
 
@@ -39,16 +39,16 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
     ax = fig.add_subplot(sharex=axs[0])
     figs.append(fig)
     axs.append(ax)
-    ax.plot(dates, backtest.data["close"], label=backtest.product_id, color="black")
+    ax.plot(dates, backtest.data["close"], label=backtest.strategy.symbol, color="black")
     ax.set_ylabel(f"close price [{backtest.strategy.broker.quote_symbol}]")
 
     # buy / sells markers
-    buy_orders = [o for id, o in backtest.strategy.broker.orders.items() if o.side=="BUY" and o.status=="FILLED" and (o.type == "MARKET" or o.type == "LIMIT")]
+    buy_orders = [o for o in backtest.strategy.broker.orders["FILLED"].values() if o.side=="BUY" and (o.type == "MARKET" or o.type == "LIMIT")]
     buy_dates = [order.time_closed for order in buy_orders]
     buy_prices = [order.info["avg_price"] for order in buy_orders]
     ax.scatter(buy_dates, buy_prices, color="lime", marker="^", label="buy", zorder=5, alpha=0.75)
 
-    sell_orders = [o for id, o in backtest.strategy.broker.orders.items() if o.side=="SELL" and o.status=="FILLED" and (o.type == "MARKET" or o.type == "LIMIT")]
+    sell_orders = [o for o in backtest.strategy.broker.orders["FILLED"].values() if o.side=="SELL" and (o.type == "MARKET" or o.type == "LIMIT")]
     sell_dates = [order.time_closed for order in sell_orders]
     sell_prices = [order.info["avg_price"] for order in sell_orders]
     ax.scatter(sell_dates, sell_prices, color="red", marker="v", label="sell", zorder=5, alpha=0.75)

@@ -1,10 +1,6 @@
 from .Brokers.Broker import Broker
-# from decimal import *
 import pandas as pd
-# import numpy as np
-# import itertools
 from abc import ABC, abstractmethod
-# from scipy.signal import argrelextrema
 
 
 class Strategy(ABC):
@@ -13,22 +9,22 @@ class Strategy(ABC):
     This parent class imposes the methods necessary for the rest of package to run backtests and live execution instances.
 
     :param symbol: symbol being to be traded by the strategy, e.g. "AAPL" or "BTC"
-    :param broker: broker object which orders will be placed with, e.g. :class:`.Brokers.BacktestBroker` for backtests or a broker API interface for live execution
     :param strategy_id: optional strategy ID, defaults to the class name
+    :ivar broker: upon the initialization of a :class:`Backtest` or :class:`LiveExecution` instance a :class:`Broker` is attributed to the strategy which it can place orders to and query
 
     """
 
-    def __init__(self, symbol:str, broker:Broker, strategy_id=None):
+    def __init__(self, symbol:str, strategy_id=None):
         self.p = {} 
         self.symbol = symbol
-        self.broker = broker
         if strategy_id is None: self.strategy_id = self.__class__.__name__
         else: self.strategy_id = strategy_id
     
     @abstractmethod
     def calc_prerequisite_data_length(self):
         """
-        calculates the prerequiste data length required to generate all signals
+        :return: length of dataframe required to generate all signals in :meth:`calculate_signals`
+        :rtype: int
         """
         pass
 
@@ -37,17 +33,20 @@ class Strategy(ABC):
         """
         takes a dataframe and returns an updated dataframe with additional columns for any technical inidcator signals required for the strategy
 
-        :param data: dataframe of timestamp open high low close volume 
+        :param data: pandas dataframe with columns [datetime, open, high, low, close, volume]
+        :return: dataframe with additional columns of technical indicators
+        :rtype: pd.DataFrame
         """
         pass
     
     @abstractmethod
     def step(self, row):
         """
-        actions to take on each 'bar' of data in a backtest or live exection instance. 
+        actions to taken on each 'bar' of data in a :class:`Backtest` or :class:`LiveExecution` instance. 
         e.g. check buy/sell triggers and create or check orders accordingly.
 
-        :param row: one row of the pd.Dataframe (self.df) which can be interacted with as a dictionary
+        :param row: one row of the pd.Dataframe calculated by :meth:`calculate_signals`
+        :return: None
 
         .. note:: 
             logic should only be applied to the passed row, and not self.dataframe. 
@@ -58,7 +57,13 @@ class Strategy(ABC):
     @abstractmethod
     def plot_info(self):
         """
-        returns a dictionary of information specifying how technical indicators should be plotted.
+        This optional method is called by :meth:`Visualization.plot_backtest()` for instruction on how to plot signals. 
+        :return: dictionary of information specifying how technical indicators should be plotted.
+        :rtype: dict
+
+        .. note::
+            See Examples.Strategy and Examples.Backtest for an example of how the dict should be structured
         """
+
         return None
     

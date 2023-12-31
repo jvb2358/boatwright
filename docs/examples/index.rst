@@ -12,3 +12,4 @@ Examples
    bollinger_bands
    parameter_scan
    active_optimization
+   portfolio_backtest

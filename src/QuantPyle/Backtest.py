@@ -1,4 +1,5 @@
 from .Strategy import Strategy
+from .Brokers.BacktestBroker import BacktestBroker
 import pandas as pd
 import time
 from tqdm import tqdm
@@ -6,23 +7,25 @@ from tqdm import tqdm
 
 class Backtest():
     """
-    Backtest class:
-
     :param strategy: strategy
-    :param broker: broker
-    :param data: candle data 
+    :param broker: broker model
+    :param data: candle data
     :param debug: boolean toggle to print debugging information
 
     """
 
-    def __init__(self, strategy:Strategy, data:pd.DataFrame, debug=False):
+    def __init__(self, strategy:Strategy, data:pd.DataFrame, broker:BacktestBroker, debug=False):
         self.strategy = strategy
         self.data = data
+        self.broker = broker
+        self.strategy.broker = self.broker
         self.debug = debug
     
     def initialize_data(self):
         """
-        load data, and calculate strategy signals. trim prerequisite data after.
+        data is updated with columns for technical indicators from :meth:`strategy.calculate_signals()`
+        drop self.data[0: :meth:`strategy.calc_prerequisite_data_length()`]. This is the range of data in which not all signals are calculated because there was not yet enough data.
+        :return: None
         """
         if self.debug:
             print("Backtest.initialize_data()")
@@ -36,13 +39,18 @@ class Backtest():
         self.strategy.df = self.data
         
         # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
-        self.strategy.broker.reset()
+        self.broker.reset()
 
     def run(self, verbose=False):
         """
-        Execute the backtest
+        Execute the backtest. 
+        :meth:`initialize_data()` is called, updating self.data with technical indicator signals.
+        For each row in self.data, :meth:`self.strategy.step()` and :meth:`self.broker.step()` is called triggering and processing any orders.
+        self.data is updated with columns [aum, quote_amount, base_amount] 
 
-        :param verbose: boolean toggle for printing progress to the terminal
+        :param verbose: boolean toggle for printing tqdm progress bar to the terminal
+        :ivar self.runtime: duration in seconds to complete the backtest
+        :return: None
         """
         if self.debug: print("Backtest.run()")
         start_time = time.time()
@@ -62,15 +70,15 @@ class Backtest():
         for index, row in iterrows:
 
             # 1. broker triggers any pending orders, cancels expired orders etc, then updates aum
-            self.strategy.broker.step(row)
+            self.broker.step(row)
 
             # 2. strategy triggers any new orders, and places them with the broker
             self.strategy.step(row)
 
             # 3. update backtest aum data
-            aum.append(self.strategy.broker.aum)
-            quote_amount.append(self.strategy.broker.quote_amount)
-            base_amount.append(self.strategy.broker.base_amount)
+            aum.append(self.broker.aum)
+            quote_amount.append(self.broker.quote_amount)
+            base_amount.append(self.broker.base_amount)
             
         # --------------------- End Loop through data rows -----------------------
         

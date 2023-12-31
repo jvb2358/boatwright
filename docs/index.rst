@@ -17,8 +17,7 @@ New users are encouraged to review the :ref:`introduction`, and :ref:`examples`
 
 
 
-Indices and tables
-~~~~~~~~~~~~~~~~~~
+Indices and tables:
 
 * :ref:`genindex`
 * :ref:`modindex`

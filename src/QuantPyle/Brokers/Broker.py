@@ -9,10 +9,27 @@ class Broker():
     """
     standardized class of broker interactions (place orders, check order, check accounts etc)
 
-    .. note::
-        broker functionality:
-        orders: market, limit, stop and trailing 
-        time_in_force: good till cancelled "gtc", good for day "gfd", good till date (indicated by datetime object)
+    .. Note::
+        supported broker functionality:
+        * orders -  market, limit, stop and trailing 
+        * time_in_force - good till cancelled "gtc", good for day "gfd", good till date (indicated by datetime object)
+    
+    :param key: API key (for live brokers), alternatively can provide broker_name
+    :param secret_key: API secret key (for live brokers), alternatively can provide broker_name
+    :param broker_name: (optional) providing the broker name will load the broker parameters from ~/QuantPyle/config.json
+    :param quote_symbol: brokers reference currency, defaults to "USD"
+    :ivar orders: dictionary of orders, fills during a :class:`Backtest` or :class:`LiveExecution`
+
+    ::
+
+        orders = {
+            "OPEN": {order_id: open order, ...}, 
+            "PARTIALLY_FILLED": {order_id: partially_filled order, ...},  
+            "FILLED": {order_id: filled order, ...},  
+            "CANCELLED": {order_id: cancelled order, ...},  
+            "FAILED": {order_id: failed order, ...}  
+        }
+
     """
 
     def __init__(self, key=None, secret_key=None, broker_name=None, quote_symbol:str="USD"):
@@ -34,6 +51,7 @@ class Broker():
     def step(self, data_row):
         """
         actions on each 'step' through a backtest, or live execution
+        :return: None
         """
         self.open = float(data_row["open"])
         self.high = float(data_row["high"])
@@ -51,13 +69,17 @@ class Broker():
     def update_aum(self):
         """
         update values for cash, stock/crypto/forex etc assets, and total aum
+        :return: None
         """
         pass
     
     @abstractmethod
-    def get_account_balance(self, base_symbol):
+    def get_account_balance(self, base_symbol:str):
         """
-        returns user account info for the specified base_symbol (e.g. how much BTC does user have)::
+        :param base_symbol: e.g. "BTC" or "AAPL"
+        :return: account info for the specified base_symbol (e.g. how much BTC does user have)
+
+        ::
 
             account_info = {
                 "available_balance": account_response["available_balance"]["value"],
@@ -78,6 +100,8 @@ class Broker():
     def place_order(self, order:Order):
         """
         handles the order according to its type, MARKET, LIMIT, STOP or TRAILING
+
+        :param order: order to be placed
         """
 
         # remove the order from the orders dict e.g. remove the order from the OPEN orders dict
@@ -94,7 +118,7 @@ class Broker():
         elif order.type == "TRAILING":
             self.trailing_order(order)
         
-        # readd order to the orders dict
+        # write order to the orders dict
         if not order.order_id in self.orders[order.status].keys():
             self.orders[order.status][order.order_id] = order # add order to broker objects dictionary of orders
 
@@ -127,10 +151,12 @@ class Broker():
         pass
 
     @abstractmethod
-    def get_order_info(self, order_id):
+    def get_order_info(self, order_id:str):
         """
-        returns order info, corresponding the to order status. i.e. filled order info will have avg_price, cost, fee, filled size etc
-        returns order info::
+        :param order_id: identifying string
+        :return: :class:`dict` or order info
+        
+        ::
 
             order_info = {
                 "order_id": order_status["order_id"],

@@ -3,88 +3,71 @@
 Introduction
 ============
 
-This page first introduces some basic concepts and terminology of automated trading and second the structure and intended usage of the QuantPyle package.
-
-Brief Introduction to Automated Trading
----------------------------------------
-
-Automated trading is any computational implementation of a systematic trading strategy. 
-A strategy is the defining logic on how to buy and sell assets, e.g. stocks or crypto coins.
-Stock, and now commonly crypto, assets are bought and sold via a broker by placing orders which specify how the trade should be executed.
-Typically, strategies monitor one or more technical indicator for some event which triggers the generation of buy or sell orders.
-Technical indicators can be as simple as the moving average of price data, or as complicated as the agregation of news, statistical analysis, and orderflow monitoring into a neural net. 
-There is virtually no limitation on what a technical indicator or trading strategy can be.
-It is highly desirable to test strategies on existing market data, refferred to as backtesting, before executing the strategy with live funds.
-Extensive backtesting, spanning market conditions or strategy parameters can be conducted to further optimize a strategies performance.
-
-The QuantPyle Python Package
-----------------------------
-
-The aim of QuantPyle is to facilitate the development and deployment of automated trading strategies by providing an objected oriented framework and implementing key functionality. 
-The use of Python is so users can leverage the inumerous and powerful open source resources available, in addition to the tools available in QuantPyle. 
-Indeed, QuantPyle includes several of software development kits (SDK) for 3rd party application programming interfaces (API) to support market data acquisition and external broker interactions.
+Automated trading strategies are advantagous because they remove human bias, stringently adhereing to pre-defined rules on how to enter and exit the market, 
+and because they are inherently reactive to real time data, which may be impractical for investors unable to constantly monitor the market. 
+Developing an automated trading strategy requires 'backtesting' against historical data for both design and validation. 
+In practice, both design and validation processes require many backtests to optimize performance for profitability and risk tolerance.
+This python pacakge streamlines the development, backtesting, optimization, and live execution of automated trading strategies.
 
 Features:
 ~~~~~~~~~
-1. Historical and real time market data acquisition
-2. Technical indicators library
-3. Backtesting and simulated broker model
-4. Performance metrics library
-5. Live execution of strategies with order placement to external brokers on real time data
-6. Graphical visualization of backtests and live execution via matplotlib 
-7. Optimization routines: parameter scan, (gradient descent, random forest, and other optimization algorithms forthcoming)
-8. Automated optimization of strategies at periodic intervals ("Active Optimization")
+1. :ref:`Historical <HistoricalDataCollecion>` and :ref:`real time <LiveDataCollection>` market data acquisition
+2. Local :ref:`database <CSVdatabase>` for maintaining historical data 
+3. Technical :ref:`Indicators` library (Moving averages, RSI, Bollinger Bands, etc)
+4. Compatability with 3rd party software and data
+5. Simulated :ref:`broker model <backtest_broker>`
+6. Fast and parrallizable backtesting routine (see :ref:`Performance`)
+7. :ref:`Performance metrics <performance_metrics>` library (sharpe and calmer ratios, max drawdown, etc)
+8. Python SDKs for :ref:`external <external_interfaces>` broker APIs (Alpaca, Coinbase, more coming soon)
+9. :ref:`Live <live_execution>` testing and execution
+10. Graphical :ref:`visualization` of backtests and live execution via matplotlib
+11. Strategy :ref:`optimization <Optimizations>` routines: parameter scan, (gradient descent, random forest, and other optimization algorithms coming soon)
+12. Periodic optimization strategy (see :ref:`Active Optimization`)
 
-Structure (and limitations...):
+
+
+Package Structure and Concepts:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. automodule:: src.QuantPyle
 
-:ref:`QuantPyle.Strategy <strategy>` are defined by a trading symbol e.g. "AAPL" or "BTC", a :ref:`QuantPyle.Broker <Broker>` for handling orders, and three required methods which define the trading decision logic and order managment:
+A trading :ref:`Strategy <strategy>` is the logic on how to enter and exit market positions 
+including the generation of any technical indicators used for the decision making process. 
+Strategies are interchangable between :ref:`Backtest <backtest>` and :ref:`LiveExecution <live execution>` instances empowering seamless transition from testing to deployment.
 
-- :meth:`calculate_signals` for computing technical indicators and other signals
-- :meth:`step` for completing any actions e.g. check indicators for buy/sell triggers, create an order and execute it with the broker
-- :meth:`calculate_prerequisite_data_length` which communicates to :class:`backtest` and :class:`live execution` the minimum amount of data necessary for all technical indicators in the strategy to produce values e.g. a simple moving average with period=10, needs 10 bars of data before the signal can generate.
+.. image:: Backtest_LiveExec.png
+    :align: center
 
-.. note::
-    For the moment QuatPyle is designed such that strategies trade one symbol, support for multiple symbol trading will be explored in the future. 
 
-The parent :ref:`QuantPyle.Broker <Broker>` class imposes a number of methods for user broker interactions (:meth:`place_order`, :meth:`cancel_order`, :meth:`get_account_balance` etc).  
-For backtesting :ref:`BacktestBroker <backtest_broker>` is provided which simulates how different order types are be executed for realistic backtesting.
-For live execution :ref:`CoinbaseBroker <coinbase_broker>` and :ref:`AlpacaBroker <alpaca_broker>` are implemented, which are of type :class:`QuantPyle.Broker`, and whose methods use the appropriate :ref:`external_interfaces` SDK to make requests to the cooresponding broker API.
-The point of :class:`QuantPyle.Broker` is to keep strategies independent of any specific broker which can differ in API request structure and available feautures, and in doing so enables QuantPyle to support multiple brokers.
 
-.. note::
-    At the time of writing this only Coinbase and Alpaca are implemented, more will be developed in the future.
-    Further, not every API endpoint is supported by the SDKs; priority was given to key functionality for :class:`QuantPyle.Broker`. 
-    More in package support will be developed in the future, but for the meantime users may need to develop their own SDKs to utilize more complex broker features.
+Data is passed to backtest and maintained in live execution instances as `Pandas.DataFrames <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_ with columns [datetime, open, high, low, close, volume]. 
+The use of pandas leverages its efficiency for computing along large datasets, in this context additional technical indicators which are then appeneded to the dataframe.
+Additionality, it is easy to encorporate 3rd party data or software into pandas dataframes.
+For each 'step' in the backtest or execution process the strategy evaluates the signals, and accordingly generates orders which it then places with a broker.
 
-As part of the generalization of broker interactions a set of :ref:`QuantPyle.Order <orders>` classes are defined (below). Additional order types are not currently supported by the :class:`BacktestBroker`
+The :ref:`Broker <broker>` class enforces common functionality to the :ref:`BacktestBroker <backtest_broker>` model, and live broker interfances (e.g. :ref:`CoinbaseBroker <coinbase_broker>` and :ref:`AlpacaBroker <alpaca_broker>`).
+Presently, this includes handling :ref:`Order <orders>` types: :class:`MarketOrder`, :class:`LimitOrder`, :class:`StopOrder`, :class:`TrailingOrder`, and informational inquiries regarding order status, and asset values.
+In this way, order generation and managment by strategies is kept independent of differences between different brokers and APIs.
 
-- :class:`MarketOrder`
-- :class:`LimitOrder`
-- :class:`StopOrder`
-- :class:`TrailingOrder`
+.. image:: OrderFlow.png
+    :align: center
 
-The life cycle of an order is: 
 
-1. Orders are generated by strategies
-2. Strategies place (or cancel) orders with a broker
-3. The :class:`QuantPyle.Broker` handles the order
-    - in a backtest the :class:`BacktestBroker` models order execution
-    - in live execution the order is translated to the appropriate API request
-4. The :class:`QuantPyle.Broker` maintains a dictionary of all orders, monitoring for activity and updating :attr:`Order.status` accordingly
 
-A :ref:`QuantPyle.Backtest <backtest>` is composed of a :class:`QuantPyle.Strategy` and data, which is passed as a :class:`pandas.DataFrame` with columns `["timestamp", "datetime", "open", "high", "low", "close", "volume"]`.
-The :ref:`Data <data>` module contains routines for collecting historical market data via external APIs, and a simple :ref:`database_interface` implimentation which saves data locally as `.csv` files.
-Analgous to a :class:`Backtest`, the :ref:`QuantPyle.LiveExecution <live_execution>` class is to composed of a :class:`Strategy` and a :ref:`QuantPyle.DataStream <datastream>` which collects data from an external websocket.
-:ref:`QuantPyle.LiveExecution <live_execution>` and supporting classes are written to work asychronously. 
+Optimizing your strategy:
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
-:ref:`QuantPyle.Optimization <optimizations>` is treated as any sequential run of backtests searching for the minimization of some loss function (presumably related to profitability). 
-The simplest optimization (and currently only the optimization routine implemented) is a :ref:`QuantPyle.Optimization.ParameterScan <parameter_scan>` which runs all combinations of strategies parameters to identify the best performing parameter set.
-:ref:`active_optimization` is itself a :class:`QuantPyle.Strategy` which is composed of a :class:`QuantPyle.Strategy` and :class:`QuantPyle.Optimization`; the optimization is run periodically to continuously update strategy parameters. 
+Our thesis is that the ability to quickly iterate through new ideas and different market conditions will empower users to more efficiently develop a strategy which maximizes profitability and minimizes risk.
+To further accelerate that process :ref:`optimization <optimizations>` routines are provided which can generate many backtests, exploring strategy parameters, market condtions, or even different technical indicators. 
+Backtests and optimization processes can even be built into strategies themselves; 
+as with the :ref:`active optimization <active_optimization>` strategy which periodically runs an optimization on the most recent data and chooses the best performing parameters to use subsequently.
 
-Analysis of backtests or live execution instances are not inherit to the :class:`Backtest` or :class:`LiveExecution` classes. 
-Rather the :ref:`QuantPyle.PerformanceMetrics <performance_metrics>` and :ref:`QuantPyle.Visualization <visualization>` modules written to accept :class:`Backtest` or :class:`LiveExecution` objects as input.
 
-Please see the :ref:`examples` to review intended use case of QuantPyle's features.
+
+Additional Resources:
+~~~~~~~~~~~~~~~~~~~~~
+
+- See the :ref:`examples` section for use cases of this package.
+- See the :ref:`modules` section for detail on the each submodule.
+- `Investopedia <https://www.investopedia.com/terms/t/technical-analysis-of-stocks-and-trends.asp>`_ provides articles succinctly explaining technical indicators, order types, and other concepts relevant to automated trading.
+- Algorithmic Trading: Winning Strategies and Their Rationale by Ernie Chan

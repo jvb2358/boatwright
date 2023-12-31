@@ -1,5 +1,7 @@
-Modules Reference
-=================
+.. _modules:
+
+Modules
+=======
 
 .. toctree::
     :maxdepth: 1
@@ -13,6 +15,7 @@ Modules Reference
     live_execution
     Optimizations/index
     active_optimization
+    portfolio_backtest
     PerformanceMetrics/index
     External_Interfaces/index
     BacktestExecutors/index

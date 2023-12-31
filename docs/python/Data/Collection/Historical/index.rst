@@ -1,3 +1,5 @@
+.. _HistoricalDataCollecion:
+
 Historical Data Collection
 ==========================
 

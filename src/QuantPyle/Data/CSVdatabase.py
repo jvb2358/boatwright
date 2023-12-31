@@ -1,9 +1,6 @@
-import numpy as np
-import datetime
 from dateutil.relativedelta import relativedelta
-from datetime import timedelta
+from datetime import timedelta, datetime
 import pandas as pd
-import json
 import os
 import warnings
 from tqdm import tqdm
@@ -82,16 +79,16 @@ class CSVdatabase():
         if self.debug: print(f"start: {df_start}, end: {df_end}")
 
         if granularity_unit == "MINUTE": 
-            # tdelta = datetime.timedelta(hours=1)
-            def next_break(x): return x + datetime.timedelta(hours=1)
-            first_break = datetime.datetime(year=df_start.year, month=df_start.month, day=df_start.day, hour=df_start.hour, minute=0)
+            # tdelta = timedelta(hours=1)
+            def next_break(x): return x + timedelta(hours=1)
+            first_break = datetime(year=df_start.year, month=df_start.month, day=df_start.day, hour=df_start.hour, minute=0)
         elif granularity_unit == "HOUR": 
-            # tdelta = datetime.timedelta(days=1)
-            def next_break(x): return x + datetime.timedelta(days=1)
-            first_break = datetime.datetime(year=df_start.year, month=df_start.month, day=df_start.day, hour=0, minute=0)
+            # tdelta = timedelta(days=1)
+            def next_break(x): return x + timedelta(days=1)
+            first_break = datetime(year=df_start.year, month=df_start.month, day=df_start.day, hour=0, minute=0)
         elif granularity_unit == "DAY":
             def next_break(x): return x+relativedelta(months=+1)
-            first_break = datetime.datetime(year=df_start.year, month=df_start.month, day=1, hour=0, minute=0)
+            first_break = datetime(year=df_start.year, month=df_start.month, day=1, hour=0, minute=0)
         
         # generate list of datetime objects, at each 'break' according to maxsize and granularity for maximum API call of data acquisition
         list_of_breaks = [first_break]
@@ -165,7 +162,7 @@ class CSVdatabase():
         
         data.to_csv(path_or_buf=path+"data.csv", header=True, index=False)
                 
-    def get_filepath(self, symbol:str, date:datetime.date, level:str="hour"):
+    def get_filepath(self, symbol:str, date:datetime, level:str="hour"):
         """
         for the given product/date, returns the filepath at the specified level
 
@@ -202,6 +199,7 @@ class CSVdatabase():
         :param prerequisite_data_length: number of bars to be loaded before start date
         :param granularity: data granularity
         :param granularity_unit: "MINUTE", "HOUR" or "DAY"
+        :return: :class:`datetime` 
         """
         granularity_unit = granularity_unit.upper()
         if granularity_unit == "DAY":
@@ -213,12 +211,9 @@ class CSVdatabase():
         prerequisite_start = start - delta
         return prerequisite_start
     
-    def load(self, symbol:str, start:datetime.date, end:datetime.date, prerequisite_data_length:int=0, granularity:int=1, granularity_unit:str="MINUTE", verbose:bool=False):
+    def load(self, symbol:str, start:datetime, end:datetime, prerequisite_data_length:int=0, granularity:int=1, granularity_unit:str="MINUTE", verbose:bool=False):
         """
-        load data from the 'database' and returns it as a pd.Dataframe with columns [timestamp, datetime, open, high, low, close, volume]
-        
-        .. note::
-            granularity=5, granularity_unit="MINUTE" yields 5 minute bars
+        load data from the 'database'
 
         :param product_id: e.g. BTC-USD
         :param start: start date of data to collect
@@ -228,6 +223,10 @@ class CSVdatabase():
         :param granularity: data granularity
         :param granularity_unit: "DAY", "HOUR" or "MINUTE"
         :param verbose: boolean toggle for printing progress to terminal
+        :return: :class:`pd.DataFrame` with columns [timestamp, datetime, open, high, low, close, volume]
+
+        .. note::
+            granularity=5, granularity_unit="MINUTE" yields 5 minute bars
         """
         if self.debug:
             print("CSVdatabase.load()")
@@ -240,17 +239,17 @@ class CSVdatabase():
             start = self.calc_prerequisite_start(start, prerequisite_data_length, granularity, granularity_unit)
         
         if granularity_unit == "MINUTE":
-            def next_break(x): return x + datetime.timedelta(hours=1)
-            path_start = datetime.datetime(year=start.year, month=start.month, day=start.day, hour=start.hour, minute=0)
+            def next_break(x): return x + timedelta(hours=1)
+            path_start = datetime(year=start.year, month=start.month, day=start.day, hour=start.hour, minute=0)
             path_end = end
         elif granularity_unit == "HOUR":
-            def next_break(x): return x + datetime.timedelta(days=1)
-            path_start = datetime.datetime(year=start.year, month=start.month, day=start.day, hour=start.hour, minute=0)
-            path_end = datetime.datetime(year=end.year, month=end.month, day=end.day, hour=end.hour, minute=0)
+            def next_break(x): return x + timedelta(days=1)
+            path_start = datetime(year=start.year, month=start.month, day=start.day, hour=start.hour, minute=0)
+            path_end = datetime(year=end.year, month=end.month, day=end.day, hour=end.hour, minute=0)
         elif granularity_unit == "DAY":
             def next_break(x): return x+relativedelta(months=+1)
-            path_start = datetime.datetime(year=start.year, month=start.month, day=start.day, hour=0, minute=0)
-            path_end = datetime.datetime(year=end.year, month=end.month, day=end.day, hour=0, minute=0)
+            path_start = datetime(year=start.year, month=start.month, day=start.day, hour=0, minute=0)
+            path_end = datetime(year=end.year, month=end.month, day=end.day, hour=0, minute=0)
 
         # generates list of dates, corresponding to each data path necessary
         path_dates = [path_start]
@@ -283,7 +282,7 @@ class CSVdatabase():
                 data_chunk.drop(data_chunk[data_chunk["timestamp"] > end.timestamp()].index, inplace=True)
             data = pd.concat([data, data_chunk])
         data.reset_index(inplace=True, drop=True)
-        data["datetime"] = pd.Series([datetime.datetime.fromtimestamp(t) for t in data["timestamp"]])
+        data["datetime"] = pd.Series([datetime.fromtimestamp(t) for t in data["timestamp"]])
 
         # resample for different granularity
         if not granularity == 1:
@@ -355,8 +354,8 @@ class CSVdatabase():
     #             meta_data["complete"] = False
     #         else:
     #             # Check if the rest all subdata is complete
-    #             start = datetime.datetime.fromtimestamp(meta_data['start_timestamp'])
-    #             end = datetime.datetime.fromtimestamp(meta_data['end_timestamp'])
+    #             start = datetime.fromtimestamp(meta_data['start_timestamp'])
+    #             end = datetime.fromtimestamp(meta_data['end_timestamp'])
     #             if level == "day" and not (start + relativedelta(days=1, minutes=-1)) == end:
     #                 meta_data["complete"] = False
     #             elif level == "month" and not (start + relativedelta(months=1, minutes=-1)) == end:

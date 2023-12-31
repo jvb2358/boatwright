@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 broker = QuantPyle.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
 
 # 2. define the strategy
-strategy = MACD(fast_period=7, slow_period=14, symbol="BTC", broker=broker)
+strategy = MACD(fast_period=7, slow_period=14, symbol="BTC")
 
 # 3. load data for the backtet (including prequisite data for necessary for signal generation)
 database = QuantPyle.Data.CSVdatabase(source="COINBASE", debug=False)
@@ -17,7 +17,7 @@ end = datetime(year=2023, month=5, day=1, hour=12, minute=0)
 data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE", verbose=True)
 
 # 4. declare and run the backtest
-backtest = QuantPyle.Backtest(strategy=strategy, data=data, debug=False)
+backtest = QuantPyle.Backtest(strategy=strategy, data=data, broker=broker, debug=False)
 backtest.run(verbose=True)
 
 # 5. analyze results

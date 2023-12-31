@@ -1,11 +1,9 @@
 from abc import ABC, abstractmethod
 import itertools
 from ..Strategy import Strategy
-from ..BacktestExecutors.BacktestExecutor import BacktestExecutor
-from ..BacktestExecutors.SequentialExecutor import SequentialExecutor
-import numpy as np
+from ..Brokers import BacktestBroker
+from ..BacktestExecutors import BacktestExecutor, SequentialExecutor
 import pandas as pd
-
 
 class Optimization(ABC):
     """
@@ -20,7 +18,7 @@ class Optimization(ABC):
     **Methods**
     """
 
-    def __init__(self, strategy_class, symbol, broker, loss_function, data:pd.DataFrame, executer:BacktestExecutor=SequentialExecutor()):
+    def __init__(self, strategy_class:Strategy, symbol:str, broker:BacktestBroker, loss_function, data:pd.DataFrame, executer:BacktestExecutor=SequentialExecutor()):
         self.strategy_class = strategy_class
         self.symbol = symbol
         self.broker = broker
@@ -29,9 +27,11 @@ class Optimization(ABC):
         self.executer = executer
     
     @abstractmethod
-    def run(self, verbose=False):
+    def run(self, verbose:bool=False):
         """
         runs backtests using the backtest executer
+
+        :param verbose: boolean toggle for printing progress to the terminal
         """
         pass
     
@@ -45,8 +45,8 @@ class Optimization(ABC):
 
 def generate_parameter_combinations(parameter_values:dict):
     """
-    takes parameter_values like {"fast_period": [10,20,30], "slow_period":[50,100]}
-    returns parameter combinations like [{"fast_period":10, "slow_period": 50}, {"fast_period":10, "slow_period": 100}, {"period":20, "slow_period": 50} ... ]
+    :param parameter_values: like {"fast_period": [10,20,30], "slow_period":[50,100]}
+    :return: list of parameter combinations like [{"fast_period":10, "slow_period": 50}, {"fast_period":10, "slow_period": 100}, {"period":20, "slow_period": 50} ... ]
     """
     parameters = list(parameter_values.keys())
     parameter_scans = list(parameter_values.values())

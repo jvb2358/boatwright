@@ -1,4 +1,4 @@
-.. _optimizations:
+.. _Optimizations:
 
 Optimizations
 =============
@@ -12,3 +12,7 @@ Optimizations
 
 .. autoclass:: Optimization
     :members:
+
+**Utility Functions:**
+
+.. autofunction:: generate_parameter_combinations

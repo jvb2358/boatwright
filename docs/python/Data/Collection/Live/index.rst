@@ -1,4 +1,4 @@
-.. _datastream:
+.. _LiveDataCollection:
 
 Live Data Collection
 ====================

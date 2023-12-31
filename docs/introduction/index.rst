@@ -22,7 +22,7 @@ Features:
 9. :ref:`Live <live_execution>` testing and execution
 10. Graphical :ref:`visualization` of backtests and live execution via matplotlib
 11. Strategy :ref:`optimization <Optimizations>` routines: parameter scan, (gradient descent, random forest, and other optimization algorithms coming soon)
-12. Periodic optimization strategy (see :ref:`Active Optimization`)
+12. Periodic optimization strategy (see :ref:`Active Optimization <active_optimization>`)
 
 
 
@@ -33,7 +33,7 @@ Package Structure and Concepts:
 
 A trading :ref:`Strategy <strategy>` is the logic on how to enter and exit market positions 
 including the generation of any technical indicators used for the decision making process. 
-Strategies are interchangable between :ref:`Backtest <backtest>` and :ref:`LiveExecution <live execution>` instances empowering seamless transition from testing to deployment.
+Strategies are interchangable between :ref:`Backtest <backtest>` and :ref:`LiveExecution <live_execution>` instances empowering seamless transition from testing to deployment.
 
 .. image:: Backtest_LiveExec.png
     :align: center

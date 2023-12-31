@@ -14,6 +14,7 @@ class Optimization(ABC):
     :param broker: broker object.
     :param data: candle stick data to conduct backtests on
     :param executer: handles the running of all the backtests
+    :ivar backtests: (:class:`list`) the list of backtests each optimization generates as it runs
 
     **Methods**
     """
@@ -32,6 +33,7 @@ class Optimization(ABC):
         runs backtests using the backtest executer
 
         :param verbose: boolean toggle for printing progress to the terminal
+        :return: (:class:`Strategy`) The strategy which minimizes self.loss_function
         """
         pass
     

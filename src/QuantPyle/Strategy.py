@@ -34,8 +34,7 @@ class Strategy(ABC):
         takes a dataframe and returns an updated dataframe with additional columns for any technical inidcator signals required for the strategy
 
         :param data: pandas dataframe with columns [datetime, open, high, low, close, volume]
-        :return: dataframe with additional columns of technical indicators
-        :rtype: pd.DataFrame
+        :return: (:class:`pd.DataFrame`) dataframe with additional columns of technical indicators
         """
         pass
     
@@ -58,8 +57,7 @@ class Strategy(ABC):
     def plot_info(self):
         """
         This optional method is called by :meth:`Visualization.plot_backtest()` for instruction on how to plot signals. 
-        :return: dictionary of information specifying how technical indicators should be plotted.
-        :rtype: dict
+        :return: (:class:`dict`) dictionary of information specifying how technical indicators should be plotted.
 
         .. note::
             See Examples.Strategy and Examples.Backtest for an example of how the dict should be structured

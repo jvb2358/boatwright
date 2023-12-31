@@ -62,7 +62,7 @@ class ParameterScan(Optimization):
         if self.data is not None:
             self.set_backtests_data(self.data)
     
-    def set_backtests_data(self, data:dict):
+    def set_backtests_data(self, data:dict=None):
         """
         For each backtest trim excess data from the start, such that each backtest is for the same date range
 
@@ -85,6 +85,7 @@ class ParameterScan(Optimization):
         :param verbose: boolean toggle for printing progress bar to terminal
         :return: (:class:`Strategy`) The strategy which minimizes self.loss_function
         """
+        self.set_backtests_data()
         self.backtests = self.executor.run(self.backtests, verbose=verbose)
         losses = [self.loss_function(b) for b in self.backtests]
         min_dex = np.argmin(losses)

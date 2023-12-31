@@ -22,7 +22,7 @@ class SequentialExecutor(BacktestExecutor):
         if verbose:
             print(f"running {len(backtests)} backtests")
             for bt in tqdm(backtests):
-                bt.run(verbose=verbose)
+                bt.run()
         else:
             for bt in backtests:
                 bt.run()

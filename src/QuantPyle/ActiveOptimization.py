@@ -1,52 +1,64 @@
 from .Strategy import Strategy
-from .Optimizations.ParameterScan import ParameterScan
+from .Optimizations import Optimization
 import pandas as pd
-import numpy as np
 import copy
 
 class ActiveOptimization(Strategy):
     """
-    Every "opt_period" number of bars, run a parameter scan to determine the new optimal strategy parameters
+    Every "opt_period" number of bars, run an optimization to determine the new optimal strategy parameters
 
-    .. note::
-        in the future, we will generalize Active Optimization to take, instead of parameter scan, a generalized "optimization" object
+    :param strategy: A strategy
+    :param optimization: A optimization
+    :param opt_period: how often the optimization should be run, in number of bars / steps
+    :param opt_length: the amount of the most recent data to use for the optimization
+    :param verbose: (optional) boolean toggle for printing each optimization progress to terminal, defaults to False
+    :param debug: (optional) boolean toggle for printing debugging information to terminal, defaults to False
+
     """
-    def __init__(self, strategy:Strategy, parameter_scan:ParameterScan, opt_period:int, opt_length:int, debug=False, verbose=False):
-        super().__init__(strategy.symbol, strategy.broker, "Actively Optimized: "+strategy.strategy_id)
+    def __init__(self, strategy:Strategy, optimization:Optimization, opt_period:int, opt_length:int, debug:bool=False, verbose:bool=False):
+        super().__init__(strategy.symbol, "Actively Optimized:"+strategy.strategy_id)
         self.strategy = strategy
-        assert (parameter_scan.backtests is not None), "ActiveOptimization: parameter_scan must have backtests defined"
-        self.parameter_scan = parameter_scan
+        self.optimization = optimization
         self.opt_period = opt_period # number of bars between each optimization
-        self.opt_length = opt_length # number of bars of backdata to us in the optimization
+        self.opt_length = opt_length # number of bars of backdata to use in the optimization
         self.debug = debug
         self.verbose = verbose
         self.datetime_of_las_opt = None
     
     def calc_prerequisite_data_length(self):
-        # choose the largest prequisite data length in the parameter scan
-        prereq_lengths = [bt.strategy.calc_prerequisite_data_length() for bt in self.parameter_scan.backtests]
-        return max(prereq_lengths) + self.opt_length
+        """
+        :return: (:class:`int`) length of dataframe required to generate all signals in :meth:`calculate_signals`
+        """
+        return self.optimization.calc_prerequisite_data_length() + self.opt_length
     
-    def optimize(self, index):
+    def optimize(self, index:int):
+        """
+        run the optimization using data taken with repect to the given index
+
+        :param index: the current index in either the Backtest or LiveExecution
+        :return: (:class:`dict`) the optimal strategy parameters
+        """
         if self.debug: print("ActiveOptimization.optimize()")
         if self.verbose: print(f"optimizing, current date: {str(self.df.at[index, 'datetime'])}")
 
         # get the recent data to use for the optimization
-        length = self.opt_length + self.parameter_scan.calc_prerequisite_data_length()
+        length = self.optimization.calc_prerequisite_data_length()
         opt_data = self.df[["timestamp", "datetime", "open", "high", "low", "close", "volume"]].iloc[(index-length):index]
         opt_data.reset_index(drop=True, inplace=True)
 
         # run the parameter scan
         # in future updates, this will be "optimal_parameters = self.optimizer.run(opt_data)"
-        self.parameter_scan.set_backtests_data(data=opt_data)
-        self.parameter_scan.run(verbose=self.verbose)
-
-        # find the most profitable backtest in the parameter scan, return those strategy parameters
-        final_aums = [bt.data["aum"].iloc[-1] for bt in self.parameter_scan.backtests]
-        optimal_parameters = self.parameter_scan.backtests[np.argmax(final_aums)].strategy.p
-        return optimal_parameters
+        self.optimization.data = opt_data
+        optimal_strategy = self.optimization.run(verbose=self.verbose)
+        return optimal_strategy.p
 
     def calculate_signals(self, data:pd.DataFrame):
+        """
+        calculates signals by calling :meth:`self.strategy.calculate_signals()` while also periodically optimizing the strategy on the most recent data
+
+        :param data: pandas dataframe with columns [datetime, open, high, low, close, volume]
+        :return: (:class:`pd.DataFrame`) dataframe with additional columns of technical indicators
+        """
         self.df = data
         self.df["reoptimize"] = pd.Series([False] * len(self.df)) # just to keep track of when optimizations occur
         if self.datetime_of_las_opt is None:
@@ -69,8 +81,7 @@ class ActiveOptimization(Strategy):
             #     self.df.at[i, 'reoptimize'] = True
 
             if self.df.at[i, "datetime"] - self.datetime_of_las_opt >= self.opt_period * step_size:
-                optimal_parameters = self.optimize(i)
-                self.strategy.p = optimal_parameters
+                self.strategy.p = self.optimize(i)
                 # self.df["reoptimize"].iloc[i] = True
                 self.df.at[i, 'reoptimize'] = True
                 self.datetime_of_las_opt = self.df.at[i, "datetime"]
@@ -112,9 +123,23 @@ class ActiveOptimization(Strategy):
         return self.df
     
     def step(self, row):
+        """
+        calls :meth:`self.strategy.step()`
+
+        :param row: one row of the pd.Dataframe calculated by :meth:`calculate_signals`
+        :return: None
+        """
         return self.strategy.step(row)
     
     def plot_info(self):
+        """
+        calls :meth:`self.strategy.plot_info()` and appends columns:
+
+        * reoptimize - indicating when along the dataset the strategy was reoptimized
+        * a column for each parameter in the strategy - indicating the optimized parameter values along the dataset
+        
+        :return: (:class:`dict`) dictionary of information specifying how technical indicators should be plotted.
+        """
         plot_info = self.strategy.plot_info()
         ax_n = max([item["ax_n"] for key, item in plot_info.items()]) + 1
         plot_info["reoptimize"] = {"ax_n": ax_n, "color":"black"}

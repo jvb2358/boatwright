@@ -19,6 +19,7 @@ class Backtest():
         self.data = data
         self.broker = broker
         self.strategy.broker = self.broker
+        if hasattr(self.strategy, "strategy"): self.strategy.strategy.broker = self.broker # handling for ActiveOptimization, which needs to set broker to the strategy.strategy attribute 
         self.debug = debug
     
     def initialize_data(self):

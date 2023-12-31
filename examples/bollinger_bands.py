@@ -13,8 +13,8 @@ class BollingerBands(Strategy):
     An example strategy using Bollinger Bands (BB) as a technical indicator and Trailing Orders
     """
 
-    def __init__(self, period:int=7, std_devs:int=2, symbol:str="BTC", broker:Broker=BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD"), strategy_id="BollingerBands"):
-        super().__init__(symbol, broker, strategy_id)
+    def __init__(self, period:int=7, std_devs:int=2, symbol:str="BTC", strategy_id="BollingerBands"):
+        super().__init__(symbol, strategy_id)
         self.p["period"] = period
         self.p["std_devs"] = std_devs
         self.position = False
@@ -60,22 +60,21 @@ class BollingerBands(Strategy):
 
 # -------------------------------------------------------
 
-# 1. define the backtest broker model
-broker = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
 
-# 2. define the strategy
-strategy = BollingerBands(period=60, std_devs=2, symbol="BTC", broker=broker)
+# 1. define the strategy
+strategy = BollingerBands(period=60, std_devs=2, symbol="BTC")
 
-# 3. load data for the backtet (including prequisite data for necessary for signal generation)
+# 2. load data for the backtet (including prequisite data for necessary for signal generation)
 database = CSVdatabase(source="COINBASE", debug=False)
 start = datetime(year=2023, month=8, day=1, hour=1, minute=0)
 end = datetime(year=2023, month=8, day=15, hour=12, minute=0)
 data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE")
 
-# 4. declare and run the backtest
-backtest = Backtest(strategy=strategy, data=data, debug=False)
+# 3. declare and run the backtest
+broker_model = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
+backtest = Backtest(strategy=strategy, data=data, broker=broker_model, debug=False)
 backtest.run(verbose=True)
 
-# 5. analyze results
+# 4. analyze results
 plot_backtest(backtest)
 plt.show()

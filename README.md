@@ -14,5 +14,5 @@ This software is protected by copyright law and international treaties. Unauthor
 
 This software is provided for personal use only. Any other use, including but not limited to reproduction, modification, distribution, or any form of commercial use, is strictly prohibited without the express written consent of the copyright holder.
 
-For inquiries regarding licensing or the use of this software for purposes other than personal use, please contact jv2358@gmail.com
+For inquiries regarding licensing or the use of this software for purposes other than personal use, please contact armada.trading.tech@gmail.com
 

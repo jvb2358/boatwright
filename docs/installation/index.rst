@@ -5,7 +5,7 @@ Installation
 
 Presently, Marina is being maintained as a private repository. 
 Access is available upon request to early testers;
-please email Marina@gmail.com detailing yourself or organization and intended use case.
+please email armada.trading.tech@gmail.com detailing yourself or organization and intended use case.
 
 1. Clone the package:
 ::

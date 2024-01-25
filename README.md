@@ -1,10 +1,10 @@
-# QuantPyle
+# Marina
 Python package for the development, backtesting, optimization, and execution of automated trading strategies.
 
 Installation:
-pip install ~/QuantPyle
+pip install ~/Marina
 
-Documentation available at: https://jvb2358.github.io/QuantPyle/
+Documentation available at: https://jvb2358.github.io/Marina/
 
 
 
@@ -14,5 +14,5 @@ This software is protected by copyright law and international treaties. Unauthor
 
 This software is provided for personal use only. Any other use, including but not limited to reproduction, modification, distribution, or any form of commercial use, is strictly prohibited without the express written consent of the copyright holder.
 
-For inquiries regarding licensing or the use of this software for purposes other than personal use, please contact quantpyle@gmail.com
+For inquiries regarding licensing or the use of this software for purposes other than personal use, please contact jv2358@gmail.com
 

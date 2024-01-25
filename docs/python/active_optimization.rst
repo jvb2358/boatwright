@@ -3,7 +3,7 @@
 ActiveOptimization
 ==================
 
-.. automodule:: src.QuantPyle.ActiveOptimization
+.. automodule:: src.Marina.ActiveOptimization
 
 .. autoclass:: ActiveOptimization
     :members:

@@ -3,5 +3,5 @@
 Traditional Indicators
 ======================
 
-.. automodule:: src.QuantPyle.Indicators.traditional_indicators
+.. automodule:: src.Marina.Indicators.traditional_indicators
     :members:

@@ -1,6 +1,6 @@
-from QuantPyle.Strategy import Strategy
-from QuantPyle.Brokers.Broker import Broker
-from QuantPyle.Orders.OrderFlows.StopLossTakeProfit import StopLossTakeProfit
+from Marina.Strategy import Strategy
+from Marina.Brokers.Broker import Broker
+from Marina.Orders.OrderFlows.StopLossTakeProfit import StopLossTakeProfit
 
 class StopLoss_TakeProfit_MACD(Strategy):
     """

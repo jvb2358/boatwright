@@ -1,7 +1,7 @@
-import QuantPyle
-from QuantPyle.Data.Collection.Historical import AlpacaCollector
-from QuantPyle import PortfolioBacktest
-from QuantPyle.Brokers import BacktestBroker
+import Marina
+from Marina.Data.Collection.Historical import AlpacaCollector
+from Marina import PortfolioBacktest
+from Marina.Brokers import BacktestBroker
 from MACD import MACD
 from datetime import datetime
 import matplotlib.pyplot as plt
@@ -18,7 +18,7 @@ end = datetime(year=2023, month=12, day=1, hour=12, minute=0)
 granularity_unit="DAY"
 
 collector = AlpacaCollector()
-database = QuantPyle.Data.CSVdatabase(source="ALPACA", debug=False)
+database = Marina.Data.CSVdatabase(source="ALPACA", debug=False)
 for sym in symbols:
     data = collector.collect(sym, start, end, granularity_unit, verbose=True) # retrieves data via Alpaca API 
     database.save(sym, data, granularity_unit, verbose=False) # saves data as .csv files
@@ -35,5 +35,5 @@ portfolio.divide_portfolio(split_dict=split_dict, starting_aum=10000)
 portfolio.run(verbose=True)
 
 # 5 Analyze results
-QuantPyle.Visualization.plot_portfolio(portfolio)
+Marina.Visualization.plot_portfolio(portfolio)
 plt.show()

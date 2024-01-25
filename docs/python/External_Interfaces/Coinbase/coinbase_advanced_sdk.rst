@@ -1,7 +1,7 @@
 Coinbase Advanced SDK
 =====================
 
-.. automodule:: src.QuantPyle.External_Interfaces.Coinbase.Coinbase_Advanced_API
+.. automodule:: src.Marina.External_Interfaces.Coinbase.Coinbase_Advanced_API
 
 .. autoclass:: CoinbaseAdvancedAuth
     :members:

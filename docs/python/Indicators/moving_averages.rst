@@ -3,5 +3,5 @@
 Moving Averages
 ===============
 
-.. automodule:: src.QuantPyle.Indicators.moving_averages
+.. automodule:: src.Marina.Indicators.moving_averages
     :members:

@@ -5,16 +5,16 @@
 
 import os
 import sys
-# sys.path.insert(0, os.path.abspath('./src/QuantPyle/'))
+# sys.path.insert(0, os.path.abspath('./src/Marina/'))
 sys.path.insert(0, os.path.abspath('..'))
 # sys.path.insert(0, os.path.abspath('../..'))
 # sys.path.insert(0, os.path.abspath('../../src'))
-# sys.path.insert(0, os.path.abspath('../src/QuantPyle'))
+# sys.path.insert(0, os.path.abspath('../src/Marina'))
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'QuantPyle'
+project = 'Marina'
 copyright = '2023, Jonathan Van Blarcum'
 author = 'Jonathan Van Blarcum'
 release = ''

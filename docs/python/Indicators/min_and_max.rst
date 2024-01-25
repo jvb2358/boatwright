@@ -3,5 +3,5 @@
 minimum and maximum signals
 ===========================
 
-.. automodule:: src.QuantPyle.Indicators.min_and_max
+.. automodule:: src.Marina.Indicators.min_and_max
     :members:

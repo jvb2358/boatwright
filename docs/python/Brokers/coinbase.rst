@@ -3,7 +3,7 @@
 CoinbaseBroker
 ==============
 
-.. automodule:: src.QuantPyle.Brokers.CoinbaseBroker
+.. automodule:: src.Marina.Brokers.CoinbaseBroker
 
 .. autoclass:: CoinbaseBroker
     :members:

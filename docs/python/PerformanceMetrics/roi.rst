@@ -3,7 +3,7 @@
 Return On Investment
 ====================
 
-.. automodule:: src.QuantPyle.PerformanceMetrics.ROI
+.. automodule:: src.Marina.PerformanceMetrics.ROI
 
 .. autoclass:: ROI
     :members:

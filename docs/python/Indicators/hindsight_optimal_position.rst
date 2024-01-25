@@ -3,6 +3,6 @@
 Hindsight Optimal Position
 ==========================
 
-.. automodule:: src.QuantPyle.Indicators.hindsight_optimal_position
+.. automodule:: src.Marina.Indicators.hindsight_optimal_position
     :members:
     

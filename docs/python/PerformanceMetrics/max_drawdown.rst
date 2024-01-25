@@ -3,7 +3,7 @@
 Max Drawdown
 ============
 
-.. automodule:: src.QuantPyle.PerformanceMetrics.MaxDrawdown
+.. automodule:: src.Marina.PerformanceMetrics.MaxDrawdown
 
 .. autoclass:: MaxDrawdown
     :members:

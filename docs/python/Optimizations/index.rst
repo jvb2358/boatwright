@@ -8,7 +8,7 @@ Optimizations
 
     parameter_scan
 
-.. automodule:: src.QuantPyle.Optimizations.Optimization
+.. automodule:: src.Marina.Optimizations.Optimization
 
 .. autoclass:: Optimization
     :members:

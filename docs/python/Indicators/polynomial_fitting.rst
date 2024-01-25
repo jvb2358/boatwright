@@ -3,5 +3,5 @@
 Polynomial Fitting
 ==================
 
-.. automodule:: src.QuantPyle.Indicators.polynomial_fitting
+.. automodule:: src.Marina.Indicators.polynomial_fitting
     :members:

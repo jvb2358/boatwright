@@ -11,7 +11,7 @@ Performance Metrics
     max_drawdown.rst
     sharpe_ratio.rst
 
-.. automodule:: src.QuantPyle.PerformanceMetrics.PerformanceMetric
+.. automodule:: src.Marina.PerformanceMetrics.PerformanceMetric
 
 .. autoclass:: PerformanceMetric
     :members:

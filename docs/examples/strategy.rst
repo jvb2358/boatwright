@@ -13,9 +13,9 @@ Bullish behavior is indicated when the fast signal crosses above the slow signal
 .. image:: images/MACD_explanation.png
     :align: center
 
-.. automodule:: src.QuantPyle
+.. automodule:: src.Marina
 
-:ref:`QuantPyle.Strategy <strategy>` are defined by a trading symbol e.g. "AAPL" or "BTC", a :ref:`QuantPyle.Broker <Broker>` for handling orders, and three required methods which define the trading decision logic and order managment:
+:ref:`Marina.Strategy <strategy>` are defined by a trading symbol e.g. "AAPL" or "BTC", a :ref:`Marina.Broker <Broker>` for handling orders, and three required methods which define the trading decision logic and order managment:
 
 - :meth:`calculate_signals` for computing technical indicators and other signals
 - :meth:`step` for completing any actions e.g. check indicators for buy/sell triggers, create and place orders with the broker

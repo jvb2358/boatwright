@@ -1,7 +1,7 @@
-from QuantPyle.LiveExecution import LiveExecution
-from QuantPyle.Visualization.live_execution_visualization2 import LiveExectutionVisualizer
-from QuantPyle.Data.Collection.Live.CoinbaseDataStream import CoinbaseDataStream
-from QuantPyle.Brokers.BacktestBroker import BacktestBroker
+from Marina.LiveExecution import LiveExecution
+from Marina.Visualization.live_execution_visualization2 import LiveExectutionVisualizer
+from Marina.Data.Collection.Live.CoinbaseDataStream import CoinbaseDataStream
+from Marina.Brokers.BacktestBroker import BacktestBroker
 from MACD import MACD
 import asyncio
 

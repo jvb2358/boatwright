@@ -3,5 +3,5 @@
 Logical Comparisons
 ===================
 
-.. automodule:: src.QuantPyle.Indicators.logical_comparisons
+.. automodule:: src.Marina.Indicators.logical_comparisons
     :members:

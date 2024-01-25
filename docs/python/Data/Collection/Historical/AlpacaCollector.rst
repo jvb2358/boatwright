@@ -3,7 +3,7 @@
 AlpacaCollector
 ===============
 
-.. automodule:: src.QuantPyle.Data.Collection.Historical.AlpacaCollector
+.. automodule:: src.Marina.Data.Collection.Historical.AlpacaCollector
 
 .. autoclass:: AlpacaCollector
     :members:

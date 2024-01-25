@@ -3,11 +3,11 @@
 Computational Performance
 =========================
 
-.. automodule:: src.QuantPyle
+.. automodule:: src.Marina
 
 Ultimately, how fast a backtest executes is a function of several factors: 
-the number and complexity of technical indicators computed in :ref:`QuantPyle.Strategy.calc_signals() <strategy>`,
-the length of the dataframe, and the number of orders that are generated and processed by the broker throughout :ref:`QuantPyle.Backtest.run() <backtest>`,
+the number and complexity of technical indicators computed in :ref:`Marina.Strategy.calc_signals() <strategy>`,
+the length of the dataframe, and the number of orders that are generated and processed by the broker throughout :ref:`Marina.Backtest.run() <backtest>`,
 and of course the user's hardware. 
 In this testing the :ref:`MACD <MACD_example>`, i.e. the simplest strategy, is backtested using a 2019 MacBook Pro (Processor: 2 Ghz Quad-Core Intel i5 cores, Memory: 16 GB 3733 MHz LPDDR4X)
 

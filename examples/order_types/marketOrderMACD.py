@@ -1,5 +1,5 @@
-from QuantPyle.Strategy import Strategy
-from QuantPyle.Orders.Order import *
+from Marina.Strategy import Strategy
+from Marina.Orders.Order import *
 
 class MarketMACD(Strategy):
     """

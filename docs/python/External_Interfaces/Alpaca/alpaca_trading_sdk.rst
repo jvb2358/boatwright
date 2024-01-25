@@ -1,7 +1,7 @@
 Alpaca Trading SDK
 ==================
 
-.. automodule:: src.QuantPyle.External_Interfaces.Alpaca.Alpaca_Trading_API
+.. automodule:: src.Marina.External_Interfaces.Alpaca.Alpaca_Trading_API
 
 .. autoclass:: AlpacaAuth
     :members:

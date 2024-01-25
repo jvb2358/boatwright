@@ -7,7 +7,7 @@ import pandas as pd
 
 class CoinbaseDataStream(DataStream):
     """
-    QuantPyle interface to the coinbase websocket client
+    Marina interface to the coinbase websocket client
     """
 
     def __init__(self, symbol, granularity:str="1-min", broker_name:str="COINBASE", api_key:str=None, api_secret:str=None, quote_symbol:str="USD", debug:bool=False):

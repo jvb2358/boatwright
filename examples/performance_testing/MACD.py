@@ -1,7 +1,7 @@
-from QuantPyle import Strategy
-from QuantPyle.Brokers import Broker, BacktestBroker
-from QuantPyle.Orders.Order import MarketOrder
-from QuantPyle.Indicators import ema, crossover
+from Marina import Strategy
+from Marina.Brokers import Broker, BacktestBroker
+from Marina.Orders.Order import MarketOrder
+from Marina.Indicators import ema, crossover
 
 class MACD(Strategy):
     """

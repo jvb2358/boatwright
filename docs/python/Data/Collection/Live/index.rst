@@ -8,7 +8,7 @@ Live Data Collection
 
     coinbaseDataStream.rst
 
-.. automodule:: src.QuantPyle.Data.Collection.Live.DataStream
+.. automodule:: src.Marina.Data.Collection.Live.DataStream
 
 .. autoclass:: DataStream
     :members:

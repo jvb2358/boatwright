@@ -3,7 +3,7 @@
 CoinbaseCollector
 =================
 
-.. automodule:: src.QuantPyle.Data.Collection.Historical.CoinbaseCollector
+.. automodule:: src.Marina.Data.Collection.Historical.CoinbaseCollector
 
 .. autoclass:: CoinbaseCollector
     :members:

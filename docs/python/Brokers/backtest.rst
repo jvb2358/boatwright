@@ -3,7 +3,7 @@
 BacktestBroker
 ==============
 
-.. automodule:: src.QuantPyle.Brokers.BacktestBroker
+.. automodule:: src.Marina.Brokers.BacktestBroker
 
 .. autoclass:: BacktestBroker
     :members:

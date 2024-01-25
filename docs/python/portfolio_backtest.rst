@@ -3,7 +3,7 @@
 PortfolioBacktest
 =================
 
-.. automodule:: src.QuantPyle.PortfolioBacktest
+.. automodule:: src.Marina.PortfolioBacktest
 
 .. autoclass:: PortfolioBacktest
     :members:

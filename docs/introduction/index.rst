@@ -29,7 +29,7 @@ Features:
 Package Structure and Concepts:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. automodule:: src.QuantPyle
+.. automodule:: src.Marina
 
 A trading :ref:`Strategy <strategy>` is the logic on how to enter and exit market positions 
 including the generation of any technical indicators used for the decision making process. 

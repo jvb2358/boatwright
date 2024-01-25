@@ -1,9 +1,9 @@
-from QuantPyle import Strategy, Backtest
-from QuantPyle.Data import CSVdatabase
-from QuantPyle.Brokers import Broker, BacktestBroker
-from QuantPyle.Orders  import MarketOrder, TrailingOrder
-from QuantPyle.Indicators import bollinger_bands, crossover
-from QuantPyle.Visualization import plot_backtest
+from Marina import Strategy, Backtest
+from Marina.Data import CSVdatabase
+from Marina.Brokers import Broker, BacktestBroker
+from Marina.Orders  import MarketOrder, TrailingOrder
+from Marina.Indicators import bollinger_bands, crossover
+from Marina.Visualization import plot_backtest
 from datetime import datetime, timedelta
 import matplotlib.pyplot as plt
 

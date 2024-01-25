@@ -1,5 +1,5 @@
-from QuantPyle.Data.Collection.Historical import CoinbaseCollector, AlpacaCollector, YahooCollector
-from QuantPyle.Data.CSVdatabase import CSVdatabase
+from Marina.Data.Collection.Historical import CoinbaseCollector, AlpacaCollector, YahooCollector
+from Marina.Data.CSVdatabase import CSVdatabase
 import yfinance as yf
 from datetime import datetime
 

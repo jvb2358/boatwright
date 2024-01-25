@@ -1,6 +1,6 @@
-from QuantPyle import Strategy
-from QuantPyle.Orders.Order import MarketOrder
-from QuantPyle.Indicators import sma, crossover
+from Marina import Strategy
+from Marina.Orders.Order import MarketOrder
+from Marina.Indicators import sma, crossover
 
 class MACD(Strategy):
     """

@@ -3,7 +3,7 @@
 Percent Profit
 ==============
 
-.. automodule:: src.QuantPyle.PerformanceMetrics.PercentProfit
+.. automodule:: src.Marina.PerformanceMetrics.PercentProfit
 
 .. autoclass:: PercentProfit
     :members:

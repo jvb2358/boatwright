@@ -3,7 +3,7 @@
 Live Execution
 ==============
 
-.. automodule:: src.QuantPyle.LiveExecution
+.. automodule:: src.Marina.LiveExecution
 
 .. autoclass:: LiveExecution
     :members:

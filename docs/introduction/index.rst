@@ -33,7 +33,7 @@ Package Structure and Concepts:
 
 A trading :ref:`Strategy <strategy>` is the logic on how to enter and exit market positions 
 including the generation of any technical indicators used for the decision making process. 
-Strategies are interchangable between :ref:`Backtest <backtest>` and :ref:`LiveExecution <live_execution>` instances empowering seamless transition from testing to deployment.
+Strategies are interchangable between :ref:`Backtest <backtest>` and :ref:`LiveExecution <live_execution>` instances enabling the seamless transition from testing to deployment.
 
 .. image:: Backtest_LiveExec.png
     :align: center
@@ -69,5 +69,3 @@ Additional Resources:
 
 - See the :ref:`examples` section for use cases of this package.
 - See the :ref:`modules` section for detail on the each submodule.
-- `Investopedia <https://www.investopedia.com/terms/t/technical-analysis-of-stocks-and-trends.asp>`_ provides articles succinctly explaining technical indicators, order types, and other concepts relevant to automated trading.
-- Algorithmic Trading: Winning Strategies and Their Rationale by Ernie Chan

@@ -3,8 +3,8 @@
 Introduction
 ============
 
-Automated trading strategies are advantagous because they remove human bias, stringently adhereing to pre-defined rules on how to enter and exit the market, 
-and because they are inherently reactive to real time data, which may be impractical for investors unable to constantly monitor the market. 
+Automated trading strategies are advantagous because they remove human bias, stringently adhereing to pre-defined rules on how to enter and exit the market.
+Additionally, they are inherently reactive to real time data, which may be impractical for investors unable to constantly monitor the market. 
 Developing an automated trading strategy requires 'backtesting' against historical data for both design and validation. 
 In practice, both design and validation processes require many backtests to optimize performance for profitability and risk tolerance.
 This python pacakge streamlines the development, backtesting, optimization, and live execution of automated trading strategies.

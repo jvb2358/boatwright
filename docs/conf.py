@@ -51,8 +51,8 @@ exclude_patterns = []
 # html_theme = 'alabaster'
 html_theme = 'furo'
 html_static_path = ['_static']
-# html_logo = 'logo.png'
-# html_theme_options = {
-#     'logo_only': True,
-#     'display_version': True,
-# }
+html_logo = 'logo.png'
+html_theme_options = {
+    'logo_only': True,
+    'display_version': True,
+}

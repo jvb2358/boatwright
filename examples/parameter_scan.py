@@ -12,7 +12,7 @@ symbol="BTC"
 # s = MACD(fast_period=0, slow_period=0, broker=br, symbol="BTC") # note that the parameters will be overwritten for each iteration of the parameter scan
 
 start = datetime(year=2023, month=7, day=8, hour=0, minute=0)
-end = datetime(year=2023, month=7, day=9, hour=0, minute=0)
+end = datetime(year=2023, month=7, day=15, hour=0, minute=0)
 db = boatwright.Data.CSVdatabase(source="COINBASE")
 data = db.load(symbol=symbol, start=start, end=end, granularity=1, granularity_unit="MINUTE")
 # NOTE: for each backtest data will be trimmed off the start of this data chunk such that each backtest (which have different prerequisite data requirements) is across the same date/time range

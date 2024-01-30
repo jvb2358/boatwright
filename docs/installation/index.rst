@@ -18,7 +18,7 @@ please email armada.trading.tech@gmail.com detailing yourself or organization an
 3. Configure 3rd party API keys by creating ~/boatwright/config.json file (Optional but recommended)
 ::
     {
-        "DATA_DIR": "~/boatwright_Data",
+        "DATA_DIR": "~/HistoricalData",
         "COINBASE": {
             "key": "users_api_key_here",
             "secret": "users_secret_api_key_here"

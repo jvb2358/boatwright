@@ -10,9 +10,3 @@ The :ref:`CoinbaseCollector` is an implementation of crypto market data collecti
 
 .. image:: images/collector/file_structure.png
     :align: center
-
-.. image:: images/collector/csv_data.png
-    :align: center
-
-.. image:: images/collector/meta_data.png
-    :align: center

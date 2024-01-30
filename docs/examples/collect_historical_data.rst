@@ -8,5 +8,5 @@ The :ref:`CoinbaseCollector` is an implementation of crypto market data collecti
 
 .. literalinclude:: ../../examples/collect_historical_data.py
 
-.. image:: images/collector/file_structure.png
+.. image:: images/collector/data_structure.png
     :align: center

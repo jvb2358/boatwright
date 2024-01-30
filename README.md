@@ -1,10 +1,10 @@
-# Marina
-Python package for the development, backtesting, optimization, and execution of automated trading strategies.
+# boatwright
+A python package for developing Backtested and Optimized Automated Trading Strategies (BOATS)
 
 Installation:
-pip install ~/Marina
+pip install ~/boatwright
 
-Documentation available at: https://jvb2358.github.io/Marina/
+Documentation available at: https://jvb2358.github.io/boatwright/
 
 
 

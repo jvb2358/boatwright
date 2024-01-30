@@ -23,7 +23,7 @@ import asyncio
 
 class DataStream(ABC):
     """
-    a DataStream is an interface to an external websocket to stream live candle data, and make it available to the rest of the Marina by placing it in a queue
+    a DataStream is an interface to an external websocket to stream live candle data, and make it available to the rest of the boatwright by placing it in a queue
     """
 
     def __init__(self, symbol, granularity:str="1-min", debug:bool=False):

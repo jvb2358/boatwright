@@ -10,7 +10,7 @@ Historical Data Collection
     AlpacaCollector.rst
     CoinbaseCollector.rst
 
-.. automodule:: src.Marina.Data.Collection.Historical.Collector
+.. automodule:: src.boatwright.Data.Collection.Historical.Collector
 
 .. autoclass:: Collector
     :members:

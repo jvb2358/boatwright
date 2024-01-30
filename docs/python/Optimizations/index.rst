@@ -8,7 +8,7 @@ Optimizations
 
     parameter_scan
 
-.. automodule:: src.Marina.Optimizations.Optimization
+.. automodule:: src.boatwright.Optimizations.Optimization
 
 .. autoclass:: Optimization
     :members:

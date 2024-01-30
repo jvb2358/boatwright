@@ -3,5 +3,5 @@
 Logical Comparisons
 ===================
 
-.. automodule:: src.Marina.Indicators.logical_comparisons
+.. automodule:: src.boatwright.Indicators.logical_comparisons
     :members:

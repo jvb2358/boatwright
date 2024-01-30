@@ -3,22 +3,22 @@
 Installation
 ============
 
-Presently, Marina is being maintained as a private repository. 
+Presently, boatwright is being maintained as a private repository. 
 Access is available upon request to early testers;
 please email armada.trading.tech@gmail.com detailing yourself or organization and intended use case.
 
 1. Clone the package:
 ::
-    git clone https://github.com/jvb2358/Marina.git
+    git clone https://github.com/jvb2358/boatwright.git
 
 2. intall the package and dependencies:
 ::
-    pip install ~/Marina
+    pip install ~/boatwright
 
-3. Configure 3rd party API keys by creating ~/Marina/config.json file (Optional but recommended)
+3. Configure 3rd party API keys by creating ~/boatwright/config.json file (Optional but recommended)
 ::
     {
-        "DATA_DIR": "~/Marina_Data",
+        "DATA_DIR": "~/boatwright_Data",
         "COINBASE": {
             "key": "users_api_key_here",
             "secret": "users_secret_api_key_here"

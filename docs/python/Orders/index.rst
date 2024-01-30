@@ -10,7 +10,7 @@ In the case of a backtest, this places the order with a BacktestBroker object, a
     The precise handling of orders differs from broker to broker, as well as the variety and complexity of available order types. This library handles the most common order types common to most brokers. 
     In some instances, if an order type is not available with a broker it is handled by combining local logic and the available order options (e.g. a trailing stop order where price data is monitored locally and then placing a market or limit order). 
 
-.. automodule:: src.Marina.Orders.Order
+.. automodule:: src.boatwright.Orders.Order
 
 .. autoclass:: Order
     :members:

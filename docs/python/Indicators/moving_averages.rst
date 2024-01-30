@@ -3,5 +3,5 @@
 Moving Averages
 ===============
 
-.. automodule:: src.Marina.Indicators.moving_averages
+.. automodule:: src.boatwright.Indicators.moving_averages
     :members:

@@ -1,5 +1,5 @@
-from Marina.External_Interfaces.Alpaca.WebsocketClients.Alpaca_Crypto_v2 import Alpaca_Crypto_wss_client2
-from Marina.config import config_data
+from boatwright.External_Interfaces.Alpaca.WebsocketClients.Alpaca_Crypto_v2 import Alpaca_Crypto_wss_client2
+from boatwright.config import config_data
 
 api_key = config_data['ALPACA']['key']
 api_secret = config_data['ALPACA']['secret']

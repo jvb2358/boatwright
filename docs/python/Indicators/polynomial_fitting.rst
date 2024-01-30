@@ -3,5 +3,5 @@
 Polynomial Fitting
 ==================
 
-.. automodule:: src.Marina.Indicators.polynomial_fitting
+.. automodule:: src.boatwright.Indicators.polynomial_fitting
     :members:

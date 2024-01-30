@@ -1,28 +1,28 @@
-import Marina
+import boatwright
 from MACD import MACD
-from Marina.PerformanceMetrics import ROI, PercentProfit, SharpeRatio
+from boatwright.PerformanceMetrics import ROI, PercentProfit, SharpeRatio
 from datetime import datetime
 import matplotlib.pyplot as plt
 
 # 1. define the backtest broker model
-broker = Marina.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
+broker = boatwright.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
 
 # 2. define the strategy
 strategy = MACD(fast_period=7, slow_period=14, symbol="BTC")
 
 # 3. load data for the backtet (including prequisite data for necessary for signal generation)
-database = Marina.Data.CSVdatabase(source="COINBASE", debug=False)
+database = boatwright.Data.CSVdatabase(source="COINBASE", debug=False)
 start = datetime(year=2023, month=5, day=1, hour=1, minute=0)
 end = datetime(year=2023, month=5, day=1, hour=12, minute=0)
 data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE", verbose=True)
 
 # 4. declare and run the backtest
-backtest = Marina.Backtest(strategy=strategy, data=data, broker=broker, debug=False)
+backtest = boatwright.Backtest(strategy=strategy, data=data, broker=broker, debug=False)
 backtest.run(verbose=True)
 
 # 5. analyze results
 print(f"ROI: {ROI().calculate(backtest)}")
 print(f"Percent Profit: {PercentProfit().calculate(backtest)}")
 print(f"Sharpe Ratio: {SharpeRatio().calculate(backtest, risk_free_rate=0, increments_per_year=365*24*60)}")
-Marina.Visualization.plot_backtest(backtest)
+boatwright.Visualization.plot_backtest(backtest)
 plt.show()

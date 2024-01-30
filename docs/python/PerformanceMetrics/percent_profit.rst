@@ -3,7 +3,7 @@
 Percent Profit
 ==============
 
-.. automodule:: src.Marina.PerformanceMetrics.PercentProfit
+.. automodule:: src.boatwright.PerformanceMetrics.PercentProfit
 
 .. autoclass:: PercentProfit
     :members:

@@ -3,7 +3,7 @@
 PortfolioBacktest
 =================
 
-.. automodule:: src.Marina.PortfolioBacktest
+.. automodule:: src.boatwright.PortfolioBacktest
 
 .. autoclass:: PortfolioBacktest
     :members:

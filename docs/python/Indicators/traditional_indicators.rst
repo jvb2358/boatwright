@@ -3,5 +3,5 @@
 Traditional Indicators
 ======================
 
-.. automodule:: src.Marina.Indicators.traditional_indicators
+.. automodule:: src.boatwright.Indicators.traditional_indicators
     :members:

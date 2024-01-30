@@ -3,7 +3,7 @@
 Backtest
 ========
 
-.. automodule:: src.Marina.Backtest
+.. automodule:: src.boatwright.Backtest
 
 .. autoclass:: Backtest
     :members:

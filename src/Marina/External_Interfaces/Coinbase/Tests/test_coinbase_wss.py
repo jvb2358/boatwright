@@ -1,5 +1,5 @@
-from Marina.External_Interfaces.Coinbase.Coinbase_Advanced_websocket import Coinbase_Advanced_wss
-from Marina.config import config_data
+from boatwright.External_Interfaces.Coinbase.Coinbase_Advanced_websocket import Coinbase_Advanced_wss
+from boatwright.config import config_data
 
 api_key = config_data['COINBASE']['key']
 api_secret = config_data['COINBASE']['secret']

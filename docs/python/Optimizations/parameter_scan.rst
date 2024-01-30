@@ -3,7 +3,7 @@
 ParameterScan
 =============
 
-.. automodule:: src.Marina.Optimizations.ParameterScan
+.. automodule:: src.boatwright.Optimizations.ParameterScan
 
 .. autoclass:: ParameterScan
     :members:

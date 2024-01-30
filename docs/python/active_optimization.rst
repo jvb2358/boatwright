@@ -3,7 +3,7 @@
 ActiveOptimization
 ==================
 
-.. automodule:: src.Marina.ActiveOptimization
+.. automodule:: src.boatwright.ActiveOptimization
 
 .. autoclass:: ActiveOptimization
     :members:

@@ -1,6 +1,6 @@
-from Marina.Strategy import Strategy
-from Marina.Brokers.Broker import Broker
-from Marina.Orders.OrderFlows.StopLossTakeProfit import StopLossTakeProfit
+from boatwright.Strategy import Strategy
+from boatwright.Brokers.Broker import Broker
+from boatwright.Orders.OrderFlows.StopLossTakeProfit import StopLossTakeProfit
 
 class StopLoss_TakeProfit_MACD(Strategy):
     """

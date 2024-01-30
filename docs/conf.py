@@ -5,16 +5,16 @@
 
 import os
 import sys
-# sys.path.insert(0, os.path.abspath('./src/Marina/'))
+# sys.path.insert(0, os.path.abspath('./src/boatwright/'))
 sys.path.insert(0, os.path.abspath('..'))
 # sys.path.insert(0, os.path.abspath('../..'))
 # sys.path.insert(0, os.path.abspath('../../src'))
-# sys.path.insert(0, os.path.abspath('../src/Marina'))
+# sys.path.insert(0, os.path.abspath('../src/boatwright'))
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'Marina'
+project = 'boatwright'
 copyright = '2023, Jonathan Van Blarcum'
 author = 'Jonathan Van Blarcum'
 release = ''

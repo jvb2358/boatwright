@@ -3,7 +3,7 @@
 BacktestBroker
 ==============
 
-.. automodule:: src.Marina.Brokers.BacktestBroker
+.. automodule:: src.boatwright.Brokers.BacktestBroker
 
 .. autoclass:: BacktestBroker
     :members:

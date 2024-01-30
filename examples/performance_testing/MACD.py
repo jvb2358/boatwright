@@ -1,7 +1,7 @@
-from Marina import Strategy
-from Marina.Brokers import Broker, BacktestBroker
-from Marina.Orders.Order import MarketOrder
-from Marina.Indicators import ema, crossover
+from boatwright import Strategy
+from boatwright.Brokers import Broker, BacktestBroker
+from boatwright.Orders.Order import MarketOrder
+from boatwright.Indicators import ema, crossover
 
 class MACD(Strategy):
     """

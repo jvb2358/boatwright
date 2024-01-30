@@ -3,7 +3,7 @@
 AlpacaBroker
 ============
 
-.. automodule:: src.Marina.Brokers.AlpacaBroker
+.. automodule:: src.boatwright.Brokers.AlpacaBroker
 
 .. autoclass:: AlpacaBroker
     :members:

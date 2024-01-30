@@ -11,8 +11,8 @@ class PortfolioBacktest():
     conducts backtest for each
 
     :param data_dict: dictionary with keys of asset symbols (e.g. "AAPL" or "BTC") and items of candle bar data as pd.DataFrames
-    :param strategy_dict: either a dictionary with keys of asset symbols, and items of distinct Marina.Strategies, or a Marina.Strategy which is then applied to all assets
-    :param broker_dict: either a dictionary with keys of asset symbols, and items of distinct Marina.Brokers.BacktestBrokers, or a Marina.Brokers.BacktestBroker which is then applied to all assets
+    :param strategy_dict: either a dictionary with keys of asset symbols, and items of distinct boatwright.Strategies, or a boatwright.Strategy which is then applied to all assets
+    :param broker_dict: either a dictionary with keys of asset symbols, and items of distinct boatwright.Brokers.BacktestBrokers, or a boatwright.Brokers.BacktestBroker which is then applied to all assets
     """
 
     def __init__(self, data_dict:dict, strategy_dict, broker_dict):

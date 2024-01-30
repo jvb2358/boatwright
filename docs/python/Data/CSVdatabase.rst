@@ -5,7 +5,7 @@ CSV Database
 
 This is an implementation for saving/loading candle data (timestamp, open, high, low, close, volume) in .csv files.
 
-.. automodule:: src.Marina.Data.CSVdatabase
+.. automodule:: src.boatwright.Data.CSVdatabase
 
 .. autoclass:: CSVdatabase
     :members:

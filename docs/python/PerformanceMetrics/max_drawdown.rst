@@ -3,7 +3,7 @@
 Max Drawdown
 ============
 
-.. automodule:: src.Marina.PerformanceMetrics.MaxDrawdown
+.. automodule:: src.boatwright.PerformanceMetrics.MaxDrawdown
 
 .. autoclass:: MaxDrawdown
     :members:

@@ -3,7 +3,7 @@
 Return On Investment
 ====================
 
-.. automodule:: src.Marina.PerformanceMetrics.ROI
+.. automodule:: src.boatwright.PerformanceMetrics.ROI
 
 .. autoclass:: ROI
     :members:

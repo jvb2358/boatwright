@@ -16,7 +16,7 @@ class Broker():
     
     :param key: API key (for live brokers), alternatively can provide broker_name
     :param secret_key: API secret key (for live brokers), alternatively can provide broker_name
-    :param broker_name: (optional) providing the broker name will load the broker parameters from ~/Marina/config.json
+    :param broker_name: (optional) providing the broker name will load the broker parameters from ~/boatwright/config.json
     :param quote_symbol: brokers reference currency, defaults to "USD"
     :ivar orders: dictionary of orders, fills during a :class:`Backtest` or :class:`LiveExecution`
 

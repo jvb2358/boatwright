@@ -7,7 +7,7 @@ BacktestExecutors
     parallel
     sequential
 
-.. automodule:: src.Marina.BacktestExecutors.BacktestExecutor
+.. automodule:: src.boatwright.BacktestExecutors.BacktestExecutor
 
 .. autoclass:: BacktestExecutor
     :members:

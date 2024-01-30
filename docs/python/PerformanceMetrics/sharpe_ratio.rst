@@ -3,7 +3,7 @@
 Sharpe Ratio
 ============
 
-.. automodule:: src.Marina.PerformanceMetrics.SharpeRatio
+.. automodule:: src.boatwright.PerformanceMetrics.SharpeRatio
 
 .. autoclass:: SharpeRatio
     :members:

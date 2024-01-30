@@ -3,6 +3,6 @@
 Plot Live Execution
 ===================
 
-**Python source code:** :download:`../../../src/Marina/Visualization/live_execution_visualization2.py`
+**Python source code:** :download:`../../../src/boatwright/Visualization/live_execution_visualization2.py`
 
-.. literalinclude:: ../../../src/Marina/Visualization/live_execution_visualization2.py
+.. literalinclude:: ../../../src/boatwright/Visualization/live_execution_visualization2.py

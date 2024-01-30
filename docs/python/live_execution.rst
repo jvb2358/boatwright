@@ -3,7 +3,7 @@
 Live Execution
 ==============
 
-.. automodule:: src.Marina.LiveExecution
+.. automodule:: src.boatwright.LiveExecution
 
 .. autoclass:: LiveExecution
     :members:

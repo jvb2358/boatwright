@@ -1,7 +1,7 @@
 ParallelExecutor
 ================
 
-.. automodule:: src.Marina.BacktestExecutors.ParallelExecutor
+.. automodule:: src.boatwright.BacktestExecutors.ParallelExecutor
 
 .. autoclass:: ParallelExecutor
     :members:

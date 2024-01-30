@@ -1,5 +1,5 @@
-from Marina.Strategy import Strategy
-from Marina.Orders.Order import *
+from boatwright.Strategy import Strategy
+from boatwright.Orders.Order import *
 
 class MarketMACD(Strategy):
     """

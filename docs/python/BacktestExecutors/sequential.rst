@@ -1,7 +1,7 @@
 SequentialExecutor
 ==================
 
-.. automodule:: src.Marina.BacktestExecutors.SequentialExecutor
+.. automodule:: src.boatwright.BacktestExecutors.SequentialExecutor
 
 .. autoclass:: SequentialExecutor
     :members:

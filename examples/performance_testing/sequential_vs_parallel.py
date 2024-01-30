@@ -1,17 +1,17 @@
-import Marina
-from Marina.Optimizations import generate_parameter_combinations, ParameterScan
-from Marina.PerformanceMetrics import PercentProfit
-from Marina.BacktestExecutors import ParallelExecutor, SequentialExecutor
+import boatwright
+from boatwright.Optimizations import generate_parameter_combinations, ParameterScan
+from boatwright.PerformanceMetrics import PercentProfit
+from boatwright.BacktestExecutors import ParallelExecutor, SequentialExecutor
 from MACD import MACD
 from datetime import datetime
 import time
 
 if __name__ == '__main__':
-    br =  Marina.Brokers.BacktestBroker(taker_fee=0.4, maker_fee=0.6, slippage=0, quote_symbol="USD")
+    br =  boatwright.Brokers.BacktestBroker(taker_fee=0.4, maker_fee=0.6, slippage=0, quote_symbol="USD")
     s = MACD(fast_period=1, slow_period=2, broker=br, symbol="BTC")
     start = datetime(year=2023, month=10, day=1, hour=0, minute=0)
     end = datetime(year=2023, month=11, day=1, hour=0, minute=0)
-    db = Marina.Data.CSVdatabase(source="COINBASE")
+    db = boatwright.Data.CSVdatabase(source="COINBASE")
     data = db.load(symbol=s.symbol, start=start, end=end, granularity=1, granularity_unit="MINUTE") 
 
     scan = {

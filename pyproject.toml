@@ -3,12 +3,12 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "Marina"
+name = "boatwright"
 version = "0.0.1"
 authors = [
   { name="Jonathan Van Blarcum", email="armada.trading.tech@gmail.com" },
 ]
-description = "A python package for developing, backtesting, optimizing and executing automated trading strategies"
+description = "A python package for developing Backtested and Optimized Automated Trading Strategies (BOATS)"
 readme = "README.md"
 requires-python = ">=3.7"
 classifiers = [
@@ -31,6 +31,6 @@ dependencies = [
 package-dir = {"" = "src"}
 
 [project.urls]
-"Homepage" = "https://github.com/jvb2358/Marina"
-"Bug Tracker" = "https://github.com/jvb2358/Marina/issues"
-"Documentaion" = "https://jvb2358.github.io/Marina/index.html"
+"Homepage" = "https://github.com/jvb2358/boatwright"
+"Bug Tracker" = "https://github.com/jvb2358/boatwright/issues"
+"Documentaion" = "https://jvb2358.github.io/boatwright/index.html"

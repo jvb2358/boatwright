@@ -4,10 +4,10 @@ Introduction
 ============
 
 Automated trading strategies are advantagous because they remove human bias, stringently adhereing to pre-defined rules on how to enter and exit the market.
-Additionally, they are inherently reactive to real time data, which may be impractical for investors unable to constantly monitor the market. 
+Additionally, they are inherently reactive to real time data, which is impractical for many investors who are unable to constantly monitor markets. 
 Developing an automated trading strategy requires 'backtesting' against historical data for both design and validation. 
-In practice, both design and validation processes require many backtests to optimize performance for profitability and risk tolerance.
-This python pacakge streamlines the development, backtesting, optimization, and live execution of automated trading strategies.
+In practice, both design and validation processes require many backtests to optimize for increased profitability and minimized risk.
+This python pacakge streamlines the development and deploylment of Backtested & Optimized Automated Trading Strategies (BOATS).
 
 Features:
 ~~~~~~~~~
@@ -29,7 +29,7 @@ Features:
 Package Structure and Concepts:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. automodule:: src.Marina
+.. automodule:: src.boatwright
 
 A trading :ref:`Strategy <strategy>` is the logic on how to enter and exit market positions 
 including the generation of any technical indicators used for the decision making process. 

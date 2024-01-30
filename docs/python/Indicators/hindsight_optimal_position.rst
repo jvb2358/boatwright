@@ -3,6 +3,6 @@
 Hindsight Optimal Position
 ==========================
 
-.. automodule:: src.Marina.Indicators.hindsight_optimal_position
+.. automodule:: src.boatwright.Indicators.hindsight_optimal_position
     :members:
     

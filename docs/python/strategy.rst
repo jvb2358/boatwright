@@ -3,7 +3,7 @@
 Strategy
 ========
 
-.. automodule:: src.Marina.Strategy
+.. automodule:: src.boatwright.Strategy
 
 .. autoclass:: Strategy
     :members:

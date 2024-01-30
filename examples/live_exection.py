@@ -1,7 +1,7 @@
-from Marina.LiveExecution import LiveExecution
-from Marina.Visualization.live_execution_visualization2 import LiveExectutionVisualizer
-from Marina.Data.Collection.Live.CoinbaseDataStream import CoinbaseDataStream
-from Marina.Brokers.BacktestBroker import BacktestBroker
+from boatwright.LiveExecution import LiveExecution
+from boatwright.Visualization.live_execution_visualization2 import LiveExectutionVisualizer
+from boatwright.Data.Collection.Live.CoinbaseDataStream import CoinbaseDataStream
+from boatwright.Brokers.BacktestBroker import BacktestBroker
 from MACD import MACD
 import asyncio
 

@@ -52,7 +52,7 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
     sell_dates = [order.time_closed for order in sell_orders]
     sell_prices = [order.info["avg_price"] for order in sell_orders]
     ax.scatter(sell_dates, sell_prices, color="red", marker="v", label="sell", zorder=5, alpha=0.75)
-    ax.legend(loc="best")
+    ax.legend(loc="upper left")
 
     # plot any additional signals as specified by the strategy
     for key, info in backtest.strategy.plot_info().items():
@@ -66,7 +66,7 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
         plot_kwargs.pop("ax_n")
         if not "label" in plot_kwargs.keys(): plot_kwargs["label"] = key
         ax.plot(dates, backtest.data[key], **plot_kwargs)
-        ax.legend(loc="best")
+        ax.legend(loc="upper left")
 
     # make the dates axes pretty
     for a in axs:

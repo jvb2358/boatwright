@@ -3,8 +3,8 @@ from boatwright.Data.CSVdatabase import CSVdatabase
 import yfinance as yf
 from datetime import datetime
 
-start = datetime(year=2023, month=11, day=15, hour=0, minute=0)
-end = datetime(year=2023, month=11, day=20, hour=0, minute=0)
+start = datetime(year=2023, month=11, day=1, hour=0, minute=0)
+end = datetime(year=2024, month=2, day=1, hour=0, minute=0)
 
 # Collect data from Coinbase
 collector = CoinbaseCollector()

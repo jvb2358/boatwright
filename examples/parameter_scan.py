@@ -6,17 +6,15 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 
 # 1. define the strategy and broker model, load data
-# br =  boatwright.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
+# broker =  boatwright.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
 broker =  boatwright.Brokers.BacktestBroker(taker_fee=0.004, maker_fee=0.006, slippage=0, quote_symbol="USD")
 symbol="BTC"
-# s = MACD(fast_period=0, slow_period=0, broker=br, symbol="BTC") # note that the parameters will be overwritten for each iteration of the parameter scan
 
-start = datetime(year=2023, month=7, day=8, hour=0, minute=0)
-end = datetime(year=2023, month=7, day=15, hour=0, minute=0)
-db = boatwright.Data.CSVdatabase(source="COINBASE")
-data = db.load(symbol=symbol, start=start, end=end, granularity=1, granularity_unit="MINUTE")
+database = boatwright.Data.CSVdatabase(source="QUICKSTART", debug=False, dir="~/boatwright/examples/quickstart_data/")
+start = datetime(year=2024, month=1, day=1, hour=1, minute=0)
+end = datetime(year=2024, month=1, day=20, hour=12, minute=0)
+data = database.load(symbol=symbol, start=start, end=end, granularity=1, granularity_unit="MINUTE", verbose=True)
 # NOTE: for each backtest data will be trimmed off the start of this data chunk such that each backtest (which have different prerequisite data requirements) is across the same date/time range
-
 
 # 2. generate a list of parameters combinations to scan
 scan = {

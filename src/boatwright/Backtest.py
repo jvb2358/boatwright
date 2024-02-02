@@ -9,7 +9,7 @@ class Backtest():
     """
     :param strategy: strategy
     :param broker: broker model
-    :param data: candle data
+    :param data: pandas dataFrame with columns: ["datetime", "open", "high", "low", "close", "volume"]
     :param debug: boolean toggle to print debugging information
 
     """

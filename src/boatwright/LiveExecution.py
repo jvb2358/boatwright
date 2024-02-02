@@ -1,4 +1,5 @@
 from .Strategy import Strategy
+from .Brokers.Broker import Broker
 from .Data.Collection.Live.DataStream import DataStream
 import numpy as np
 import pandas as pd
@@ -13,11 +14,10 @@ class LiveExecution():
 
     :param strategy: strategy
     :param data_stream: interface to websocket of real time data
-    :param visualizer: optional, plots data, technical indicators, and any orders each step
     :param debug: boolean toggle to print debugging information
     """
 
-    def __init__(self, strategy:Strategy, data_stream:DataStream, visualizer=None, task_id=None, debug=False):
+    def __init__(self, strategy:Strategy, data_stream:DataStream, broker:Broker, task_id=None, debug=False):
         self.strategy = strategy
         self.data_stream = data_stream
         self.product_id = f"{self.strategy.symbol}-{self.strategy.broker.quote_symbol}"
@@ -80,7 +80,7 @@ class LiveExecution():
 
         # 3. broker and strategy 'step' with new data ------------------------
         new_data = new_data.to_dict('records')[0] # converts to dictionary, analgous to calling "for index, row in self.data.iterrows()" as in Backtest
-        self.strategy.broker.step(new_data)
+        self.broker.step(new_data)
         self.strategy.step(new_data)
 
         # 4. update live execution asset data --------------------------------

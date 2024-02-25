@@ -96,17 +96,16 @@ class LimitOrder(Order):
     
     def triggered(self, open, high, low, close, volume):
         """
-        Checks if limit order would execute at the given OHLCV bar
+        Checks if limit order could potentially execute at the given OHLCV bar
         """
-        avg = (open+high+low+close)/4
         if self.side == "BUY":
             # limit buys execute at the limit price or lower
-            # so triggers when limit price is greater than avg(OHLC)
-            return self.configuration["limit_price"] > avg
+            # so triggers when limit price is greater than low
+            return self.configuration["limit_price"] > low
         elif self.side == "SELL":
             # limit sells execute at the limit price or higher
-            # so triggers when limit price is less than avg(OHLC)
-            return self.configuration["limit_price"] < avg
+            # so triggers when limit price is less than high
+            return self.configuration["limit_price"] < high
 
 class StopOrder(Order):
     """

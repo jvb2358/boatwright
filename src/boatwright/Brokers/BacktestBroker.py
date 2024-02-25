@@ -5,6 +5,8 @@ import json
 import pandas as pd
 import uuid
 from ..config import config_data
+import numpy as np
+import random
 
 class BacktestBroker(Broker):
     """
@@ -14,15 +16,17 @@ class BacktestBroker(Broker):
     :param maker_fee: percent fee to post a trade
     :param taker_fee: percent fee to take a trade
     :param slippage: percent price slip, upward for buys, downward for sells, for market orders 
+    :param order_pf_factor: For limit order, manipulates the gaussian distribution 
     :param quote_symbol: reference currency of account, e.g. "USD"
     :param starting_aum: starting value of total 'assets under managment' in reference currency
     """
 
-    def __init__(self, broker_name=None, maker_fee:float=0.4, taker_fee:float=0.6, slippage:float=25, quote_symbol:str="USD", starting_aum:float=1000):
+    def __init__(self, broker_name=None, maker_fee:float=0.4, taker_fee:float=0.6, slippage:float=25, order_pf_factor:float=1, quote_symbol:str="USD", starting_aum:float=1000):
         super().__init__(key=None, secret_key=None, broker_name=None, quote_symbol=quote_symbol)
         self.maker_fee = maker_fee / 100
         self.taker_fee = taker_fee / 100
-        self.slippage = slippage / 200 
+        self.slippage = slippage / 200
+        self.order_pf_factor = order_pf_factor
         if broker_name is not None:
             # retrieve fee and slippage configuration from config_data file
             self.maker_fee = config_data[broker_name][maker_fee]
@@ -154,26 +158,40 @@ class BacktestBroker(Broker):
         self.orders[order.order_id] = order
 
     # ----------------------------- LIMIT ORDER -----------------------------
+    def limit_order_distribution(self, x):
+        candle = [self.open, self.high, self.low, self.close]
+        mean = np.mean(candle)
+        std_dev = np.std(candle) / self.order_pf_factor
+        return np.exp(-((x - mean) ** 2) / (2 * std_dev ** 2))
+
     def limit_order(self, order:LimitOrder):
         """
         place limit order
         """
         if order.time_opened == self.time:
             # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
-            return
+            return None
 
         if not order.triggered(self.open, self.high, self.low, self.close, self.volume):
             # order not triggered, just leave it be
             return None
 
         price = order.configuration["limit_price"]
+        
+        # probability that the orders executes based on gaussian distribution about OHLC data
+        probability = self.limit_order_distribution(price)
+        if random.random() > probability:
+            # random.random returns a random number [0,1]
+            # so if order has a 70% chance, and np.random is greater than 0.7, then order doesnt execute
+            return None
+
         if order.side == "BUY":
             # size = quote_size i.e. USD
             if "frac" in order.configuration.keys():
                 order.configuration["size"] = order.configuration["frac"] * self.quote_amount
             size = order.configuration["size"]
 
-            product_info = self.get_product_info(order.base_symbol)
+            product_info = self.get_product_info(order.symbol)
             base_increment = float(product_info["base_size_increment"])
             bought_base_amount = base_increment * int((size / price) / base_increment)
             cost = bought_base_amount * price
@@ -350,8 +368,14 @@ class BacktestBroker(Broker):
         cancels an open order
         returns "success" or "fail"
         """
-        self.orders[order_id].status = "CANCELLED"
-        return "success"
+        if self.orders["OPEN"][order_id]:
+            o = self.orders["OPEN"][order_id]
+            o.status = "CANCELLED"
+            self.orders["OPEN"].pop(order_id)
+            self.orders["CANCELLED"][order_id] = o
+            return "success"
+        else:
+            return "fail"
 
     def calc_base_size(self, base_symbol, quote_symbol, frac=1):
         """

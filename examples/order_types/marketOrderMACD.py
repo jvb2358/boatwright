@@ -1,49 +1,42 @@
-from boatwright.Strategy import Strategy
-from boatwright.Orders.Order import *
+from boatwright import Strategy
+from boatwright.Orders.Order import MarketOrder
+from boatwright.Indicators import sma, crossover
 
 class MarketMACD(Strategy):
     """
+    Moving Average Convergance Divergance (MACD) strategy
     """
 
-    def __init__(self, fast_period:int=5, slow_period:int=30, base_symbol:str="BTC", strategy_id=None):
-        super().__init__(base_symbol, strategy_id)
+    def __init__(self, fast_period:int=7, slow_period:int=14, symbol:str="BTC", strategy_id="example_MACD"):
+        super().__init__(symbol, strategy_id)
         self.p["fast_period"] = fast_period
         self.p["slow_period"] = slow_period
-        self.position = False
 
     def calculate_signals(self, df):
-        self.df = df
-        self.df["slow"] = self.calc_ema(inputs=["close"], period=self.p['slow_period'])
-        self.df["fast"] = self.calc_ema(inputs=["close"], period=self.p['fast_period'])
-        self.df["macd"] = self.df["fast"] - self.df["slow"]
-        self.df["trigger"] = self.calc_crossover(inputs=["macd", 0])
-
-        return self.df
+        df["fast"] = sma(df["close"], period=self.p['fast_period'])
+        df["slow"] = sma(df["close"], period=self.p['slow_period'])
+        df["macd"] = df["fast"] - df["slow"]
+        df["trigger"] = crossover(df["macd"], 0)
+        return df
     
     def calc_prerequisite_data_length(self):
-        return self.p["slow_period"]
+        return self.p['slow_period']
     
-    def step(self, index, row):
-        trigger = self.df["trigger"].iat[index]
-        now = self.df["datetime"].iat[index]
+    def step(self, row):
+        trigger = row["trigger"]
+        datetime = row["datetime"]
 
-        new_orders = []
-        if trigger == 1 and self.position is False:
-            buy_order = MarketOrder(base_symbol=self.base_symbol, side="BUY", time_opened=now, frac=0.95)
-            new_orders.append(buy_order)
-            self.position = True
-        if trigger == -1 and self.position is True:
-            sell_order = MarketOrder(base_symbol=self.base_symbol, side="SELL", time_opened=now, frac=1)
-            new_orders.append(sell_order)
-            self.position = False
-
-        return new_orders
+        if trigger == 1:
+            buy_order = MarketOrder(symbol=self.symbol, side="BUY", time_opened=datetime, frac=0.95)
+            self.broker.place_order(buy_order)
+        if trigger == -1:
+            sell_order = MarketOrder(symbol=self.symbol, side="SELL", time_opened=datetime, frac=1)
+            self.broker.place_order(sell_order)
     
     def plot_info(self):
         info = {
-            "fast": {"ax_n": 2, "color":"C1"},
-            "slow": {"ax_n": 2, "color":"C2"},
-            "macd": {"ax_n": 3, "color":"C0"},
-            "trigger": {"ax_n": 4, "color":"magenta"},
+            "fast": {"ax_n": 2, "color":"C0"},
+            "slow": {"ax_n": 2, "color":"C1"},
+            "trigger": {"ax_n": 3, "color":"magenta"},
         }
         return info

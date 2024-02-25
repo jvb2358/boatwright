@@ -51,4 +51,4 @@ def param_scan_stack_aum(PS:ParameterScan, figsize=(8,5)):
     
     ax.legend(loc="best")
     fig.tight_layout()
-    return ax
+    return fig, ax

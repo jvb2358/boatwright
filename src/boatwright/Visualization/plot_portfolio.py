@@ -49,3 +49,4 @@ def plot_portfolio(portfolio_backtest:PortfolioBacktest, figsize=(6.5,3)):
 
     ax.legend(loc="best")
     fig.tight_layout()
+    return fig, ax

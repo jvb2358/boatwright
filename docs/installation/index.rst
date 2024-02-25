@@ -3,19 +3,18 @@
 Installation
 ============
 
-Presently, boatwright is being maintained as a private repository. 
-Access is available upon request to early testers;
-please email armada.trading.tech@gmail.com detailing yourself or organization and intended use case.
+1. Fill out a short `market research survey <https://forms.gle/5mxdBvrv5YsmKxsk8>`_ to recieve a link to the a gitfront of the repository
 
-1. Clone the package:
+2. Clone the package into your home repository:
 ::
-    git clone https://github.com/jvb2358/boatwright.git
+    cd ~
+    git clone `gitfront link`
 
-2. intall the package and dependencies:
+3. Intall the package and dependencies:
 ::
     pip install ~/boatwright
 
-3. Configure 3rd party API keys by creating ~/boatwright/config.json file (Optional but recommended)
+4. Configure 3rd party API keys by creating ~/boatwright/config.json file (Optional but recommended)
 ::
     {
         "DATA_DIR": "~/HistoricalData",
@@ -44,10 +43,3 @@ Dependencies:
 - requests
 - matplotlib
 - mplcursors
-
-
-
-
-
-
-    

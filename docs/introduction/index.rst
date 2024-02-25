@@ -14,7 +14,7 @@ Features:
 1. :ref:`Historical <HistoricalDataCollecion>` and :ref:`real time <LiveDataCollection>` market data acquisition
 2. Local :ref:`database <CSVdatabase>` for maintaining historical data
 3. :ref:`Indicators` library (Moving averages, RSI, Bollinger Bands, etc)
-4. Compatability with 3rd party software and data
+4. Compatibility with 3rd party software and data
 5. Simulated :ref:`broker model <backtest_broker>`
 6. Fast and parrallizable backtesting routine (see :ref:`Performance`)
 7. :ref:`Performance metrics <performance_metrics>` library (sharpe and calmer ratios, max drawdown, etc)

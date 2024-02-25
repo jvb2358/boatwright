@@ -14,8 +14,8 @@ import matplotlib.pyplot as plt
 # 1. set the boker model
 br = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0.1, quote_symbol="USD")
 
-# 2. set the strategy, and the parameter scan to run periodically
-macd = MACD(symbol="BTC", fast_period=1, slow_period=1)
+# 2. set the strategy, and optimization (in this example a parameter scan)
+macd = MACD(symbol="BTC", fast_period=1, slow_period=2)
 
 scan = {
     "fast_period": [10,20,30,40,50],
@@ -24,23 +24,23 @@ scan = {
 parameters_sets = generate_parameter_combinations(scan)
 parameters_sets = [p for p in parameters_sets if (p["fast_period"] < p["slow_period"])]
 
-loss_function = lambda b: -PercentProfit().calculate(b) # by minimizing the negative percent profit, profit is maximized
+loss_function = lambda b: -PercentProfit().calculate(b) # by minimizing 'negative' percent profit, profit is maximized
 executor = ParallelExecutor(n_procs=3)
 ps = ParameterScan(strategy_class=MACD, symbol="BTC", broker=br, loss_function=loss_function, scan=parameters_sets, data=None, executor=executor)
 ps.make_backtests()
 
-# 3. declare the ActiveOptimzation strategy which optimizes macd using the parameter scan every 60 bars, using the previous 60 bars
-strategy = ActiveOptimization(strategy=macd, optimization=ps, opt_period=3*60, opt_length=60, debug=True)
+# 3. declare the ActiveOptimzation
+# In this example: optimize every day, using the most recent 5 days of data
+strategy = ActiveOptimization(strategy=macd, optimization=ps, opt_period=24*60, opt_length=5*24*60, debug=False, verbose=True)
 
 # 4. load data for the backtest 
 DB = CSVdatabase(source="COINBASE", debug=False)
-start = datetime(year=2023, month=5, day=1, hour=1, minute=0)
-end = datetime(year=2023, month=5, day=1, hour=23, minute=5)
+start = datetime(year=2023, month=11, day=1, hour=1, minute=0)
+end = datetime(year=2023, month=12, day=1, hour=0, minute=5)
 data = DB.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=ps.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE")
 
 # 5. run the backtest
-# strategy.strategy.broker = br
-backtest = Backtest(strategy=strategy, data=data, broker=br, debug=True)
+backtest = Backtest(strategy=strategy, data=data, broker=br, debug=False)
 backtest.run(verbose=True)
 
 # analyze results

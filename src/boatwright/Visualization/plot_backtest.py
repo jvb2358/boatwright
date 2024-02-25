@@ -17,9 +17,9 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
     axs.append(ax)
     
     ax.plot(dates, backtest.data["aum"], label="aum", color="blue")
-    buy_and_hold = (backtest.strategy.broker.starting_aum / backtest.data["close"].iloc[0]) * backtest.data["close"]
+    buy_and_hold = (backtest.broker.starting_aum / backtest.data["close"].iloc[0]) * backtest.data["close"]
     ax.plot(dates, buy_and_hold, label="buy & hold", color="black")
-    ax.set_ylabel(backtest.strategy.broker.quote_symbol)
+    ax.set_ylabel(backtest.broker.quote_symbol)
     ax.legend(loc="best")
 
     # Asset 

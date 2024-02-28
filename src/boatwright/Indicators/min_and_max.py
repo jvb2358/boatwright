@@ -1,10 +1,18 @@
 import pandas as pd
 import numpy as np
 
-def s_min(s:pd.Series, period=10):
+def s_min(s:pd.Series, period:int=10):
+    """
+    :param s: input series
+    :param period: period
+    """
     return s.rolling(period, min_periods=1).min()
 
-def s_max(s:pd.Series, period=10):
+def s_max(s:pd.Series, period:int=10):
+    """
+    :param s: input series
+    :param period: period
+    """
     return s.rolling(period, min_periods=1).max()
 
 def increasing_decreasing(s:pd.Series, period=1):

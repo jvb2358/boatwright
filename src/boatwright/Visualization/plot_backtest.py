@@ -12,47 +12,59 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
     axs = []
 
     # AUM and buy/hold reference
-    fig, ax = plt.subplots(figsize=figsize)
-    figs.append(fig)
-    axs.append(ax)
-    
-    ax.plot(dates, backtest.data["aum"], label="aum", color="blue")
-    buy_and_hold = (backtest.broker.starting_aum / backtest.data["close"].iloc[0]) * backtest.data["close"]
-    ax.plot(dates, buy_and_hold, label="buy & hold", color="black")
-    ax.set_ylabel(backtest.broker.quote_symbol)
-    ax.legend(loc="best")
+    try:
+        fig, ax = plt.subplots(figsize=figsize)
+        figs.append(fig)
+        axs.append(ax)
+        
+        ax.plot(dates, backtest.data["aum"], label="aum", color="blue")
+        buy_and_hold = (backtest.broker.starting_aum / backtest.data["close"].iloc[0]) * backtest.data["close"]
+        ax.plot(dates, buy_and_hold, label="buy & hold", color="black")
+        ax.set_ylabel(backtest.broker.quote_symbol)
+        ax.legend(loc="best")
+    except:
+        pass
 
     # Asset 
-    fig = plt.figure(figsize=figsize)
-    ax = fig.add_subplot(sharex=axs[0])
-    figs.append(fig)
-    axs.append(ax)
-    quote_fraction = backtest.data["quote_amount"] / backtest.data["aum"]
-    base_fraction = backtest.data["base_amount"] * backtest.data["close"] / backtest.data["aum"]
-    ax.plot(dates, quote_fraction, color="black", label=backtest.strategy.broker.quote_symbol)
-    ax.plot(dates, base_fraction, color="blue", label=backtest.strategy.symbol)
-    ax.set_ylabel("fraction")
-    ax.legend(loc="best")
+    try:
+        fig = plt.figure(figsize=figsize)
+        ax = fig.add_subplot(sharex=axs[0])
+        figs.append(fig)
+        axs.append(ax)
+        quote_fraction = backtest.data["quote_amount"] / backtest.data["aum"]
+        base_fraction = backtest.data["base_amount"] * backtest.data["close"] / backtest.data["aum"]
+        ax.plot(dates, quote_fraction, color="black", label=backtest.strategy.broker.quote_symbol)
+        ax.plot(dates, base_fraction, color="blue", label=backtest.strategy.symbol)
+        ax.set_ylabel("fraction")
+        ax.legend(loc="best")
+    except:
+        pass
 
     # Close 
-    fig = plt.figure(figsize=figsize)
-    ax = fig.add_subplot(sharex=axs[0])
-    figs.append(fig)
-    axs.append(ax)
-    ax.plot(dates, backtest.data["close"], label=backtest.strategy.symbol, color="black")
-    ax.set_ylabel(f"close price [{backtest.strategy.broker.quote_symbol}]")
+    try:
+        fig = plt.figure(figsize=figsize)
+        ax = fig.add_subplot(sharex=axs[0])
+        figs.append(fig)
+        axs.append(ax)
+        ax.plot(dates, backtest.data["close"], label=backtest.strategy.symbol, color="black")
+        ax.set_ylabel(f"close price [{backtest.strategy.broker.quote_symbol}]")
+    except:
+        pass
 
     # buy / sells markers
-    buy_orders = [o for o in backtest.strategy.broker.orders["FILLED"].values() if o.side=="BUY" and (o.type == "MARKET" or o.type == "LIMIT")]
-    buy_dates = [order.time_closed for order in buy_orders]
-    buy_prices = [order.info["avg_price"] for order in buy_orders]
-    ax.scatter(buy_dates, buy_prices, color="lime", marker="^", label="buy", zorder=5, alpha=0.75)
+    try:
+        buy_orders = [o for o in backtest.strategy.broker.orders["FILLED"].values() if o.side=="BUY" and (o.type == "MARKET" or o.type == "LIMIT")]
+        buy_dates = [order.time_closed for order in buy_orders]
+        buy_prices = [order.info["avg_price"] for order in buy_orders]
+        ax.scatter(buy_dates, buy_prices, color="lime", marker="^", label="buy", zorder=5, alpha=0.75)
 
-    sell_orders = [o for o in backtest.strategy.broker.orders["FILLED"].values() if o.side=="SELL" and (o.type == "MARKET" or o.type == "LIMIT")]
-    sell_dates = [order.time_closed for order in sell_orders]
-    sell_prices = [order.info["avg_price"] for order in sell_orders]
-    ax.scatter(sell_dates, sell_prices, color="red", marker="v", label="sell", zorder=5, alpha=0.75)
-    ax.legend(loc="upper left")
+        sell_orders = [o for o in backtest.strategy.broker.orders["FILLED"].values() if o.side=="SELL" and (o.type == "MARKET" or o.type == "LIMIT")]
+        sell_dates = [order.time_closed for order in sell_orders]
+        sell_prices = [order.info["avg_price"] for order in sell_orders]
+        ax.scatter(sell_dates, sell_prices, color="red", marker="v", label="sell", zorder=5, alpha=0.75)
+        ax.legend(loc="upper left")
+    except:
+        pass
 
     # plot any additional signals as specified by the strategy
     for key, info in backtest.strategy.plot_info().items():
@@ -61,12 +73,15 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
             ax = fig.add_subplot(sharex=axs[0])
             figs.append(fig)
             axs.append(ax)
-        ax = axs[info["ax_n"]]
-        plot_kwargs = info
-        plot_kwargs.pop("ax_n")
-        if not "label" in plot_kwargs.keys(): plot_kwargs["label"] = key
-        ax.plot(dates, backtest.data[key], **plot_kwargs)
-        ax.legend(loc="upper left")
+        try:
+            ax = axs[info["ax_n"]]
+            plot_kwargs = info
+            plot_kwargs.pop("ax_n")
+            if not "label" in plot_kwargs.keys(): plot_kwargs["label"] = key
+            ax.plot(dates, backtest.data[key], **plot_kwargs)
+            ax.legend(loc="upper left")
+        except:
+            pass
 
     # make the dates axes pretty
     for a in axs:

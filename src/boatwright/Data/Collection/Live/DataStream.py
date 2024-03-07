@@ -1,50 +1,51 @@
 from abc import ABC, abstractmethod
 # import queue
 import asyncio
-
-# class CandleQueue(queue.Queue):
-#     """
-#     Queue which handles getting new bars from a websocket stream
-#     expects a bar as {timestamp, datetime, open, high, low, close, volume}
-#     """
-    
-#     def __init__(self, maxsize=10):
-#         super().__init__(maxsize)
-
-#     def put(self, item, block=True, timeout=None):
-#         # Execute your custom function here
-#         # self.custom_function(item)
-#         super().put(item, block, timeout)
-
-#     def custom_function(self, item):
-#         # Replace this with the custom function you want to execute
-#         print(f"Custom function executed with item: {item}")
+import pandas as pd
+from ....utils import *
+from ....config import config_data
 
 
 class DataStream(ABC):
     """
-    a DataStream is an interface to an external websocket to stream live candle data, and make it available to the rest of the boatwright by placing it in a queue
+    A DataStream is an interface to an external websocket client for streaming live candle data,
+    and converting the received data for the rest of the boatwright.
+
+    :param symbol: string, or list of strings of symbols to subscribe websocket client to
+    :param granularity: desired data resolution i.e. "1-min"
+    :param broker_name: (optional) broker name to load api keys from config file 
+    :param api_key: if broker_name is None will use this api_key
+    :param api_secret: if broker_name is None will use this secret_key
+    :param debug: boolean toggle to print debugging information to terminal
     """
+    def __init__(self, symbols:str, granularity:str, broker_name:str, api_key:str, api_secret:str, debug:bool=False):
+        self.symbols = symbols
+        if not (type(self.symbols) is str or type(self.symbols) is list):
+            raise TypeError("symbol must be a string or a list of strings")
 
-    def __init__(self, symbol, granularity:str="1-min", debug:bool=False):
-        self.symbol = symbol
-        [self.interval, self.interval_unit] = granularity.split("-")
-        # self.queue = CandleQueue()
-        # self.queue = queue.Queue()
-        # self.queue = asyncio.Queue()
+        self.granularity, self.granularity_unit = interpret_granularity(granularity)
+        self.api_key = api_key
+        self.api_secret = api_secret
+        if broker_name is not None:
+            self.api_key = config_data[broker_name]['key']
+            self.api_secret = config_data[broker_name]['secret']
+        self.debug = debug
     
     @abstractmethod
-    def run(self, queue):
+    async def run(self, queue:asyncio.Queue):
         """
-        launch websocket
-        """
-        pass
+        launch datastream
 
-    @abstractmethod
-    def close(self):
+        :param queue: asyncio.Queue or dictionary of {"symbol":asyncio.Queue, ...}
+        """
         pass
     
     @abstractmethod
-    def data_handler(self):
+    async def handle_msg(self, msg):
+        """
+        converts message collected from a websocket subscription to boatwright compatabile format
+        
+        :param msg: message recieved from websocket
+        """
         pass
 

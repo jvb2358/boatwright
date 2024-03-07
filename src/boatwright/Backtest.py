@@ -22,7 +22,7 @@ class Backtest():
         if hasattr(self.strategy, "strategy"): self.strategy.strategy.broker = self.broker # handling for ActiveOptimization, which needs to set broker to the strategy.strategy attribute 
         self.debug = debug
     
-    def initialize_data(self):
+    def calculate_signals(self):
         """
         data is updated with columns for technical indicators from :meth:`strategy.calculate_signals()`
         drop self.data[0: :meth:`strategy.calc_prerequisite_data_length()`]. This is the range of data in which not all signals are calculated because there was not yet enough data.
@@ -38,17 +38,15 @@ class Backtest():
         self.data.drop(index=range(self.strategy.calc_prerequisite_data_length()), inplace=True)
         self.data.reset_index(drop=True, inplace=True)
         self.strategy.df = self.data
-        
-        # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
-        self.broker.reset()
 
-    def run(self, verbose=False):
+    def run(self, skip_calculate_signals:bool=False, verbose=False):
         """
         Execute the backtest. 
         :meth:`initialize_data()` is called, updating self.data with technical indicator signals.
         For each row in self.data, :meth:`self.strategy.step()` and :meth:`self.broker.step()` is called triggering and processing any orders.
         self.data is updated with columns [aum, quote_amount, base_amount] 
 
+        :param skip_calculate_signals: boolean toggle for skipping calculation of technical indicators with strategy.calculate_signals(); i.e. assuming backtest.data is set via some other functionality
         :param verbose: boolean toggle for printing tqdm progress bar to the terminal
         :ivar self.runtime: duration in seconds to complete the backtest
         :return: None
@@ -56,8 +54,12 @@ class Backtest():
         if self.debug: print("Backtest.run()")
         start_time = time.time()
         
-        if verbose: print("Calulcating Signals")
-        self.initialize_data()
+        if not skip_calculate_signals:
+            if verbose: print("Calulcating Signals")
+            self.calculate_signals()
+
+        # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
+        self.broker.reset()
         aum = []
         quote_amount = []
         base_amount = []

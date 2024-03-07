@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 broker =  boatwright.Brokers.BacktestBroker(taker_fee=0.004, maker_fee=0.006, slippage=0, quote_symbol="USD")
 symbol="BTC"
 
-database = boatwright.Data.CSVdatabase(source="QUICKSTART", debug=False, dir="~/boatwright/examples/quickstart_data/")
+database = boatwright.Data.CSVdatabase(source="QUICKSTART", debug=False, dir="quickstart_data/")
 start = datetime(year=2024, month=1, day=1, hour=1, minute=0)
 end = datetime(year=2024, month=1, day=20, hour=12, minute=0)
 data = database.load(symbol=symbol, start=start, end=end, granularity=1, granularity_unit="MINUTE", verbose=True)

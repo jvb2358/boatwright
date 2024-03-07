@@ -53,7 +53,6 @@ class Strategy(ABC):
         """
         pass
 
-    @abstractmethod
     def plot_info(self):
         """
         This optional method is called by :meth:`Visualization.plot_backtest()` for instruction on how to plot signals. 
@@ -62,6 +61,5 @@ class Strategy(ABC):
         .. note::
             See Examples.Strategy and Examples.Backtest for an example of how the dict should be structured
         """
-
         return None
     

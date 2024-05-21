@@ -5,7 +5,7 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 
 # 1. define the backtest broker model
-broker = boatwright.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
+broker = boatwright.Brokers.BacktestBroker(taker_fee=0.1, maker_fee=0.1, slippage=0, quote_symbol="USD")
 
 # 2. define the strategy
 strategy = MACD(fast_period=7*60, slow_period=14*60, symbol="BTC")

@@ -13,7 +13,7 @@ class StopLossTakeProfit():
         self.stop_orders = []
     
     def make_stop_orders(self, price, symbol, time):
-        order = MarketOrder(base_symbol=symbol, side="SELL", time_opened=time, frac=1)
+        order = MarketOrder(symbol=symbol, side="SELL", time_opened=time, frac=1)
         if self.stop_loss_pct is not None:
             stop_loss_order = StopOrder(order=order, target_price=price* (1-(self.stop_loss_pct/100)), less_than=True, time_opened=time)
             self.stop_orders.append(stop_loss_order)
@@ -24,7 +24,7 @@ class StopLossTakeProfit():
             self.broker.place_order(take_profit_order)
     
     def buy(self, price, symbol, time):
-        buy_order = MarketOrder(base_symbol=symbol, side="BUY", time_opened=time, frac=0.95)
+        buy_order = MarketOrder(symbol=symbol, side="BUY", time_opened=time, frac=0.95)
         self.broker.place_order(buy_order)
         self.make_stop_orders(price, symbol, time)
     
@@ -32,7 +32,7 @@ class StopLossTakeProfit():
         """ 
         strategy triggered sell
         """
-        sell_order = MarketOrder(base_symbol=symbol, side="SELL", time_opened=time, frac=1)
+        sell_order = MarketOrder(symbol=symbol, side="SELL", time_opened=time, frac=1)
         self.broker.place_order(sell_order)
 
         # cancel stop orders

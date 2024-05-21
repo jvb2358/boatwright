@@ -1,35 +1,36 @@
 from boatwright.Strategy import Strategy
 from boatwright.Brokers.Broker import Broker
 from boatwright.Orders.OrderFlows.StopLossTakeProfit import StopLossTakeProfit
+from boatwright.Indicators import sma, crossover
 
 class StopLoss_TakeProfit_MACD(Strategy):
     """
     example MACD strategy utlizing an order flow for order generation
     """
 
-    def __init__(self, broker:Broker, fast_period:int=5, slow_period:int=30, stop_loss_pct:float=5, take_profit_pct:float=5, symbol:str="BTC", strategy_id=None):
-        super().__init__(symbol=symbol, broker=broker, strategy_id=strategy_id)
+    def __init__(self, fast_period:int=5, slow_period:int=30, stop_loss_pct:float=5, take_profit_pct:float=5, symbol:str="BTC", strategy_id=None):
+        super().__init__(symbol=symbol, strategy_id=strategy_id)
         self.p["fast_period"] = fast_period
         self.p["slow_period"] = slow_period
         self.p["stop_loss_pct"] = stop_loss_pct
         self.p["take_profit_pct"] = take_profit_pct
-        self.order_flow = StopLossTakeProfit(broker=self.broker, stop_loss_pct=stop_loss_pct, take_profit_pct=take_profit_pct)
 
     def calculate_signals(self, df):
+        self.order_flow = StopLossTakeProfit(broker=self.broker, stop_loss_pct=self.p["stop_loss_pct"], take_profit_pct=self.p["take_profit_pct"])
         self.df = df
-        self.df["slow"] = self.calc_ema(inputs=["close"], period=self.p['slow_period'])
-        self.df["fast"] = self.calc_ema(inputs=["close"], period=self.p['fast_period'])
-        self.df["macd"] = self.df["fast"] - self.df["slow"]
-        self.df["trigger"] = self.calc_crossover(inputs=["macd", 0])
+        df["fast"] = sma(df["close"], period=self.p['fast_period'])
+        df["slow"] = sma(df["close"], period=self.p['slow_period'])
+        df["macd"] = df["fast"] - df["slow"]
+        df["trigger"] = crossover(df["macd"], 0)
         return self.df
     
     def calc_prerequisite_data_length(self):
         return self.p["slow_period"]
     
-    def step(self, index, row):
-        trigger = self.df["trigger"].iat[index]
-        price = self.df["close"].iat[index]
-        now = self.df["datetime"].iat[index]
+    def step(self, row):
+        trigger = row["trigger"]
+        price = row["close"]
+        now = row["datetime"]
         self.order_flow.step()
 
         if trigger == 1:

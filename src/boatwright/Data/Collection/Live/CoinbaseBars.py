@@ -11,16 +11,13 @@ class CoinbaseDataStream(DataStream):
     """
 
     def __init__(self, symbol, granularity:str="1-min", broker_name:str="COINBASE", api_key:str=None, api_secret:str=None, quote_symbol:str="USD", debug:bool=False):
-        super().__init__(symbol, granularity, debug)
-        if broker_name is not None:
-            # read api keys from config file
-            self.api_key = config_data[broker_name]['key']
-            self.api_secret = config_data[broker_name]['secret']
+        super().__init__(symbol, granularity, broker_name, api_key, api_secret, debug)
         self.quote_symbol = quote_symbol
 
-    async def handle_message(self, message):
-        print("\ndatastream message handling")
-        print("message: ",message)
+    async def handle_msg(self, message):
+        if self.debug:
+            print("\n CoinbaseDataStream message handling")
+            print("message: ",message)
 
         try:
             if message["sequence_num"] == 0: 
@@ -72,9 +69,9 @@ class CoinbaseDataStream(DataStream):
         launch websocket
         """
         self.queue = queue
-        subscription = {"product_ids":["-".join([self.symbol,self.quote_symbol])], "channel":"candles"}
-        self.coinbase_ws = Coinbase_Advanced_wss(self.api_key, self.api_secret, subscription, handle_message=self.handle_message, debug=True)
-        await self.coinbase_ws.start(message_handler=self.handle_message)
+        subscription = {"product_ids":["-".join([s,self.quote_symbol]) for s in self.symbols], "channel":"candles"}
+        self.coinbase_ws = Coinbase_Advanced_wss(self.api_key, self.api_secret, subscription, handle_message=self.handle_msg, debug=True)
+        await self.coinbase_ws.start(message_handler=self.handle_msg)
 
     def close(self):
         pass

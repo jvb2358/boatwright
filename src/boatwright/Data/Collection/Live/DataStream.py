@@ -9,9 +9,9 @@ from ....config import config_data
 class DataStream(ABC):
     """
     A DataStream is an interface to an external websocket client for streaming live candle data,
-    and converting the received data for the rest of the boatwright.
+    and converting the received data to be compatible with boatwright.
 
-    :param symbol: string, or list of strings of symbols to subscribe websocket client to
+    :param symbols: string, or list of strings of symbols to subscribe websocket client to
     :param granularity: desired data resolution i.e. "1-min"
     :param broker_name: (optional) broker name to load api keys from config file 
     :param api_key: if broker_name is None will use this api_key

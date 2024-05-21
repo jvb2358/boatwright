@@ -1,4 +1,4 @@
-from ....External_Interfaces.Alpaca.WebsocketClients.AlpacaWebsockets import AlpacaCryptoWebsocketClient
+from ....External_Interfaces.Alpaca.WebsocketClients.AlpacaWebsockets2 import AlpacaCryptoWebsocketClient
 from .DataStream import DataStream
 from .GranularityCorrector import GranularityCorrector
 from datetime import datetime

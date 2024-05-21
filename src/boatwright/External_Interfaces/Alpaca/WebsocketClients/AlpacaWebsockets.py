@@ -56,10 +56,12 @@ class AlpacaWebsocketBase(ABC):
                 # not a server-client control msg. presumably the subscription data, so pass to data handler
                 await self.data_handler(m)
 
+
     async def start(self):
         """
         launch websocket listener
         """
+        
         async with websockets.connect(self.url, extra_headers=self.header) as websocket:
             # First message should confirm connection
             msg = await websocket.recv()
@@ -88,14 +90,19 @@ class AlpacaWebsocketBase(ABC):
                 raise Exception("unable to subscribe")
 
             # begin listening
-            while True:
+            while self.connected:
                 try:
                     # Process the received message, this will update connected, autheniticated, and subscription states, and raise errors
                     msg = await websocket.recv()
                     await self.message_processor(json.loads(msg))
                 except websockets.exceptions.ConnectionClosedError:
+                    self.connected = False
+                    self.authenticated = False
+                    self.subscribed = False
                     print("WebSocket connection closed. Reconnecting...")
-                    await asyncio.sleep(1)
+                    await asyncio.sleep(3)
+            continue
+
                 
                 # need better websockets error handling.
 

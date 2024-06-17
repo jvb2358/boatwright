@@ -70,7 +70,7 @@ class CoinbaseCollector(Collector):
             #     df = self.fill_missing_data(df)
             
             data = pd.concat([data, df], ignore_index=True)
-            time.sleep(0.15) # This naively accounts for the coinbase API rate limit
+            time.sleep(0.2) # This naively accounts for the coinbase API rate limit
         data["datetime"] = pd.Series([datetime.datetime.fromtimestamp(t) for t in data["timestamp"]])
         if verbose: print("\nFinished collecting data")
         return data

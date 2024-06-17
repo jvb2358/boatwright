@@ -1,6 +1,5 @@
-from boatwright.Data.Collection.Historical import CoinbaseCollector, AlpacaCollector, YahooCollector
+from boatwright.Data.Collection.Historical import CoinbaseCollector, AlpacaCollector
 from boatwright.Data.CSVdatabase import CSVdatabase
-import yfinance as yf
 from datetime import datetime
 
 start = datetime(year=2023, month=11, day=1, hour=0, minute=0)

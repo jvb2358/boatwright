@@ -49,7 +49,7 @@ class AlpacaCollector(Collector):
                 chunk_count += 1
                 print(f"{100*chunk_count/len(time_chunks):.2f}% complete, date: {chunk['end']}", end="        \r")
 
-            response = self.alpaca.get_stock_bars(symbols=symbol, interval=1, timeframe=granularity_unit, start=chunk["start"], end=chunk["end"])
+            response = self.alpaca.get_stock_bars(symbols=symbol, interval=1, timeframe=granularity_unit, start=chunk["start"], end=chunk["end"], adjustment="split")
             # response = {'bars': {'AAPL': [{'t': '2023-06-06T16:00:00Z', 'o': 178.865, 'h': 179, 'l': 178.865, 'c': 178.99, 'v': 2664, 'n': 33, 'vw': 178.944431}, ... ]}}
             
             # if response doesnt have any data (i.e closed market hours), continue on friend.

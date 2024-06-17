@@ -19,7 +19,7 @@ def param_scan_stack_aum(PS:ParameterScan, figsize=(8,5)):
     
     final_aums = [bt.data["aum"].iloc[-1] for bt in PS.backtests]
     norm = colors.Normalize(vmin=min(final_aums), vmax=max(final_aums))
-    cmap = cm.get_cmap('winter')
+    cmap = plt.get_cmap('winter')
 
     line_params = {}
     i = 0

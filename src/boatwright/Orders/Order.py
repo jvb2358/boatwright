@@ -170,7 +170,7 @@ class TrailingOrder(Order):
             if 100*(price - self.min)/self.min > self.configuration["pct_greater_than_min"]:
                 return True
         if self.configuration["pct_less_than_max"] is not None:
-            if 100*(price - self.max)/self.max < self.configuration["pct_less_than_max"]:
+            if 100*(self.max - price)/self.max > self.configuration["pct_less_than_max"]:
                 return True
         return False
         

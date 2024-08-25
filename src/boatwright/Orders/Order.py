@@ -27,8 +27,10 @@ class Order(ABC):
         self.status = "OPEN"  # either OPEN, PARTIALLY_FILLED, FILLED, CANCELLED or FAILED
         self.info = None  # populated with details cooresponing to status. i.e filled order info will have avg_price, fee etc
         self.time_in_force = time_in_force # "gtc" good till cancelled, "gfd" good for day, or datetime object indicating good till date
-        if order_id is None: self.order_id = uuid.uuid4().hex  # unique identifier
-        else: self.order_id = order_id
+        if order_id is None:
+            self.order_id = uuid.uuid4().hex  # unique identifier
+        else:
+            self.order_id = order_id
 
     def expired(self, date):
         if self.time_in_force == "gtc":

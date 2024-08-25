@@ -46,7 +46,8 @@ class YahooCollector(Collector):
             granularity = "1d"
 
         data = pd.DataFrame(columns=["datetime", "timestamp", "open", "high", "low", "close", "volume"])
-        if verbose: chunk_count = 0
+        if verbose:
+            chunk_count = 0
         for chunk in time_chunks:
             if verbose:
                 chunk_count += 1
@@ -67,7 +68,8 @@ class YahooCollector(Collector):
             data = pd.concat([data, df], ignore_index=True)
             time.sleep(3) # This naively accounts for the coinbase API rate limit: max 2 requests per 5 seconds
         data["timestamp"] = pd.Series([int(d.timestamp()) for d in data["datetime"]])
-        if verbose: print("\nFinished collecting data")
+        if verbose:
+            print("\nFinished collecting data")
         return data
 
         

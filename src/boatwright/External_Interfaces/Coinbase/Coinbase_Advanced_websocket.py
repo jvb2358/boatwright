@@ -59,7 +59,8 @@ class Coinbase_Advanced_wss():
 
     def on_message(self, ws, message):
         message = json.loads(message)
-        if self.verbose: print("Received message: ", message)
+        if self.verbose:
+            print("Received message: ", message)
         if self.handle_message is not None:
             self.handle_message(message)
         # Handle the received message and perform corresponding actions

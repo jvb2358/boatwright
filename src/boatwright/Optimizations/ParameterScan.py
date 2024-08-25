@@ -53,9 +53,12 @@ class ParameterScan(Optimization):
             # update strategy parameters
             for param_key, param_value in params.items():
                 # common to use np.arange, or np.linspace... so offer some protection against these pesky non json serializable datatypes
-                if isinstance(param_value, np.integer): params[param_key] = int(param_value)
-                if isinstance(param_value, np.floating): params[param_key] = float(param_value)
-                if isinstance(param_value, np.ndarray): params[param_key] = param_value.tolist()
+                if isinstance(param_value, np.integer):
+                    params[param_key] = int(param_value)
+                if isinstance(param_value, np.floating):
+                    params[param_key] = float(param_value)
+                if isinstance(param_value, np.ndarray):
+                    params[param_key] = param_value.tolist()
             s = self.strategy_class(symbol=self.symbol, **params)
             bt = Backtest(strategy=s, data=self.data, broker=self.broker)
             self.backtests.append(bt)
@@ -68,7 +71,8 @@ class ParameterScan(Optimization):
 
         :param data: OHLCV data for parameter scan
         """
-        if data is not None: self.data = data
+        if data is not None:
+            self.data = data
         
         prereq_lengths = [bt.strategy.calc_prerequisite_data_length() for bt in self.backtests]
         start_dex = max(prereq_lengths)

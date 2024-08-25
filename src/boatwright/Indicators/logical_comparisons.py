@@ -27,9 +27,12 @@ def greater_than_less_than(a:pd.Series, b):
 
     greater = np.zeros(len(a))
     for i in range(len(a)):
-        if a[i] > b[i]: greater[i] = 1
-        elif a[i] < b[i]: greater[i] = -1
-        else: greater[i] = 0
+        if a[i] > b[i]:
+            greater[i] = 1
+        elif a[i] < b[i]:
+            greater[i] = -1
+        else:
+            greater[i] = 0
     return greater
 
 def crossover(a:pd.Series, b):
@@ -52,6 +55,8 @@ def crossover(a:pd.Series, b):
 
     crossover = np.zeros(a.size)
     for i in range(1, a.size):
-        if (a[i - 1] < b[i - 1]) and (a[i] > b[i]): crossover[i] = 1
-        elif (a[i - 1] > b[i - 1]) and (a[i] < b[i]): crossover[i] = -1
+        if (a[i - 1] < b[i - 1]) and (a[i] > b[i]):
+            crossover[i] = 1
+        elif (a[i - 1] > b[i - 1]) and (a[i] < b[i]):
+            crossover[i] = -1
     return pd.Series(crossover)

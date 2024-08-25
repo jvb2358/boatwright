@@ -110,10 +110,12 @@ class LiveExectutionVisualizer():
             # plot any additional signals as specified by the strategy
             for key, info in self.live_executor.strategy.plot_info().items():
                 ax = self.axs[info["ax_n"]]
-                if info["ax_n"] > 2: ax.clear() 
+                if info["ax_n"] > 2:
+                    ax.clear()
                 plot_kwargs = info
                 plot_kwargs.pop("ax_n")
-                if not "label" in plot_kwargs.keys(): plot_kwargs["label"] = key
+                if not "label" in plot_kwargs.keys():
+                    plot_kwargs["label"] = key
                 ax.plot(dates, self.live_executor.cumulative_data[key], **plot_kwargs)
                 ax.legend(loc='upper right')
 

@@ -50,9 +50,12 @@ class CSVdatabase():
         
         data = data.sort_values(by='datetime', ignore_index=True)
 
-        if granularity_unit == "MINUTE": level="hour"
-        elif granularity_unit == "HOUR": level="day"
-        elif granularity_unit == "DAY": level="month"
+        if granularity_unit == "MINUTE":
+            level="hour"
+        elif granularity_unit == "HOUR":
+            level="day"
+        elif granularity_unit == "DAY":
+            level="month"
 
         chunks = self.make_date_chunks(data, granularity_unit)
         if verbose: 
@@ -257,9 +260,12 @@ class CSVdatabase():
             path_dates.append(next_break(path_dates[-1]))
         
         # generate paths of data to load:
-        if granularity_unit == "MINUTE": level = "hour"
-        elif granularity_unit == "HOUR": level = "day"
-        elif granularity_unit == "DAY": level = "month"
+        if granularity_unit == "MINUTE":
+            level = "hour"
+        elif granularity_unit == "HOUR":
+            level = "day"
+        elif granularity_unit == "DAY":
+            level = "month"
         paths = [self.get_filepath(symbol, d, level) for d in path_dates]
         if verbose:
             print("Loading data from CSV database")

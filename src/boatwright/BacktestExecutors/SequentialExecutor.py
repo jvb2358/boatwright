@@ -29,6 +29,7 @@ class SequentialExecutor(BacktestExecutor):
         
         end_time = time.time()
         time_ellapsed = end_time - start_time
-        if verbose: print(f"finished backtests in {time_ellapsed} sec.")
+        if verbose:
+            print(f"finished backtests in {time_ellapsed} sec.")
         return backtests
         

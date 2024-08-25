@@ -19,8 +19,10 @@ class CoinbaseCollector(Collector):
     def __init__(self, quote_symbol:str="USD", debug:bool=False, key:str=None, secret_key:str=None):
         super().__init__(source="COINBASE", debug=debug)
         self.quote_symbol = quote_symbol
-        if key is None: key = config_data["COINBASE"]["key"]
-        if secret_key is None: secret_key = config_data["COINBASE"]["secret"]
+        if key is None:
+            key = config_data["COINBASE"]["key"]
+        if secret_key is None:
+            secret_key = config_data["COINBASE"]["secret"]
         self.CB = CoinbaseAdvanced(api_key=key, api_secret=secret_key, debug=debug)
     
     def collect(self, symbol:str, start:datetime.date, end:datetime.date, granularity_unit:str="MINUTE", verbose:bool=False):
@@ -50,7 +52,8 @@ class CoinbaseCollector(Collector):
             granularity = "ONE_DAY"
 
         data = pd.DataFrame(columns=["timestamp", "open", "high", "low", "close", "volume"])
-        if verbose: chunk_count = 0
+        if verbose:
+            chunk_count = 0
         for chunk in time_chunks:
             if verbose:
                 chunk_count += 1
@@ -62,7 +65,8 @@ class CoinbaseCollector(Collector):
                 df.rename(columns={'start': 'timestamp'}, inplace=True)
                 df[["timestamp", "open", "high", "low", "close", "volume"]] = df[["timestamp", "open", "high", "low", "close", "volume"]].apply(pd.to_numeric)
             except:
-                if self.debug: print(response)
+                if self.debug:
+                    print(response)
             
             
             # if len(df.index) < ((chunk["end"] - chunk["start"]).seconds / gran) and fill_missing:

@@ -19,7 +19,8 @@ class Backtest():
         self.data = data
         self.broker = broker
         self.strategy.broker = self.broker
-        if hasattr(self.strategy, "strategy"): self.strategy.strategy.broker = self.broker # handling for ActiveOptimization, which needs to set broker to the strategy.strategy attribute 
+        if hasattr(self.strategy, "strategy"):
+            self.strategy.strategy.broker = self.broker # handling for ActiveOptimization, which needs to set broker to the strategy.strategy attribute
         self.debug = debug
     
     def calculate_signals(self):
@@ -51,11 +52,13 @@ class Backtest():
         :ivar self.runtime: duration in seconds to complete the backtest
         :return: None
         """
-        if self.debug: print("Backtest.run()")
+        if self.debug:
+            print("Backtest.run()")
         start_time = time.time()
         
         if not skip_calculate_signals:
-            if verbose: print("Calulcating Signals")
+            if verbose:
+                print("Calulcating Signals")
             self.calculate_signals()
 
         # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL

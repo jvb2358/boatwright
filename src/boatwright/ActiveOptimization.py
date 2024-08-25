@@ -38,8 +38,10 @@ class ActiveOptimization(Strategy):
         :param index: the current index in either the Backtest or LiveExecution
         :return: (:class:`dict`) the optimal strategy parameters
         """
-        if self.debug: print("ActiveOptimization.optimize()")
-        if self.verbose: print(f"optimizing, current date: {str(self.df.at[index, 'datetime'])}")
+        if self.debug:
+            print("ActiveOptimization.optimize()")
+        if self.verbose:
+            print(f"optimizing, current date: {str(self.df.at[index, 'datetime'])}")
 
         # get the recent data to use for the optimization
         length = self.opt_length + self.optimization.calc_prerequisite_data_length()
@@ -93,7 +95,8 @@ class ActiveOptimization(Strategy):
             # generate data_slice
             slice_start = i - self.strategy.calc_prerequisite_data_length()
             slice_length = self.opt_period
-            if i+slice_length >= len(self.df): slice_length = len(self.df) - i # protect against going beyond data length
+            if i+slice_length >= len(self.df):
+                slice_length = len(self.df) - i # protect against going beyond data length
             slice_end = i + slice_length
             data_slice = copy.deepcopy(self.df.iloc[slice_start:slice_end])
             data_slice.reset_index(drop=True, inplace=True)

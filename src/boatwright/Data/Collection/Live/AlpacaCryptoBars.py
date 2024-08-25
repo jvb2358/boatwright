@@ -58,11 +58,13 @@ class AlpacaCryptoBars(DataStream):
             "close":float(msg["c"]),
             "volume":float(msg["v"]),
         }
-        if self.debug: print("bar: ", bar)
+        if self.debug:
+            print("bar: ", bar)
 
         # corrects granularity 
         bar = self.granularity_correction.handle_bar(bar)
-        if bar is None: return None # waiting for more data for correct granularity
+        if bar is None:
+            return None # waiting for more data for correct granularity
         
         sym = msg["S"].split("/")[0]
         await self.queues[sym].put(bar)

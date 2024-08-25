@@ -47,7 +47,8 @@ class ActiveOptimization(Strategy):
         length = self.opt_length + self.optimization.calc_prerequisite_data_length()
         opt_data = self.df[["datetime", "open", "high", "low", "close", "volume"]].iloc[(index-length):index]
         opt_data.reset_index(drop=True, inplace=True)
-        if self.debug: print(opt_data)
+        if self.debug:
+            print(opt_data)
 
         # run the parameter scan
         # in future updates, this will be "optimal_parameters = self.optimizer.run(opt_data)"
@@ -74,7 +75,8 @@ class ActiveOptimization(Strategy):
         # start loop with enough data 'behind' to run first optimization
         i = self.calc_prerequisite_data_length()
         while i < len(self.df):
-            if self.verbose: print( f"active opt calc signals step: {i} of {len(self.df)}")
+            if self.verbose:
+                print( f"active opt calc signals step: {i} of {len(self.df)}")
 
             # optimize parameters when timestamp is a multiple of opt_period (should work for backtest and live execution)
             # if self.df["timestamp"].iloc[i] % (self.opt_period * step_size) == 0:

@@ -31,7 +31,8 @@ class CSVdatabase():
 
     def __init__(self, source:str, dir:str=None, debug:bool=False):
         self.source = source
-        if dir is None: dir = config_data["DATA_DIR"]
+        if dir is None:
+            dir = config_data["DATA_DIR"]
         self.dir = dir
         self.debug = debug
 
@@ -74,12 +75,14 @@ class CSVdatabase():
         granularity_unit = granularity_unit.upper()
         assert(granularity_unit in ["MINUTE", "HOUR", "DAY"])
 
-        if self.debug: print(data)
+        if self.debug:
+            print(data)
         # df_start = data.at[0,"datetime"]
         # df_end = data.at[len(data),"datetime"]
         df_start = data.iloc[0].at["datetime"]
         df_end = data.iloc[-1].at["datetime"]
-        if self.debug: print(f"start: {df_start}, end: {df_end}")
+        if self.debug:
+            print(f"start: {df_start}, end: {df_end}")
 
         if granularity_unit == "MINUTE": 
             # tdelta = timedelta(hours=1)
@@ -97,7 +100,8 @@ class CSVdatabase():
         list_of_breaks = [first_break]
         while next_break(list_of_breaks[-1]) <= df_end:
             list_of_breaks.append(next_break(list_of_breaks[-1]))
-        if self.debug: print(f"hour breaks: {list_of_breaks}")
+        if self.debug:
+            print(f"hour breaks: {list_of_breaks}")
 
         # find the indexs throughout the dataframe where data should be broken into chunks
         list_of_index_breaks = []
@@ -113,7 +117,8 @@ class CSVdatabase():
         for i in range(len(list_of_index_breaks)-1):
             start_dex = list_of_index_breaks[i]
             end_dex = list_of_index_breaks[i+1]
-            if start_dex == end_dex: continue # protect against a 0 length chunk
+            if start_dex == end_dex:
+                continue # protect against a 0 length chunk
             chunks.append(data.iloc[start_dex:end_dex])
         
         if self.debug:
@@ -151,7 +156,8 @@ class CSVdatabase():
         if os.path.isfile(path+"data.csv"):
             # data already exists! 
             # combine existing data and new data
-            if self.debug: print("COMBINING DATA")
+            if self.debug:
+                print("COMBINING DATA")
             existing_data = pd.read_csv(path+"data.csv")
             if self.debug:
                 print("existing data:")

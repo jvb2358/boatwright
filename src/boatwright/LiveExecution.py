@@ -41,7 +41,8 @@ class LiveExecution():
                 bar = pd.DataFrame(bar)
 
                 self.queue.task_done()
-                if self.debug: print("Live.Execution recieved a bar: \n", bar)
+                if self.debug:
+                    print("Live.Execution recieved a bar: \n", bar)
                 await self.step(bar)
             except asyncio.CancelledError:
                 self.stop = True
@@ -111,7 +112,8 @@ class LiveExecutionLogger():
         self.file_exists = os.path.exists(self.file_path)
     
     async def run(self):
-        if self.debug: print("starting logger")
+        if self.debug:
+            print("starting logger")
         while self.live_exec.stop is False:
             # if no new data, sleep for update_interval
             print(self.data_length, len(self.live_exec.cumulative_data))
@@ -119,9 +121,11 @@ class LiveExecutionLogger():
                 await asyncio.sleep(self.update_interval)
                 continue
             
-            if self.debug: print("logger found new data")
+            if self.debug:
+                print("logger found new data")
             n_new_bars = len(self.live_exec.cumulative_data) - self.data_length
             new_bars = self.live_exec.cumulative_data.tail(n_new_bars) # get the last n bars of the cumulative data
             new_bars.to_csv(self.file_path, mode='a', header=(not self.file_exists), index=False)
-            if not self.file_exists: self.file_exists = True # update files exists
+            if not self.file_exists:
+                self.file_exists = True # update files exists
             self.data_length = len(self.live_exec.cumulative_data)

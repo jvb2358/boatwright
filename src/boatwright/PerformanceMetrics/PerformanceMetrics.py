@@ -1,3 +1,4 @@
+import logging
 from decimal import *
 import os
 import numpy as np
@@ -10,6 +11,9 @@ import matplotlib.dates as mdates
 from ..Trade import Trade
 
 # get Django settings
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'mw_api.settings')
 getcontext().prec = 16
 
@@ -20,6 +24,7 @@ class PerformanceMetrics():
 
     def buy_and_hold_percent(self, close):
         profit = 100 * (close.iat[-1] - close.iat[0]) / close.iat[0]
+        strudel.info('Method "buy_and_hold_percent" returns "profit"')
         return profit
 
     def return_on_investment(self, aum):
@@ -31,10 +36,12 @@ class PerformanceMetrics():
         #     print(aum.iat[-1])
 
         roi = ((aum.iat[-1] - aum.iat[0]) / aum.iat[0]) * 100
+        strudel.info('Method "return_on_investment" returns "roi"')
         return roi
 
     def max_drawdown(self, aum):
         if all(x == aum[0] for x in aum):
+            strudel.info(' Return 0 because all( list of True/False values in which "x == aum[0]" for every item in "aum")')
             return 0
         # if (aum == aum[0]).all():
         #     return 0
@@ -50,10 +57,12 @@ class PerformanceMetrics():
             # plt.plot([i, j], [aum[i], aum[j]], 'o', color='Red', markersize=10)
             # plt.show()
             return perc
+        strudel.info('Return 0')
         return 0
 
     def sharpe_ratio(self, aum):
         if all(x == aum[0] for x in aum):
+            strudel.info(' Return None because all( list of True/False values in which "x == aum[0]" for every item in "aum")')
             return None
         # if (aum == aum[0]).all():
         #     return None
@@ -72,6 +81,7 @@ class PerformanceMetrics():
 
     def calmar_ratio(self, aum):
         if all(x == aum[0] for x in aum):
+            strudel.info(' Return None because all( list of True/False values in which "x == aum[0]" for every item in "aum")')
             return None
         # if (aum == aum[0]).all():
         #     return None
@@ -88,10 +98,12 @@ class PerformanceMetrics():
             # plt.show()
 
             return calmar.iat[-1]
+        strudel.info('Return 0')
         return 0
 
     def volatility(self, aum):
         if all(x == aum[0] for x in aum):
+            strudel.info(' Return 0 because all( list of True/False values in which "x == aum[0]" for every item in "aum")')
             return 0
         # if (aum == aum[0]).all():
         #     return 0
@@ -99,10 +111,12 @@ class PerformanceMetrics():
         data_norm = (_aum - _aum.min()) / (_aum.max() - _aum.min())
         vol = np.std(data_norm)
         # print(f'Volatility: {vol}')
+        strudel.info('Method "volatility" returns "vol"')
         return vol
 
     def percent_profit_distribution(self, list_of_trades, plot=False):
         if (len(list_of_trades) == 0):
+            strudel.info(' Return Dict in If condition. because Length of list_of_trades={len(list_of_trades)} == 0')
             return {"n_trades": 0}
 
         percent_profits = [t.percent_profit() for t in list_of_trades]
@@ -123,6 +137,7 @@ class PerformanceMetrics():
 
         for i, array in enumerate(frequency):
             if i == 0:
+                strudel.info(' i({i}) == 0')
                 for item in array:
                     frequency_list.append(item)
             else:
@@ -178,10 +193,12 @@ class PerformanceMetrics():
             ax.set_title(title)
             ax.legend(loc='best')
 
+        strudel.info('Method "percent_profit_distribution" returns "distribution_info"')
         return distribution_info
     
     def trade_length_distribution(self, list_of_trades):
         if (len(list_of_trades) == 0):
+            strudel.info(' Return Dict in If condition. because Length of list_of_trades={len(list_of_trades)} == 0')
             return {"n_trades": 0}
 
         trade_lengths = [t.length_of_trade() for t in list_of_trades]
@@ -200,6 +217,7 @@ class PerformanceMetrics():
                     density=True)
         for i, array in enumerate(frequency):
             if i == 0:
+                strudel.info(' i({i}) == 0')
                 for item in array:
                     frequency_list.append(item)
             else:
@@ -227,6 +245,7 @@ class PerformanceMetrics():
             "kurtosis": float(kurtosis),
         }
         # killed plotting backend support. see client backtest_analysis.plot_trade_length_distribution
+        strudel.info('Method "trade_length_distribution" returns "distribution_info"')
         return distribution_info
 
     def optimal_trading_comparison(self, time, close, list_of_trades, fee_percent=1, smoothing_window=21, plot=False, debug=False):
@@ -296,12 +315,16 @@ class PerformanceMetrics():
                     break
 
             if forward_increase == True and backward_increase == False:
+                strudel.info(' Assign trend_type="valley" because forward_increase({forward_increase}) == True BoolOp backward_increase({backward_increase}) == False')
                 trend_type = "valley"
             elif forward_increase == False and backward_increase == True:
+                strudel.info(' Assign trend_type="peak" because forward_increase({forward_increase}) == False BoolOp backward_increase({backward_increase}) == True')
                 trend_type = "peak"
             elif forward_increase == True and backward_increase == True:
+                strudel.info(' Assign trend_type="increasing" because forward_increase({forward_increase}) == True BoolOp backward_increase({backward_increase}) == True')
                 trend_type = "increasing"
             elif forward_increase == False and backward_increase == False:
+                strudel.info(' Assign trend_type="decreasing" because forward_increase({forward_increase}) == False BoolOp backward_increase({backward_increase}) == False')
                 trend_type = "decreasing"
 
             return forward_intersection_dex, backward_intersection_dex, trend_type
@@ -320,6 +343,7 @@ class PerformanceMetrics():
 
             forward_intersection_dex, backward_intersection_dex, trend_type = find_percent_change_intersections(i)
             if forward_intersection_dex == None and backward_intersection_dex == None:
+                strudel.info(' Break from loop because forward_intersection_dex({forward_intersection_dex}) == None BoolOp backward_intersection_dex({backward_intersection_dex}) == None')
                 if debug:
                     print("flat data handling")
                 # flat data handling
@@ -344,10 +368,12 @@ class PerformanceMetrics():
                 if debug:
                     print("last data is increasing, set sell at last bar")
                 if debug:
+                    strudel.info(' Call trade.print_trade() because debug')
                     trade.print_trade()
                 break
 
             elif forward_intersection_dex == None and trend_type == "decreasing":
+                strudel.info(' Break from loop because forward_intersection_dex({forward_intersection_dex}) == None BoolOp trend_type({trend_type}) == "decreasing"')
                 # last data is decreasing, break the loop
                 break
 
@@ -399,6 +425,7 @@ class PerformanceMetrics():
         def time_diff(t1, t2):
             diff = dt.datetime.fromtimestamp(t2) - dt.datetime.fromtimestamp(t1)
             diff_min = abs(int(round(diff.total_seconds() / 60)))
+            strudel.info('Method "time_diff" returns "diff_min"')
             return diff_min
 
         nearest_buys = []
@@ -461,6 +488,8 @@ class PerformanceMetrics():
                 label.set(rotation=30, horizontalalignment='right')
 
             if debug:
+                strudel.info(' Call plt.show() because debug')
                 plt.show()
 
+        strudel.info('Method "optimal_trading_comparison" returns "optimal_trading_comparison"')
         return optimal_trading_comparison

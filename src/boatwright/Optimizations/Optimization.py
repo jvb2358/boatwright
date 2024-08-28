@@ -1,3 +1,4 @@
+import logging
 from abc import ABC, abstractmethod
 import itertools
 from ..Strategy import Strategy
@@ -5,6 +6,9 @@ from ..Brokers import BacktestBroker
 from ..BacktestExecutors import BacktestExecutor, SequentialExecutor
 import pandas as pd
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class Optimization(ABC):
     """
     Optimizations here are considered to be any routine which systematicly runs backtests searching for better performing strategy parameters by means of a loss function
@@ -63,5 +67,5 @@ def generate_parameter_combinations(parameter_values:dict):
         for i in range(len(parameters)):
             params[parameters[i]] = c[i]
         parameter_combinations.append(params)
+    strudel.info('Method "generate_parameter_combinations" returns "parameter_combinations"')
     return parameter_combinations
-        

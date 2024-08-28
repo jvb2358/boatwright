@@ -1,3 +1,4 @@
+import logging
 from .Strategy import Strategy
 from .Backtest import Backtest
 from .Brokers import BacktestBroker
@@ -5,6 +6,9 @@ from .BacktestExecutors import *
 from copy import deepcopy
 
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class PortfolioBacktest():
     """
     takes several dataframes, presumably for a portfolio of assets,
@@ -18,6 +22,7 @@ class PortfolioBacktest():
     def __init__(self, data_dict:dict, strategy_dict, broker_dict):
         self.data_dict = data_dict
         if not (isinstance(strategy_dict, dict) or isinstance(strategy_dict, Strategy)):
+            strudel.error(' Raise TypeError( "strategy_dict must be a dictionary of strategies or a Strategy") because Condition: not (strategy_dict is an instance of dict BoolOp strategy_dict is an instance of Strategy)')
             raise TypeError("strategy_dict must be a dictionary of strategies or a Strategy")
         if isinstance(strategy_dict, Strategy):
             # if just one strategy is passed, apply it to every asset
@@ -30,6 +35,7 @@ class PortfolioBacktest():
         self.strategy_dict = strategy_dict
 
         if not (isinstance(broker_dict, dict) or isinstance(broker_dict, BacktestBroker)):
+            strudel.error(' Raise TypeError( "broker_dict must be a dictionary of strategies or a BacktestBroker") because Condition: not (broker_dict is an instance of dict BoolOp broker_dict is an instance of BacktestBroker)')
             raise TypeError("broker_dict must be a dictionary of strategies or a BacktestBroker")
         if isinstance(broker_dict, BacktestBroker):
             # if just one broker is passed, apply it to every broker

@@ -1,3 +1,4 @@
+import logging
 from ..LiveExecution import LiveExecution
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
@@ -8,6 +9,9 @@ import asyncio
 # This version defines an asyncronous task that updates graphs
 
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class LiveExectutionVisualizer():
     """
     matplotlib plotting of live execution of a trading strategy. 
@@ -111,10 +115,12 @@ class LiveExectutionVisualizer():
             for key, info in self.live_executor.strategy.plot_info().items():
                 ax = self.axs[info["ax_n"]]
                 if info["ax_n"] > 2:
+                    strudel.info(' Call ax.clear() because info["ax_n"] > 2')
                     ax.clear()
                 plot_kwargs = info
                 plot_kwargs.pop("ax_n")
                 if not "label" in plot_kwargs.keys():
+                    strudel.info(' Assign plot_kwargs["label"]=key because "label" not in plot_kwargs.keys()')
                     plot_kwargs["label"] = key
                 ax.plot(dates, self.live_executor.cumulative_data[key], **plot_kwargs)
                 ax.legend(loc='upper right')

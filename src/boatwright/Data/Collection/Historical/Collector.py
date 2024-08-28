@@ -1,7 +1,11 @@
+import logging
 from abc import ABC, abstractmethod
 import datetime
 import pandas as pd
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class Collector(ABC):
     """
     collects candlestick data from somewhere and saves it to the local database
@@ -52,6 +56,7 @@ class Collector(ABC):
             total_time = timedelta.total_seconds() / (60*60*24)
 
         if total_time <= max_size:
+            strudel.info(' Return list of length 1. because total_time <= max_size')
             return [{"start":start, "end":end}]
         
         date_ranges = [{"start":start, "end":start + tchunk}]
@@ -70,6 +75,7 @@ class Collector(ABC):
             for d in date_ranges:
                 print(d)
         
+        strudel.info('Method "make_time_chunks" returns "date_ranges"')
         return date_ranges
     
     def fill_missing_data(self, data):
@@ -97,4 +103,5 @@ class Collector(ABC):
                 data.reset_index(drop=True, inplace=True)
             else:
                 i += 1
+        strudel.info('Method "fill_missing_data" returns "data"')
         return data

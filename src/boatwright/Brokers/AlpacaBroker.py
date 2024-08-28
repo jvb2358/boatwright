@@ -1,3 +1,4 @@
+import logging
 from abc import ABC, abstractmethod
 import os
 import json
@@ -7,6 +8,9 @@ from ..External_Interfaces.Alpaca.Alpaca_Trading_API import AlpacaTrading
 from ..config import config_data
 
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class AlpacaBroker(Broker):
     """
     Alpaca Broker
@@ -14,6 +18,7 @@ class AlpacaBroker(Broker):
 
     def __init__(self, key:str=None, secret_key:str=None, broker_name:str=None, quote_symbol:str="USD", paper:bool=True, debug=False):
         if broker_name is not None:
+            strudel.info(' broker_name is not None')
             key = config_data[broker_name]["key"]
             secret_key = config_data[broker_name]["secret"]
         super().__init__(key=key, secret_key=secret_key, broker_name=broker_name, quote_symbol=quote_symbol)
@@ -42,10 +47,13 @@ class AlpacaBroker(Broker):
     
     def handle_time_in_force(self, time_in_force):
         if time_in_force == "gtc":
+            strudel.info(' Return "gtc" because time_in_force({time_in_force}) == "gtc"')
             return "gtc"
         elif time_in_force == "gfd":
+            strudel.info(' Return "day" because time_in_force({time_in_force}) == "gfd"')
             return "day"
         elif type(time_in_force) == datetime:
+            strudel.info(' type( time_in_force) == datetime')
             # Alpaca does not support good till date. instead it is handled locally by monitoring open orders on each step
             return "gtc"
         
@@ -126,15 +134,19 @@ class AlpacaBroker(Broker):
         """
         asset_response = self.alpaca.get_an_open_position(base_symbol)
         if "code" in asset_response.keys():
+            strudel.info(' "code" in asset_response.keys()')
             if asset_response["message"] == 'position does not exist':
+                strudel.info(' Assign available_balance=0 because asset_response["message"] == "position does not exist"')
                 available_balance = 0
         else:
+            strudel.info(' Assign available_balance=asset_response["qty"] because "code" not in asset_response.keys()')
             available_balance = asset_response["qty"]
 
         account_info = {
                 "available_balance": asset_response["qty"],
                 "currency": self.quote_symbol
             }
+        strudel.info('Method "get_account_balance" returns "account_info"')
         return account_info
 
     @abstractmethod
@@ -144,4 +156,3 @@ class AlpacaBroker(Broker):
         returns "success" or "fail"
         """
         pass
-

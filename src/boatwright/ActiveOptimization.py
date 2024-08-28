@@ -1,8 +1,12 @@
+import logging
 from .Strategy import Strategy
 from .Optimizations import Optimization
 import pandas as pd
 import copy
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class ActiveOptimization(Strategy):
     """
     Every "opt_period" number of bars, run an optimization to determine the new optimal strategy parameters
@@ -66,6 +70,7 @@ class ActiveOptimization(Strategy):
         self.df = data
         self.df["reoptimize"] = pd.Series([False] * len(self.df)) # just to keep track of when optimizations occur
         if self.datetime_of_las_opt is None:
+            strudel.info(' Assign self.datetime_of_las_opt=self.df.at[tuple of length 2.] because self.datetime_of_las_opt is None')
             self.datetime_of_las_opt = self.df.at[0, 'datetime']
 
         # step_size for 1min data = 1, for 1hr data = 60, etc
@@ -98,6 +103,7 @@ class ActiveOptimization(Strategy):
             slice_start = i - self.strategy.calc_prerequisite_data_length()
             slice_length = self.opt_period
             if i+slice_length >= len(self.df):
+                strudel.info(' Assign slice_length=len( self.df) BinOp i({i}) because i({i}) BinOp slice_length({slice_length}) >= len( self.df)')
                 slice_length = len(self.df) - i # protect against going beyond data length
             slice_end = i + slice_length
             data_slice = copy.deepcopy(self.df.iloc[slice_start:slice_end])
@@ -114,8 +120,10 @@ class ActiveOptimization(Strategy):
                 
             # if necessary, add new columns to self.df
             if not len(data_slice.columns) == len(self.df.columns):
+                strudel.info(' len( data_slice.columns) == len( self.df.columns)')
                 for c in data_slice.columns:
                     if c not in self.df.columns:
+                        strudel.info(' Assign self.df[c]=pd.Series() because c not in self.df.columns')
                         self.df[c] = pd.Series()
 
             # add calculated signals for dataslice to self.df
@@ -134,6 +142,7 @@ class ActiveOptimization(Strategy):
         :param row: one row of the pd.Dataframe calculated by :meth:`calculate_signals`
         :return: None
         """
+        strudel.info('Return self.strategy.step( row)')
         return self.strategy.step(row)
     
     def plot_info(self):
@@ -151,5 +160,5 @@ class ActiveOptimization(Strategy):
         for param, val in self.strategy.p.items():
             ax_n += 1
             plot_info[param] = {"ax_n": ax_n}
+        strudel.info('Method "plot_info" returns "plot_info"')
         return plot_info
-

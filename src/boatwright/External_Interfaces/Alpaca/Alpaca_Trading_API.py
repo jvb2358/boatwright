@@ -1,3 +1,4 @@
+import logging
 import requests
 from requests.auth import AuthBase
 import time
@@ -8,6 +9,9 @@ import uuid
 import datetime
 
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class AlpacaAuth(AuthBase):
     """
     https://docs.alpaca.markets/docs/authentication-1
@@ -26,6 +30,7 @@ class AlpacaAuth(AuthBase):
 
     def __call__(self, request):
         request.headers.update(self.get_auth_headers())
+        strudel.info('Method "__call__" returns "request"')
         return request
 
 class AlpacaTrading():
@@ -36,8 +41,10 @@ class AlpacaTrading():
 
     def __init__(self, api_key, api_secret, paper=False, debug=False):
         if paper:
+            strudel.info(' Assign self.api_url="https://paper-api.alpaca.markets/v2/" because paper')
             self.api_url = "https://paper-api.alpaca.markets/v2/"
         else:
+            strudel.info(' Assign self.api_url="https://api.alpaca.markets/v2/" because Variable paper is evaluated to False')
             self.api_url = "https://api.alpaca.markets/v2/"
 
         self.timeout = 10
@@ -58,6 +65,7 @@ class AlpacaTrading():
             auth=self.auth,
             params=params
         ).json()
+        strudel.info('Method "get" returns "response"')
         return response
 
     def post(self, path_url, data):
@@ -74,6 +82,7 @@ class AlpacaTrading():
             auth=self.auth,
             data=data
         ).json()
+        strudel.info('Method "post" returns "response"')
         return response
 
     def delete(self, path_url, params=None):
@@ -89,6 +98,7 @@ class AlpacaTrading():
             auth=self.auth,
             params=params
         )
+        strudel.info('Method "delete" returns "response"')
         return response
     
     # -----------------------------------------------------------------------------------
@@ -100,6 +110,7 @@ class AlpacaTrading():
         https://docs.alpaca.markets/reference/retrieve-account
         """
         path_url = "account"
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
     
     # -----------------------------------------------------------------------------------
@@ -111,6 +122,7 @@ class AlpacaTrading():
         https://docs.alpaca.markets/reference/retrieving-all-assets
         """
         path_url = "assets"
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
     
     def get_asset_by_id(self, symbol_or_asset_id):
@@ -118,6 +130,7 @@ class AlpacaTrading():
         https://docs.alpaca.markets/reference/retrieving-an-asset-by-id-or-symbol
         """
         path_url = f"assets/{symbol_or_asset_id}"
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
 
 
@@ -131,6 +144,7 @@ class AlpacaTrading():
         https://docs.alpaca.markets/reference/getopenposition
         """
         path_url = f"positions/{symbol_or_asset_id}"
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
 
     def get_all_open_positions(self):
@@ -139,6 +153,7 @@ class AlpacaTrading():
         https://docs.alpaca.markets/reference/getallopenpositions
         """
         path_url = "positions/"
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
     
     # -----------------------------------------------------------------------------------
@@ -158,7 +173,9 @@ class AlpacaTrading():
         data = {}
         for key, item in params.items():
             if item is not None:
+                strudel.info(' Assign data[key]=item because item is not None')
                 data[key] = item
+        strudel.info('Return self.post( path_url data)')
         return self.post(path_url, data)
     
     def get_order_by_id(self, order_id):
@@ -167,6 +184,7 @@ class AlpacaTrading():
         https://docs.alpaca.markets/reference/retrieve-an-order-by-id
         """
         path_url = f"orders/{order_id}"
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
     
     def get_order_by_client_id(self, client_order_id):
@@ -176,6 +194,7 @@ class AlpacaTrading():
         """
         path_url = "orders:by_client_order_id"
         params = {"client_order_id": client_order_id}
+        strudel.info('Return self.get( path_url params)')
         return self.get(path_url, params)
     
     def cancel_order(self, order_id):
@@ -184,4 +203,5 @@ class AlpacaTrading():
         https://docs.alpaca.markets/reference/cancel-an-order-by-id
         """
         path_url = f"orders/{order_id}"
+        strudel.info('Return self.delete( path_url)')
         return self.delete(path_url)

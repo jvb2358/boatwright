@@ -1,3 +1,4 @@
+import logging
 from .Strategy import Strategy
 from .Brokers.BacktestBroker import BacktestBroker
 import pandas as pd
@@ -5,6 +6,9 @@ import time
 from tqdm import tqdm
 
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class Backtest():
     """
     :param strategy: strategy
@@ -20,6 +24,7 @@ class Backtest():
         self.broker = broker
         self.strategy.broker = self.broker
         if hasattr(self.strategy, "strategy"):
+            strudel.info(' Assign self.strategy.strategy.broker=self.broker because "strategy" is an attribute of self.strategy')
             self.strategy.strategy.broker = self.broker # handling for ActiveOptimization, which needs to set broker to the strategy.strategy attribute
         self.debug = debug
     
@@ -57,6 +62,7 @@ class Backtest():
         start_time = time.time()
         
         if not skip_calculate_signals:
+            strudel.info(' Variable skip_calculate_signals is evaluated to False')
             if verbose:
                 print("Calulcating Signals")
             self.calculate_signals()

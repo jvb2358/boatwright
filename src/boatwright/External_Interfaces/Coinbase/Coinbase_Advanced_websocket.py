@@ -1,3 +1,4 @@
+import logging
 import websocket
 import json
 from datetime import datetime
@@ -5,6 +6,9 @@ import hmac
 import hashlib
 import asyncio
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class Coinbase_Advanced_wss():
     """
     https://docs.cloud.coinbase.com/advanced-trade-api/docs/ws-overview
@@ -62,6 +66,7 @@ class Coinbase_Advanced_wss():
         if self.verbose:
             print("Received message: ", message)
         if self.handle_message is not None:
+            strudel.info(' Call self.handle_message( message) because self.handle_message is not None')
             self.handle_message(message)
         # Handle the received message and perform corresponding actions
 

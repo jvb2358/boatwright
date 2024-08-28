@@ -1,3 +1,4 @@
+import logging
 from ..Strategy import Strategy
 from ..Backtest import Backtest
 from ..Brokers import BacktestBroker
@@ -8,6 +9,9 @@ import pandas as pd
 import copy
 
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class ParameterScan(Optimization):
     """
     A parameter scan runs a set of backtests for each combination of the specified set of parameters
@@ -54,15 +58,19 @@ class ParameterScan(Optimization):
             for param_key, param_value in params.items():
                 # common to use np.arange, or np.linspace... so offer some protection against these pesky non json serializable datatypes
                 if isinstance(param_value, np.integer):
+                    strudel.info(' Assign params[param_key]=int( param_value) because param_value is an instance of np.integer')
                     params[param_key] = int(param_value)
                 if isinstance(param_value, np.floating):
+                    strudel.info(' Assign params[param_key]=float( param_value) because param_value is an instance of np.floating')
                     params[param_key] = float(param_value)
                 if isinstance(param_value, np.ndarray):
+                    strudel.info(' Assign params[param_key]=param_value.tolist() because param_value is an instance of np.ndarray')
                     params[param_key] = param_value.tolist()
             s = self.strategy_class(symbol=self.symbol, **params)
             bt = Backtest(strategy=s, data=self.data, broker=self.broker)
             self.backtests.append(bt)
         if self.data is not None:
+            strudel.info(' Call self.set_backtests_data( self.data) because self.data is not None')
             self.set_backtests_data(self.data)
     
     def set_backtests_data(self, data:dict=None):
@@ -72,6 +80,7 @@ class ParameterScan(Optimization):
         :param data: OHLCV data for parameter scan
         """
         if data is not None:
+            strudel.info(' Assign self.data=data because data is not None')
             self.data = data
         
         prereq_lengths = [bt.strategy.calc_prerequisite_data_length() for bt in self.backtests]
@@ -103,6 +112,5 @@ class ParameterScan(Optimization):
         """
         # choose the largest prequisite data length in the parameter scan
         prereq_lengths = [bt.strategy.calc_prerequisite_data_length() for bt in self.backtests]
+        strudel.info('Return max( prereq_lengths)')
         return max(prereq_lengths)
-
-            

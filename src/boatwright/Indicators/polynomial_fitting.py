@@ -1,6 +1,10 @@
+import logging
 import pandas as pd
 import numpy as np
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 def polynomial_fit(series:pd.Series, period:int=10, poly_order:int=3, weight:float=1, x:int=0):
     """
     Calculate the polynomial fit f(x) = A + Bx + Cx^2 ... Dx^n for the rolling window of a series. 
@@ -16,8 +20,10 @@ def polynomial_fit(series:pd.Series, period:int=10, poly_order:int=3, weight:flo
 
     def polyFit(y):
         fit = np.poly1d(np.polyfit(xs, y, poly_order, w=w))
+        strudel.info('Return fit( x)')
         return fit(x)
     fit = series.rolling(period).apply(polyFit)
+    strudel.info('Method "polynomial_fit" returns "fit"')
     return fit
 
 def derivative_polynomial_fit(series:pd.Series, period:int=10, poly_order:int=3, weight:float=1, x:int=0):
@@ -38,7 +44,9 @@ def derivative_polynomial_fit(series:pd.Series, period:int=10, poly_order:int=3,
         diffs = [i - vals[-1] for i in vals]
         derivs = np.divide(diffs, xs)
         fit = np.poly1d(np.polyfit(xs, derivs, poly_order, w=w))
+        strudel.info('Return fit( x)')
         return fit(x)
 
     d_fit = series.rolling(period).apply(polyFit)
+    strudel.info('Method "derivative_polynomial_fit" returns "d_fit"')
     return d_fit

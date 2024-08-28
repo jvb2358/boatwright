@@ -1,4 +1,8 @@
+import logging
 import sys
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 sys.path.append('../..')
 from src.Strategy import Strategy
 from src.Orders.Order import *
@@ -20,14 +24,18 @@ class MACD(Strategy):
         row = self.df.iloc[index]
         new_orders = []
         if row["trigger"] == 1:
+            strudel.info(' row["trigger"] == 1')
             buy_order = marketOrder(product_id=self.product_id, side="BUY", time_opened=row["timestamp"], frac=0.9)
             new_orders.append(buy_order)
         if self.df.iloc[index]["trigger"] == -1:
+            strudel.info(' self.df.iloc[index]["trigger"] == -1')
             sell_order = marketOrder(product_id=self.product_id, side="SELL", time_opened=row["timestamp"], frac=1)
             new_orders.append(sell_order)
         if new_orders:
+            strudel.info(' Return new_orders because new_orders')
             return new_orders
         else: 
+            strudel.info(' Return None because Variable new_orders is evaluated to False')
             return None
     
     def plot_info(self):
@@ -36,5 +44,5 @@ class MACD(Strategy):
             "slow": {"ax_n": 1, "color":"C1"},
             "trigger": {"ax_n": 2, "color":"magenta"},
         }
+        strudel.info('Method "plot_info" returns "info"')
         return info
-        

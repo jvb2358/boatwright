@@ -77,7 +77,9 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
             ax = axs[info["ax_n"]]
             plot_kwargs = info
             plot_kwargs.pop("ax_n")
-            if not "label" in plot_kwargs.keys(): plot_kwargs["label"] = key
+            if not "label" in plot_kwargs.keys():
+                strudel.info(' Assign plot_kwargs["label"]=key because "label" not in plot_kwargs.keys()')
+                plot_kwargs["label"] = key
             ax.plot(dates, backtest.data[key], **plot_kwargs)
             ax.legend(loc="upper left")
         except:

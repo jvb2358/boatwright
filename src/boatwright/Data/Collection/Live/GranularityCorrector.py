@@ -1,6 +1,10 @@
+import logging
 from ....utils import *
 from datetime import datetime, timedelta
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class GranularityCorrector():
     """
     takes bars at higher resolution intervals and converts them to a bar of the desired granularity.
@@ -14,10 +18,13 @@ class GranularityCorrector():
         self.des_gran, self.des_unit = interpret_granularity(desired_granularity)
         self.in_gran, self.in_unit = interpret_granularity(input_granularity)
         if self.des_unit == "DAY":
+            strudel.info(' Assign self.bar_length=timedelta() because self.des_unit == "DAY"')
             self.bar_length = timedelta(days=self.des_gran)
         elif self.des_unit == "HOUR":
+            strudel.info(' Assign self.bar_length=timedelta() because self.des_unit == "HOUR"')
             self.bar_length = timedelta(hours=self.des_gran)
         else:
+            strudel.info(' Assign self.bar_length=timedelta() because self.des_unit == "HOUR"')
             self.bar_length = timedelta(minutes=self.des_gran)
         self.bar = None
     
@@ -27,10 +34,12 @@ class GranularityCorrector():
         :param bar: {"datetime":dt,"open":o, "high":h, "low":l, "close":c, "volume":v}
         """
         if self.des_gran == self.in_gran and self.des_unit == self.in_unit:
+            strudel.info(' self.des_gran == self.in_gran BoolOp self.des_unit == self.in_unit')
             # input granularity is the desired granularity, return the given bar
             return bar
         
         if self.bar is None:
+            strudel.info(' self.bar is None')
             self.bar = bar
             return None
 
@@ -46,5 +55,5 @@ class GranularityCorrector():
             self.bar = None
             return completed_bar
         else:
+            strudel.info(' Return None because time_diff >= self.bar_length')
             return None
-        

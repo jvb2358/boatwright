@@ -1,6 +1,10 @@
+import logging
 import pandas as pd
 
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 def sma(s:pd.Series, period=30):
     """
     Simple moving average (SMA), calculate the average of a rolling window 
@@ -8,6 +12,7 @@ def sma(s:pd.Series, period=30):
     :param s: input series
     :param period: length of rolling window
     """
+    strudel.info('Return s.rolling( period).mean()')
     return s.rolling(period).mean()
 
 def ema(s:pd.Series, period=30):
@@ -17,6 +22,7 @@ def ema(s:pd.Series, period=30):
     :param s: input series
     :param period: length of rolling window
     """
+    strudel.info('Return s.ewm().mean()')
     return s.ewm(span=period).mean()
 
 def vwap(close:pd.Series, volume:pd.Series, period=30):
@@ -36,5 +42,5 @@ def gauss(s:pd.Series, period:int=10, std:float=0.5):
     :param period: length of rolling window
     :param std: standard deviation
     """
+    strudel.info('Return s.rolling().mean()')
     return s.rolling(window=period, win_type='gaussian', center=True).mean(std=std)
-

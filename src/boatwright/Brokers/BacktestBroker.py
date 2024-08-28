@@ -1,3 +1,4 @@
+import logging
 from .Broker import Broker
 from ..Orders.Order import *
 import os
@@ -8,6 +9,9 @@ from ..config import config_data
 import numpy as np
 import random
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class BacktestBroker(Broker):
     """
     Broker class for backtesting, containing models for how different orders would be filled.
@@ -62,6 +66,7 @@ class BacktestBroker(Broker):
         for o_id in open_orders:
             order = self.orders["OPEN"][o_id]
             if order.time_opened == self.time:
+                strudel.info(' order.time_opened == self.time')
                 # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
                 continue
             elif order.expired(self.time):
@@ -76,6 +81,7 @@ class BacktestBroker(Broker):
                 }
                 self.orders["FAILED"][order.order_id] = order
             else:
+                strudel.info(' Call self.place_order( order) because order.expired( self.time) is False ')
                 self.place_order(order)
 
     # ----------------------------- MARKET ORDER -----------------------------
@@ -84,6 +90,7 @@ class BacktestBroker(Broker):
         place market order
         """ 
         if order.time_opened == self.time:
+            strudel.info(' order.time_opened == self.time')
             # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
             return
 
@@ -93,6 +100,7 @@ class BacktestBroker(Broker):
 
             # size = quote_size i.e. USD
             if "frac" in order.configuration.keys():
+                strudel.info(' Assign order.configuration["size"]=order.configuration["frac"] BinOp self.quote_amount because "frac" in order.configuration.keys()')
                 order.configuration["size"] = order.configuration["frac"] * self.quote_amount
             size = order.configuration["size"]
 
@@ -129,6 +137,7 @@ class BacktestBroker(Broker):
 
             # size = base_size i.e. if selling BTC-USD base size is in BTC
             if "frac" in order.configuration.keys():
+                strudel.info(' Assign order.configuration["size"]=order.configuration["frac"] BinOp self.base_amount because "frac" in order.configuration.keys()')
                 order.configuration["size"] = order.configuration["frac"] * self.base_amount
             size = order.configuration["size"]
 
@@ -162,6 +171,7 @@ class BacktestBroker(Broker):
         candle = [self.open, self.high, self.low, self.close]
         mean = np.mean(candle)
         std_dev = np.std(candle) / self.order_pf_factor
+        strudel.info('Return np.exp( -x({x}) BinOp mean({mean}) BinOp 2 BinOp 2 BinOp std_dev({std_dev}) BinOp 2)')
         return np.exp(-((x - mean) ** 2) / (2 * std_dev ** 2))
 
     def limit_order(self, order:LimitOrder):
@@ -169,10 +179,12 @@ class BacktestBroker(Broker):
         place limit order
         """
         if order.time_opened == self.time:
+            strudel.info(' order.time_opened == self.time')
             # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
             return None
 
         if not order.triggered(self.open, self.high, self.low, self.close, self.volume):
+            strudel.info(' order.triggered( self.open self.high self.low self.close self.volume) is False ')
             # order not triggered, just leave it be
             return None
 
@@ -188,6 +200,7 @@ class BacktestBroker(Broker):
         if order.side == "BUY":
             # size = quote_size i.e. USD
             if "frac" in order.configuration.keys():
+                strudel.info(' Assign order.configuration["size"]=order.configuration["frac"] BinOp self.quote_amount because "frac" in order.configuration.keys()')
                 order.configuration["size"] = order.configuration["frac"] * self.quote_amount
             size = order.configuration["size"]
 
@@ -220,6 +233,7 @@ class BacktestBroker(Broker):
         elif order.side == "SELL":
             # size = base_size i.e. if selling BTC-USD base size is in BTC
             if "frac" in order.configuration.keys():
+                strudel.info(' Assign order.configuration["size"]=order.configuration["frac"] BinOp self.base_amount because "frac" in order.configuration.keys()')
                 order.configuration["size"] = order.configuration["frac"] * self.base_amount
             size = order.configuration["size"]
 
@@ -252,6 +266,7 @@ class BacktestBroker(Broker):
         place stop limit order
         """
         if order.time_opened == self.time:
+            strudel.info(' order.time_opened == self.time')
             # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
             return
         
@@ -277,6 +292,7 @@ class BacktestBroker(Broker):
         place trailing stop order
         """
         if order.time_opened == self.time:
+            strudel.info(' order.time_opened == self.time')
             # orders shouldn't be placed in the same 'bar' they are placed, that would be unrealistic.
             return
         
@@ -340,6 +356,7 @@ class BacktestBroker(Broker):
                 "min_quote_size": quote_size_increment*100,
                 "max_quote_size": quote_size_increment*100*10000,
             }
+        strudel.info('Method "get_product_info" returns "product_info"')
         return product_info
 
     def get_account_balance(self, product):
@@ -352,15 +369,18 @@ class BacktestBroker(Broker):
             }
         """
         if product == self.quote_symbol:
+            strudel.info(' Assign account_info=Dict in If condition. because product == self.quote_symbol')
             account_info = {
                 "available_balance": self.quote_amount,
                 "currency": self.quote_symbol
             }
         else:
+            strudel.info(' Assign account_info=Dict in If condition. because product == self.quote_symbol')
             account_info = {
                 "available_balance": self.base_amount,
                 "currency": product
             }
+        strudel.info('Method "get_account_balance" returns "account_info"')
         return account_info
 
     def cancel_order(self, order_id):
@@ -375,6 +395,7 @@ class BacktestBroker(Broker):
             self.orders["CANCELLED"][order_id] = o
             return "success"
         else:
+            strudel.info(' Return "fail" because Condition: not (self.orders["OPEN"][order_id])')
             return "fail"
 
     def calc_base_size(self, base_symbol, quote_symbol, frac=1):
@@ -390,6 +411,7 @@ class BacktestBroker(Broker):
         product_info = self.get_product_info(product_id)
         base_increment = float(product_info["base_size_increment"])
         base_size = base_increment * int(frac * available / base_increment)
+        strudel.info('Method "calc_base_size" returns "base_size"')
         return base_size
 
     def calc_quote_size(self, base_symbol, quote_symbol, frac=1):
@@ -405,4 +427,5 @@ class BacktestBroker(Broker):
         product_info = self.get_product_info(product_id)
         quote_increment = float(product_info["quote_size_increment"])
         quote_size = quote_increment * int(frac * available / quote_increment)
+        strudel.info('Method "calc_quote_size" returns "quote_size"')
         return quote_size

@@ -1,3 +1,4 @@
+import logging
 from abc import ABC, abstractmethod
 # import queue
 import asyncio
@@ -6,6 +7,9 @@ from ....utils import *
 from ....config import config_data
 
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class DataStream(ABC):
     """
     A DataStream is an interface to an external websocket client for streaming live candle data,
@@ -21,12 +25,14 @@ class DataStream(ABC):
     def __init__(self, symbols:str, granularity:str, broker_name:str, api_key:str, api_secret:str, debug:bool=False):
         self.symbols = symbols
         if not (type(self.symbols) is str or type(self.symbols) is list):
+            strudel.error(' Raise TypeError( "symbol must be a string or a list of strings") because Condition: not (type( self.symbols) is str BoolOp type( self.symbols) is list)')
             raise TypeError("symbol must be a string or a list of strings")
 
         self.granularity, self.granularity_unit = interpret_granularity(granularity)
         self.api_key = api_key
         self.api_secret = api_secret
         if broker_name is not None:
+            strudel.info(' broker_name is not None')
             self.api_key = config_data[broker_name]['key']
             self.api_secret = config_data[broker_name]['secret']
         self.debug = debug
@@ -48,4 +54,3 @@ class DataStream(ABC):
         :param msg: message recieved from websocket
         """
         pass
-

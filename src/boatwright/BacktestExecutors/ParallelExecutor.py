@@ -1,8 +1,12 @@
+import logging
 from .BacktestExecutor import BacktestExecutor
 import multiprocess as mp
 import time
 from tqdm import tqdm
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class ParallelExecutor(BacktestExecutor):
     """
     Executes backtests in parallel
@@ -20,6 +24,7 @@ class ParallelExecutor(BacktestExecutor):
         start_time = time.time()
         def run_bt(bt):
             bt.run()
+            strudel.info('Method "run_bt" returns "bt"')
             return bt
 
         if verbose:
@@ -32,7 +37,7 @@ class ParallelExecutor(BacktestExecutor):
         
         end_time = time.time()
         time_ellapsed = end_time - start_time
-        if verbose: print(f"finished backtests in {time_ellapsed} sec.")
+        if verbose:
+            print(f"finished backtests in {time_ellapsed} sec.")
+        strudel.info('Method "run" returns "results"')
         return results
-
-    

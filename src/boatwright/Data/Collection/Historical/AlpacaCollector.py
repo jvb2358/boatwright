@@ -17,8 +17,10 @@ class AlpacaCollector(Collector):
     def __init__(self, debug:bool=False, key:str=None, secret_key:str=None):
         super().__init__(source="ALPACA", debug=debug)
         # load from auth_keys
-        if key is None: key = config_data["ALPACA"]["key"]
-        if secret_key is None: secret_key = config_data["ALPACA"]["secret"]
+        if key is None:
+            key = config_data["ALPACA"]["key"]
+        if secret_key is None:
+            secret_key = config_data["ALPACA"]["secret"]
         self.alpaca = Alpaca_Market_Data_API(api_key=key, api_secret=secret_key, debug=debug)
     
     def collect(self, symbol:str, start:datetime.date, end:datetime.date, granularity_unit:str="MINUTE", verbose:bool=False):
@@ -38,12 +40,16 @@ class AlpacaCollector(Collector):
             print("AlpacaCollector.collect()")
 
         time_chunks = self.make_time_chunks(start, end, granularity=granularity_unit, max_size=1000)
-        if granularity_unit is "MINUTE": granularity_unit="Min"
-        elif granularity_unit is "HOUR": granularity_unit="Hour"
-        elif granularity_unit is "DAY": granularity_unit="Day"
+        if granularity_unit is "MINUTE":
+            granularity_unit="Min"
+        elif granularity_unit is "HOUR":
+            granularity_unit="Hour"
+        elif granularity_unit is "DAY":
+            granularity_unit="Day"
 
         data = pd.DataFrame(columns=["timestamp", "open", "high", "low", "close", "volume"])
-        if verbose: chunk_count = 0
+        if verbose:
+            chunk_count = 0
         for chunk in time_chunks:
             if verbose:
                 chunk_count += 1
@@ -76,5 +82,6 @@ class AlpacaCollector(Collector):
             data = pd.concat([data, df], ignore_index=True)
             time.sleep(0.35) # Accounts for API rate limit
         data["datetime"] = pd.Series([datetime.datetime.fromtimestamp(t) for t in data["timestamp"]])
-        if verbose: print("\nFinished collecting data")
+        if verbose:
+            print("\nFinished collecting data")
         return data

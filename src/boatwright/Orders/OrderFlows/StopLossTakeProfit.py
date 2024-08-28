@@ -1,6 +1,10 @@
+import logging
 from ..Order import MarketOrder, StopOrder
 from ...Brokers.Broker import Broker
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class StopLossTakeProfit():
     """
     OrderFlow for quickly generating stop loss & take profit orders relative to a given price
@@ -45,14 +49,15 @@ class StopLossTakeProfit():
         if there is both a stop loss and take profit, and one gets executed, the other needs to be canceled
         """
         if len(self.stop_orders) < 2:
+            strudel.info(' len( self.stop_orders) < 2')
             # only one stop order, aka, no need to cancel the other
             return
         
         if self.stop_orders[0].status == "FILLED":
+            strudel.info(' self.stop_orders[0].status == "FILLED"')
             self.broker.cancel_order(self.stop_orders[1].order_id)
             self.stop_orders = []
         elif self.stop_orders[1].status == "FILLED":
+            strudel.info(' self.stop_orders[1].status == "FILLED"')
             self.broker.cancel_order(self.stop_orders[0].order_id)
             self.stop_orders = []
-
-

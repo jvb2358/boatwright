@@ -1,3 +1,4 @@
+import logging
 from .Strategy import Strategy
 from .Brokers.Broker import Broker
 from .Data.Collection.Live.DataStream import DataStream
@@ -7,6 +8,9 @@ from datetime import datetime
 import asyncio
 import os
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class LiveExecution():
     """
     Execute a strategy in real time
@@ -41,7 +45,8 @@ class LiveExecution():
                 bar = pd.DataFrame(bar)
 
                 self.queue.task_done()
-                if self.debug: print("Live.Execution recieved a bar: \n", bar)
+                if self.debug:
+                    print("Live.Execution recieved a bar: \n", bar)
                 await self.step(bar)
             except asyncio.CancelledError:
                 self.stop = True
@@ -56,6 +61,7 @@ class LiveExecution():
         self.current_data = pd.concat([self.current_data, bar])
 
         if len(self.current_data) < self.pre_req_len+1:
+            strudel.info(' len( self.current_data) < self.pre_req_len BinOp 1')
             # There isn't enough data. need to wait for more. continue.
             return
 
@@ -111,17 +117,22 @@ class LiveExecutionLogger():
         self.file_exists = os.path.exists(self.file_path)
     
     async def run(self):
-        if self.debug: print("starting logger")
+        if self.debug:
+            print("starting logger")
         while self.live_exec.stop is False:
             # if no new data, sleep for update_interval
             print(self.data_length, len(self.live_exec.cumulative_data))
             if self.data_length >= len(self.live_exec.cumulative_data):
+                strudel.info(' self.data_length >= len( self.live_exec.cumulative_data)')
                 await asyncio.sleep(self.update_interval)
                 continue
             
-            if self.debug: print("logger found new data")
+            if self.debug:
+                print("logger found new data")
             n_new_bars = len(self.live_exec.cumulative_data) - self.data_length
             new_bars = self.live_exec.cumulative_data.tail(n_new_bars) # get the last n bars of the cumulative data
             new_bars.to_csv(self.file_path, mode='a', header=(not self.file_exists), index=False)
-            if not self.file_exists: self.file_exists = True # update files exists
+            if not self.file_exists:
+                strudel.info(' Assign self.file_exists=True because Attribute self.file_exists is evaluated to False')
+                self.file_exists = True # update files exists
             self.data_length = len(self.live_exec.cumulative_data)

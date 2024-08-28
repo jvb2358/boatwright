@@ -44,9 +44,11 @@ class AlpacaCryptoBars(DataStream):
         
         :param msg: message recieved from Alpaca websocket
         """
-        if self.debug: print("AlpacaCryptoBars.handle_msg(msg): ", msg)
+        if self.debug:
+            print("AlpacaCryptoBars.handle_msg(msg): ", msg)
         # {'T': 'b', 'S': 'ETH/USD', 'o': 3409.6, 'h': 3409.6, 'l': 3409.6, 'c': 3409.6, 'v': 0, 't': '2024-03-02T14:31:00Z', 'n': 0, 'vw': 0}
-        if not (msg["T"] == "b" or msg["T"] == "d"): return # protect against msgs which are not bar or dailybar data
+        if not (msg["T"] == "b" or msg["T"] == "d"):
+            return # protect against msgs which are not bar or dailybar data
 
         bar = {
             "datetime":datetime.fromisoformat(msg["t"][:-1]),
@@ -56,11 +58,13 @@ class AlpacaCryptoBars(DataStream):
             "close":float(msg["c"]),
             "volume":float(msg["v"]),
         }
-        if self.debug: print("bar: ", bar)
+        if self.debug:
+            print("bar: ", bar)
 
         # corrects granularity 
         bar = self.granularity_correction.handle_bar(bar)
-        if bar is None: return None # waiting for more data for correct granularity
+        if bar is None:
+            return None # waiting for more data for correct granularity
         
         sym = msg["S"].split("/")[0]
         await self.queues[sym].put(bar)

@@ -39,6 +39,7 @@ class CoinbaseAdvancedAuth(AuthBase):
         timestamp = str(int(time.time()))  # Coinbase only takes timestamp as integer (aka +/- 30sec)
         message = timestamp + request.method + path_url + str(request.body or '')
         request.headers.update(self.get_auth_headers(timestamp, message))
+        strudel.info('Method "__call__" returns "request"')
         return request
 
 
@@ -71,6 +72,7 @@ class CoinbaseAdvanced():
         except:
             print(response)
             raise ValueError("Coinbase API error")
+        strudel.info('Method "get" returns "response"')
         return response
 
     def post(self, path_url, data):
@@ -86,6 +88,7 @@ class CoinbaseAdvanced():
             auth=self.auth,
             data=data
         ).json()
+        strudel.info('Method "post" returns "response"')
         return response
 
     def format_date(self, date):
@@ -96,6 +99,7 @@ class CoinbaseAdvanced():
         date = date.astimezone(datetime.timezone.utc).isoformat()
         if self.debug: 
             print("formatted date: ", date)
+        strudel.info('Method "format_date" returns "date"')
         return date
 
     # -----------------------------------------------------------------------------------
@@ -105,6 +109,7 @@ class CoinbaseAdvanced():
     def list_accounts(self):
         """lists your coinbase accounts, wallets etc"""
         path_url = "/api/v3/brokerage/accounts"
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
 
     def get_account(self, account_uuid):
@@ -114,6 +119,7 @@ class CoinbaseAdvanced():
         Get a list of information about an account, given an account UUID.
         """
         path_url = "/api/v3/brokerage/accounts/" + account_uuid
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
 
     # -----------------------------------------------------------------------------------
@@ -148,6 +154,7 @@ class CoinbaseAdvanced():
             "side": side,
             "order_configuration": order_configuration
         }
+        strudel.info('Return self.post( path_url data)')
         return self.post(path_url, data)
 
     def create_market_market_ioc(self, product_id:str, side:str, quote_size:float, base_size:float, client_order_id:str=str(uuid.uuid1())):
@@ -163,13 +170,16 @@ class CoinbaseAdvanced():
 
         order_configuration = {"market_market_ioc": {}}
         if side == "BUY":
+            strudel.info(' Assign order_configuration["market_market_ioc"]["quote_size"]=str( quote_size) because side({side}) == "BUY"')
             order_configuration["market_market_ioc"]["quote_size"] = str(quote_size)
         elif side == "SELL":
+            strudel.info(' Assign order_configuration["market_market_ioc"]["base_size"]=str( base_size) because side({side}) == "SELL"')
             order_configuration["market_market_ioc"]["base_size"] = str(base_size)
         else:
             # raise error
             print("bad side")
             return None
+        strudel.info('Return self.create_order( product_id side order_configuration client_order_id)')
         return self.create_order(product_id, side, order_configuration, client_order_id)
 
     def create_limit_limit_gtc(self, product_id:str, side:str, base_size:float, limit_price:float, post_only:bool=True, client_order_id:str=str(uuid.uuid1())):
@@ -189,6 +199,7 @@ class CoinbaseAdvanced():
         order_configuration["limit_limit_gtc"]["base_size"] = str(base_size)
         order_configuration["limit_limit_gtc"]["limit_price"] = str(limit_price)
         order_configuration["limit_limit_gtc"]["post_only"] = post_only
+        strudel.info('Return self.create_order( product_id side order_configuration client_order_id)')
         return self.create_order(product_id, side, order_configuration, client_order_id)
 
     def create_limit_limit_gtd(self, product_id:str, side:str, base_size:float, limit_price:float, end_time:datetime.date, post_only:bool=True, client_order_id:str=str(uuid.uuid1())):
@@ -214,6 +225,7 @@ class CoinbaseAdvanced():
         order_configuration["limit_limit_gtd"]["limit_price"] = str(limit_price)
         order_configuration["limit_limit_gtd"]["end_time"] = self.format_date(end_time)
         order_configuration["limit_limit_gtd"]["post_only"] = post_only
+        strudel.info('Return self.create_order( product_id side order_configuration client_order_id)')
         return self.create_order(product_id, side, order_configuration, client_order_id)
 
     def stop_limit_stop_limit_gtc(self, product_id:str, side:str, base_size:float, limit_price:float, stop_price:float, stop_direction:str, client_order_id:str=str(uuid.uuid1())):
@@ -234,6 +246,7 @@ class CoinbaseAdvanced():
         order_configuration["stop_limit_stop_limit_gtc"]["limit_price"] = str(limit_price)
         order_configuration["stop_limit_stop_limit_gtc"]["stop_price"] = str(stop_price)
         order_configuration["stop_limit_stop_limit_gtc"]["stop_direction"] = stop_direction
+        strudel.info('Return self.create_order( product_id side order_configuration client_order_id)')
         return self.create_order(product_id, side, order_configuration, client_order_id)
 
     def stop_limit_stop_limit_gtd(self, product_id:str, side:str, base_size:float, limit_price:float, stop_price:float, stop_direction:str, end_time:datetime.date, client_order_id:str=str(uuid.uuid1())):
@@ -260,6 +273,7 @@ class CoinbaseAdvanced():
         order_configuration["stop_limit_stop_limit_gtd"]["stop_price"] = str(stop_price)
         order_configuration["stop_limit_stop_limit_gtd"]["stop_direction"] = stop_direction
         order_configuration["stop_limit_stop_limit_gtd"]["end_time"] = self.format_date(end_time)
+        strudel.info('Return self.create_order( product_id side order_configuration client_order_id)')
         return self.create_order(product_id, side, order_configuration, client_order_id)
 
     def get_order(self, order_id):
@@ -270,6 +284,7 @@ class CoinbaseAdvanced():
         """
         
         path_url = "/api/v3/brokerage/orders/historical/" + order_id
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
 
     def cancel_orders(self, order_ids:list):
@@ -285,6 +300,7 @@ class CoinbaseAdvanced():
         data = {
             "order_ids": order_ids,
         }
+        strudel.info('Return self.post( path_url data)')
         return self.post(path_url, data)
 
     def list_orders(self, product_id=None, order_status=None, limit=None, start_date=None, end_date=None, user_native_currency=None, order_type=None, order_side=None, cursor=None, product_type=None, order_placement_source=None, debug=False):
@@ -299,11 +315,15 @@ class CoinbaseAdvanced():
         params = {}
         for query in possible_queries:
             if eval(query) is not None:
+                strudel.info(' eval( query) is not None')
                 if query == "start_date" or query == "end_date":
+                    strudel.info(' Assign params[query]=self.format_date( eval( query)) because query({query}) == "start_date" BoolOp query({query}) == "end_date"')
                     params[query] = self.format_date(eval(query))
                 else:
+                    strudel.info(' Assign params[query]=eval( query) because Condition: not (query({query}) == "start_date" BoolOp query({query}) == "end_date")')
                     params[query] = eval(query)
 
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url, params=params)
 
     def list_fills(self, order_id=None, product_id=None, start_sequence_timestamp=None, end_sequence_timestamp=None, limit=None, cursor=None):
@@ -318,11 +338,15 @@ class CoinbaseAdvanced():
         params = {}
         for query in possible_queries:
             if eval(query) is not None:
+                strudel.info(' eval( query) is not None')
                 if query == "start_sequence_timestamp" or query == "end_sequence_timestamp":
+                    strudel.info(' Assign params[query]=self.format_date( eval( query)) because query({query}) == "start_sequence_timestamp" BoolOp query({query}) == "end_sequence_timestamp"')
                     params[query] = self.format_date(eval(query))
                 else:
+                    strudel.info(' Assign params[query]=eval( query) because Condition: not (query({query}) == "start_sequence_timestamp" BoolOp query({query}) == "end_sequence_timestamp")')
                     params[query] = eval(query)
 
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url, params=params)
 
     # -----------------------------------------------------------------------------------
@@ -344,8 +368,10 @@ class CoinbaseAdvanced():
                 print("coinbase api list products")
                 print(query, eval(query))
             if eval(query) is not None:
+                strudel.info(' Assign params[query]=eval( query) because eval( query) is not None')
                 params[query] = eval(query)
 
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url, params=params)
 
     def get_product(self, product_id): 
@@ -355,6 +381,7 @@ class CoinbaseAdvanced():
         Get information on a single product by product ID.
         """
         path_url = "/api/v3/brokerage/products/" + product_id
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url)
 
     def get_product_candles(self, product_id, start, end, granularity="UNKNOWN_GRANULARITY"):
@@ -375,6 +402,7 @@ class CoinbaseAdvanced():
             "end": int(datetime.datetime.timestamp(end)),
             "granularity": granularity
         }
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url, params=params)
 
     def get_market_trades(self, product_id, limit):
@@ -385,6 +413,7 @@ class CoinbaseAdvanced():
         params = {
             "limit": limit
         }
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url, params=params)
 
     # --------------------------------------------------------------------------------------------------
@@ -404,10 +433,14 @@ class CoinbaseAdvanced():
                 print("coinbase api get transactions summary") 
                 print(query, eval(query))
             if eval(query) is not None:
+                strudel.info(' eval( query) is not None')
                 if query == "start_date" or query == "end_date":
+                    strudel.info(' Assign params[query]=self.format_date( eval( query)) because query({query}) == "start_date" BoolOp query({query}) == "end_date"')
                     params[query] = self.format_date(eval(query))
                 else:
+                    strudel.info(' Assign params[query]=eval( query) because Condition: not (query({query}) == "start_date" BoolOp query({query}) == "end_date")')
                     params[query] = eval(query)
+        strudel.info('Return self.get( path_url)')
         return self.get(path_url, params=params)
 
     # --------------------------------------------------------------------------------------------------
@@ -423,4 +456,5 @@ class CoinbaseAdvanced():
         if self.debug:
             print("accounts: ", accounts)
         account = next(account for account in accounts if account["currency"] == product)
+        strudel.info('Return self.get_account( account["uuid"])')
         return self.get_account(account["uuid"])

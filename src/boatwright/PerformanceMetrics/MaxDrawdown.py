@@ -1,6 +1,10 @@
+import logging
 from .PerformanceMetric import PerformanceMetric
 from ..Backtest import Backtest
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class MaxDrawdown(PerformanceMetric):
     """
     Max Drawdown, the largest drop in AUM in an investment period
@@ -23,4 +27,5 @@ class MaxDrawdown(PerformanceMetric):
         drawdown = backtest.data["aum"] - running_max
         drawdown_pct = 100 * drawdown / running_max
         max_drawdown = drawdown_pct.min()
+        strudel.info('Method "calculate" returns "max_drawdown"')
         return max_drawdown

@@ -36,12 +36,15 @@ class AlpacaWebsocketBase(ABC):
 
         :param msg: recieved message
         """
-        if self.debug: print(msg)
+        if self.debug:
+            print(msg)
         for m in msg:
             if m["T"] == "success":
                 # update connection / authentication states
-                if m["msg"] == "connected": self.connected = True
-                elif m["msg"] == "authenticated": self.authenticated = True
+                if m["msg"] == "connected":
+                    self.connected = True
+                elif m["msg"] == "authenticated":
+                    self.authenticated = True
             elif m["T"] == "subscription":
                 # update subscription state
                 self.subscribed = True

@@ -1,7 +1,11 @@
+import logging
 from .PerformanceMetric import PerformanceMetric
 from ..Backtest import Backtest
 import numpy as np
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class SharpeRatio(PerformanceMetric):
     """
     Sharpe Ratio = (Return Rates - Risk Free Rate) / std(Return Rates - Risk Free Rate)
@@ -25,4 +29,5 @@ class SharpeRatio(PerformanceMetric):
         excess_returns = percent_change - risk_free_rate
         sharpe = excess_returns.mean() / excess_returns.std()
         annualized_sharpe = sharpe * np.sqrt(increments_per_year)
+        strudel.info('Method "calculate" returns "annualized_sharpe"')
         return annualized_sharpe

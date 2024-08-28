@@ -1,3 +1,4 @@
+import logging
 from abc import ABC, abstractmethod
 import os
 import json
@@ -5,6 +6,9 @@ from ..Orders import *
 from ..config import config_data
 
 
+strudel = logging.getLogger(__name__)
+strudel.addHandler(logging.StreamHandler())
+strudel.setLevel(logging.INFO)
 class Broker():
     """
     standardized class of broker interactions (place orders, check order, check accounts etc)
@@ -36,6 +40,7 @@ class Broker():
         self.key = key
         self.secret_key = secret_key
         if broker_name is not None:
+            strudel.info(' broker_name is not None')
             key = config_data[broker_name]["key"]
             secret_key = config_data[broker_name]["secret"]
         self.quote_symbol = quote_symbol
@@ -106,20 +111,26 @@ class Broker():
 
         # remove the order from the orders dict e.g. remove the order from the OPEN orders dict
         if order.order_id in self.orders[order.status].keys():
+            strudel.info(' Call self.orders[order.status].pop( order.order_id) because order.order_id in self.orders[order.status].keys()')
             self.orders[order.status].pop(order.order_id)
 
         # place order with broker
         if order.type == "MARKET":
+           strudel.info(' Call self.market_order( order) because order.type == "MARKET"')
            self.market_order(order)
         elif order.type == "LIMIT":
+            strudel.info(' Call self.limit_order( order) because order.type == "LIMIT"')
             self.limit_order(order)
         elif order.type == "STOP":
+            strudel.info(' Call self.stop_order( order) because order.type == "STOP"')
             self.stop_order(order)
         elif order.type == "TRAILING":
+            strudel.info(' Call self.trailing_order( order) because order.type == "TRAILING"')
             self.trailing_order(order)
         
         # write order to the orders dict
         if not order.order_id in self.orders[order.status].keys():
+            strudel.info(' Assign self.orders[order.status][order.order_id]=order because order.order_id not in self.orders[order.status].keys()')
             self.orders[order.status][order.order_id] = order # add order to broker objects dictionary of orders
 
     @abstractmethod
@@ -213,6 +224,7 @@ class Broker():
         product_info = self.get_product_info(base_symbol)
         base_increment = float(product_info["base_size_increment"])
         base_size = base_increment * int(frac * available / base_increment)
+        strudel.info('Method "calc_base_size" returns "base_size"')
         return base_size
 
     def calc_quote_size(self, base_symbol, quote_symbol, frac=1):
@@ -227,4 +239,5 @@ class Broker():
         product_info = self.get_product_info(base_symbol)
         quote_size_increment = float(product_info["quote_size_increment"])
         quote_size = quote_size_increment * int(frac * available / quote_size_increment)
+        strudel.info('Method "calc_quote_size" returns "quote_size"')
         return quote_size

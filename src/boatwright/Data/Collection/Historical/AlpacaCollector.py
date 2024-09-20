@@ -32,7 +32,7 @@ class AlpacaCollector(Collector):
         :param verbose: boolean toggle for printing progress to terminal
         """
         
-        # break into date range chunks with respect to limit. Number of candles should be less that 1000 (I think, documentation doesnt say)
+        # break into date range chunks with respect to limit. Number of candles should be less that 1000 (I think, documentation doesn't say)
         # loop through each chunk
         if self.debug:
             print("AlpacaCollector.collect()")

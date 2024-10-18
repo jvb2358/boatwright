@@ -15,7 +15,7 @@ class BacktestBroker(Broker):
     :param broker_name: if not None, loads the other parameters from config_data
     :param maker_fee: percent fee to post a trade
     :param taker_fee: percent fee to take a trade
-    :param slippage: percent price slip, upward for buys, downward for sells, for market orders 
+    :param slippage: percent price slips, upward for buys, downward for sells relative to high and low of bar (for market orders only)
     :param order_pf_factor: For limit order, manipulates the gaussian distribution 
     :param quote_symbol: reference currency of account, e.g. "USD"
     :param starting_aum: starting value of total 'assets under managment' in reference currency

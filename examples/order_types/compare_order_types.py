@@ -1,6 +1,7 @@
 from boatwright.Data.CSVdatabase import CSVdatabase
 from boatwright.Backtest import Backtest
 from boatwright.Brokers import BacktestBroker
+from boatwright.Visualization import plot_backtest
 from marketOrderMACD import MarketMACD
 from limitOrderMACD import LimitMACD
 from stopOrderMACD import StopMACD
@@ -44,7 +45,7 @@ ax1.plot(dates, marketBacktest.data["close"], label=symbol, color="black")
 ax1.set_ylabel(f"close price [{marketBacktest.broker.quote_symbol}]")
 
 fig2, ax2 = plt.subplots(figsize=(10,6))
-ax2.set_ylabel("$")
+ax2.set_ylabel("assets under management [$]")
 buy_and_hold = (marketBacktest.broker.starting_aum / marketBacktest.data["close"].iloc[0]) * marketBacktest.data["close"]
 ax2.plot(dates, buy_and_hold, label="buy & hold", color="black")
 
@@ -73,6 +74,11 @@ ax1.plot([], [], color="C2", label="stop market")
 ax1.scatter([], [], color="black", marker="^", label="buy")
 ax1.scatter([], [], color="black", marker="v", label="sell")
 ax1.legend(loc="best")
+
+ax2.plot([], [], color="C0", label="market")
+ax2.plot([], [], color="C1", label="limit")
+ax2.plot([], [], color="C2", label="stop market")
+ax2.legend(loc="best")
 
 
 plt.show()

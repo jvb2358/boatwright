@@ -1,6 +1,6 @@
 from abc import ABC
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 class Order(ABC):
@@ -34,6 +34,9 @@ class Order(ABC):
         if self.time_in_force == "gtc":
             # doesnt expire, until manually closed
             return False
+        elif self.time_in_force == "gfd" and date >= self.time_opened + timedelta(days=1):
+            # handle good for day
+            return True
         elif date >= self.time_in_force:
             # anticipating that date, and time_in_force are datetime objects, or perhaps UNIX ISOstamps. 
             # either way I think that logic would work?

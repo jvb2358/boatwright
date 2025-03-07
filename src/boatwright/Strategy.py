@@ -1,6 +1,7 @@
 from .Brokers.Broker import Broker
 import pandas as pd
 from abc import ABC, abstractmethod
+import asyncio
 
 
 class Strategy(ABC):
@@ -10,15 +11,26 @@ class Strategy(ABC):
 
     :param symbol: symbol being to be traded by the strategy, e.g. "AAPL" or "BTC"
     :param strategy_id: optional strategy ID, defaults to the class name
-    :ivar broker: upon the initialization of a :class:`Backtest` or :class:`LiveExecution` instance a :class:`Broker` is attributed to the strategy which it can place orders to and query
-
+    :param order_handler: optional order handler to be used by the strategy, defaults to None
+    :ivar broker: upon the initialization of a :class:`Backtest` or :class:`LiveExecution` instance a :class:`Broker` is attributed to the strategy and order_handler
     """
 
-    def __init__(self, symbol:str, strategy_id=None):
+    def __init__(self, symbol:str, strategy_id=None, order_handler=None):
         self.p = {} 
         self.symbol = symbol
+
         if strategy_id is None: self.strategy_id = self.__class__.__name__
         else: self.strategy_id = strategy_id
+
+        self.order_handler = order_handler
+    
+    def set_broker(self, broker:Broker):
+        """
+        set the broker for the strategy
+        """
+        self.broker = broker
+        if self.order_handler is not None:
+            self.order_handler.set_broker(broker)
     
     @abstractmethod
     def calc_prerequisite_data_length(self):
@@ -63,3 +75,77 @@ class Strategy(ABC):
         """
         return None
     
+
+class OrderHandler(ABC):
+    """
+    Parent class for defining how a strategy handles order updates, e.g. what do if an order fails
+    """
+    def __init__(self):
+        self.queue = asyncio.Queue() # queue to put orders in
+        self.running = False
+    
+    def set_broker(self, broker:Broker):
+        """
+        set the broker for the order_handler
+        """
+        self.broker = broker
+    
+    async def run(self):
+        """
+        run the an asynchronous listener for order updates sent to self.queue
+        """
+        self.queue._loop = asyncio.get_event_loop()
+        # asyncio.create_task(self.order_handler.run())
+        self.running = True
+        while self.running:
+            try:
+                order = await self.queue.get()
+                if order.status == "OPEN":
+                    self.handle_open_order(order)
+                elif order.status == "PARTIALLY_FILLED":
+                    self.handle_partially_filled_order(order)
+                elif order.status == "FILLED":
+                    self.handle_filled_order(order)
+                elif order.status == "CANCELLED":
+                    self.handle_canceled_order(order)
+                elif order.status == "FAILED":
+                    self.handle_failed_order(order)
+                else:
+                    raise Warning(f"order status: {order['status']} not recognized")
+                self.queue.task_done()
+            except asyncio.CancelledError:
+                self.running = False
+                break
+    
+    async def stop(self):
+        self.running = False
+    
+    def handle_open_order(self, order):
+        """
+        action to take when an order is opened
+        """
+        pass
+
+    def handle_partially_filled(self, order):
+        """
+        action to take when an order is partially_filled
+        """
+        pass
+
+    def handle_filled_order(self, order):
+        """
+        action to take when an order is filled
+        """
+        pass
+
+    def handle_canceled_order(self, order):
+        """
+        action to take when an order is canceled
+        """
+        pass
+
+    def handle_failed_order(self, order):
+        """
+        action to take when an order is failed
+        """
+        pass

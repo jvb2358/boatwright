@@ -8,7 +8,7 @@ class MACD(Strategy):
     """
 
     def __init__(self, fast_period:int=7, slow_period:int=14, symbol:str="BTC", strategy_id="example_MACD"):
-        super().__init__(symbol, strategy_id)
+        super().__init__(symbol, strategy_id=strategy_id)
         self.p["fast_period"] = fast_period
         self.p["slow_period"] = slow_period
 

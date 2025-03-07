@@ -3,6 +3,7 @@ from .Brokers.BacktestBroker import BacktestBroker
 import pandas as pd
 import time
 from tqdm import tqdm
+import asyncio
 
 
 class Backtest():
@@ -11,16 +12,16 @@ class Backtest():
     :param broker: broker model
     :param data: pandas dataFrame with columns: ["datetime", "open", "high", "low", "close", "volume"]
     :param debug: boolean toggle to print debugging information
-
     """
 
     def __init__(self, strategy:Strategy, data:pd.DataFrame, broker:BacktestBroker, debug=False):
         self.strategy = strategy
         self.data = data
         self.broker = broker
-        self.strategy.broker = self.broker
-        if hasattr(self.strategy, "strategy"): self.strategy.strategy.broker = self.broker # handling for ActiveOptimization, which needs to set broker to the strategy.strategy attribute 
+        self.strategy.set_broker(broker)
+        if hasattr(self.strategy, "strategy"): self.strategy.strategy.broker = self.broker # handling for ActiveOptimization, which needs to set broker to the strategy.strategy attribute
         self.debug = debug
+        self.listeners = []
     
     def calculate_signals(self):
         """
@@ -60,9 +61,10 @@ class Backtest():
 
         # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
         self.broker.reset()
-        aum = []
-        quote_amount = []
-        base_amount = []
+
+        if self.strategy.order_handler is not None:
+            self.register_listener(self.strategy.order_handler)
+            raise Warning("Backtest not running asynchronously, responsive order handling not captured")
 
         # --------------------- Loop through data rows -----------------------
         if verbose: 
@@ -79,15 +81,92 @@ class Backtest():
             self.strategy.step(row)
 
             # 3. update backtest aum data
-            aum.append(self.broker.aum)
-            quote_amount.append(self.broker.quote_amount)
-            base_amount.append(self.broker.base_amount)
+            self.data.at[index, "aum"] = self.broker.aum
+            self.data.at[index, "quote_amount"] = self.broker.quote_amount
+            self.data.at[index, "base_amount"] = self.broker.base_amount
             
         # --------------------- End Loop through data rows -----------------------
+
+        end_time = time.time()
+        self.runtime = end_time - start_time
+    
+    # ------------------------------------------------------------------------
+    # Asynchoronous Backtesting: ---------------------------------------------
+    # ------------------------------------------------------------------------
+
+    def register_listener(self, listener):
+        """
+        register a listener to be updated with each row of data (only for asynchronous runs)
+        """
+        if not hasattr(listener, 'run') or not callable(listener.run):
+            raise TypeError("Listener must have a 'run' method")
+        if not hasattr(listener, 'queue') or not isinstance(listener.queue, asyncio.Queue):
+            raise TypeError("Listener must have a attribute queue of type asyncio.Queue")
+        self.listeners.append(listener)
+
+    def notify_listeners(self, row):
+        """
+        puts a row of data in each listeners queue
+        """
+        for listener in self.listeners:
+            listener.queue.put_nowait(row)
+    
+    async def run_async(self, skip_calculate_signals:bool=False, verbose=False):
+        """
+        Asynchronous method to execute the backtest. Necessary to support asyncronous functionality (e.g. failed order response with a Strategy.OrderHandler). 
+        Execute as: asyncio.run(backtest.run_async())
+        Note, inlcuding asyncronous routines slows down backtest runtimes
+
+        :param skip_calculate_signals: boolean toggle for skipping calculation of technical indicators with strategy.calculate_signals(); i.e. assuming backtest.data is set via some other functionality
+        :param verbose: boolean toggle for printing tqdm progress bar to the terminal
+        :ivar self.runtime: duration in seconds to complete the backtest
+        :return: None
+        """
+        if self.debug: print("Backtest.run_async()")
+        start_time = time.time()
         
-        self.data["aum"] = aum
-        self.data["quote_amount"] = quote_amount
-        self.data["base_amount"] = base_amount
+        if not skip_calculate_signals:
+            if verbose: print("Calulcating Signals")
+            self.calculate_signals()
+
+        # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
+        self.broker.reset()
+
+        if self.strategy.order_handler is not None:
+            self.broker.register_listener(self.strategy.order_handler)
+        
+        asyncio.create_task(self.broker.run())
+        for listener in self.listeners:
+            asyncio.create_task(listener.run())
+
+        # --------------------- Loop through data rows -----------------------
+        if verbose: 
+            print("Starting Backtest")
+            iterrows = tqdm(self.data.iterrows(), total=self.data.shape[0])
+        else:
+            iterrows = self.data.iterrows()
+        for index, row in iterrows:
+
+            # 1. broker triggers any pending orders, cancels expired orders etc, then updates aum
+            self.broker.step(row)
+
+            # 2. strategy triggers any new orders, and places them with the broker
+            self.strategy.step(row)
+
+            # 3. update backtest aum data
+            self.data.at[index, "aum"] = self.broker.aum
+            self.data.at[index, "quote_amount"] = self.broker.quote_amount
+            self.data.at[index, "base_amount"] = self.broker.base_amount
+
+            # 4. notify listeners of the new data
+            self.notify_listeners(self.data.iloc[index])
+
+            await asyncio.sleep(0)
+            
+        # --------------------- End Loop through data rows -----------------------
+        await self.broker.stop()
+        for listener in self.listeners:
+            await listener.stop()
 
         end_time = time.time()
         self.runtime = end_time - start_time

@@ -33,4 +33,7 @@ package-dir = {"" = "src"}
 [project.urls]
 "Homepage" = "https://github.com/jvb2358/boatwright"
 "Bug Tracker" = "https://github.com/jvb2358/boatwright/issues"
-"Documentaion" = "https://jvb2358.github.io/boatwright/index.html"
+"Documentation" = "https://jvb2358.github.io/boatwright/index.html"
+
+[project.scripts]
+boatwright = "boatwright.cli.client:main"

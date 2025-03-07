@@ -3,6 +3,7 @@ import os
 import json
 from ..Orders import *
 from ..config import config_data
+from ..Orders import Order
 
 
 class Broker():
@@ -46,6 +47,21 @@ class Broker():
             "CANCELLED": {},
             "FAILED": {}
         }
+        self.listeners = []
+
+    def register_listener(self, listener):
+        self.listeners.append(listener)
+
+    async def notify_listeners(self, order:Order):
+            for listener in self.listeners:
+                await listener.queue.put(order)
+    
+    def get_order(self, order_id:str):
+        for status, dict in self.orders.items():
+            if order_id in dict.keys():
+                return dict[order_id]
+        raise Warning(f"order_id: {order_id} not found in orders")
+        
     
     # @abstractmethod
     def step(self, data_row):

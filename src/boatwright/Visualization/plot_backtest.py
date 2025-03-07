@@ -47,18 +47,18 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
         figs.append(fig)
         axs.append(ax)
         ax.plot(dates, backtest.data["close"], label=backtest.strategy.symbol, color="black")
-        ax.set_ylabel(f"close price [{backtest.strategy.broker.quote_symbol}]")
+        ax.set_ylabel(f"close price [{backtest.broker.quote_symbol}]")
     except:
         pass
 
     # buy / sells markers
     try:
-        buy_orders = [o for o in backtest.strategy.broker.orders["FILLED"].values() if o.side=="BUY" and (o.type == "MARKET" or o.type == "LIMIT")]
+        buy_orders = [o for o in backtest.broker.orders["FILLED"].values() if o.side=="BUY" and (o.type == "MARKET" or o.type == "LIMIT")]
         buy_dates = [order.time_closed for order in buy_orders]
         buy_prices = [order.info["avg_price"] for order in buy_orders]
         ax.scatter(buy_dates, buy_prices, color="lime", marker="^", label="buy", zorder=5, alpha=0.75)
 
-        sell_orders = [o for o in backtest.strategy.broker.orders["FILLED"].values() if o.side=="SELL" and (o.type == "MARKET" or o.type == "LIMIT")]
+        sell_orders = [o for o in backtest.broker.orders["FILLED"].values() if o.side=="SELL" and (o.type == "MARKET" or o.type == "LIMIT")]
         sell_dates = [order.time_closed for order in sell_orders]
         sell_prices = [order.info["avg_price"] for order in sell_orders]
         ax.scatter(sell_dates, sell_prices, color="red", marker="v", label="sell", zorder=5, alpha=0.75)

@@ -5,7 +5,6 @@ import numpy as np
 import pandas as pd
 from datetime import datetime
 import asyncio
-import os
 
 class LiveExecution():
     """
@@ -26,10 +25,42 @@ class LiveExecution():
         self.cumulative_data = pd.DataFrame() # all the data since the start of live execution
         self.current_data = pd.DataFrame() # running data subset of columns OHLCV and len(strategy.prequisite_length), i.e. the smallest amount of data necessary to calculate the next point
         self.queue = asyncio.Queue() # queue to put bar data
+        self.listeners = []
+
+    def register_listener(self, listener):
+        """
+        register a listener to be updated with each row of data (only for asynchronous runs)
+        """
+        if not hasattr(listener, 'run') or not callable(listener.run):
+            raise TypeError("Listener must have a 'run' method")
+        if not hasattr(listener, 'queue') or not isinstance(listener.queue, asyncio.Queue):
+            raise TypeError("Listener must have a attribute queue of type asyncio.Queue")
+        self.listeners.append(listener)
+
+    def notify_listeners(self, row):
+        """
+        puts a row of data in each listeners queue
+        """
+        for listener in self.listeners:
+            listener.queue.put_nowait(row)
 
     async def run(self):
+        """
+        execute live execution
+        """
+
         # set the queue to run in this event loop
         self.queue._loop = asyncio.get_event_loop()
+
+        # launch the listeners
+        asyncio.create_task(self.broker.run())
+
+        if self.strategy.order_handler is not None:
+            self.broker.register_listener(self.strategy.order_handler)
+        
+        asyncio.create_task(self.broker.run())
+        for listener in self.listeners:
+            asyncio.create_task(listener.run())
 
         while not self.stop:
             try:
@@ -41,10 +72,11 @@ class LiveExecution():
                 bar = pd.DataFrame(bar)
 
                 self.queue.task_done()
-                if self.debug: print("Live.Execution recieved a bar: \n", bar)
+                if self.debug: print("Live.Execution received a bar: \n", bar)
                 await self.step(bar)
             except asyncio.CancelledError:
                 self.stop = True
+                self.broker.stop()
                 break
     
     async def step(self, bar:pd.DataFrame):
@@ -91,37 +123,6 @@ class LiveExecution():
             print("Cumulative Data:")
             print(self.cumulative_data)
 
+        # Notify listeners about the new data
+        self.notify_listeners(self.cumulative_data.iloc[self.cumulative_data.index[-1]])
 
-class LiveExecutionLogger():
-    """
-    Saves LiveExecution.cumulative_data progress to file
-
-    :param live_exec: LiveExecution object to log
-    :param file_path: filepath/name to log data to
-    :param update_interval: time in seconds to check live_exec for updates
-    :param debug: boolean toggle for printing debuging information to terminal
-    """
-
-    def __init__(self, live_exec:LiveExecution, file_path:str, update_interval:int=1, debug:bool=False):
-        self.live_exec = live_exec
-        self.file_path = file_path
-        self.update_interval = update_interval
-        self.debug = debug
-        self.data_length = 0
-        self.file_exists = os.path.exists(self.file_path)
-    
-    async def run(self):
-        if self.debug: print("starting logger")
-        while self.live_exec.stop is False:
-            # if no new data, sleep for update_interval
-            print(self.data_length, len(self.live_exec.cumulative_data))
-            if self.data_length >= len(self.live_exec.cumulative_data):
-                await asyncio.sleep(self.update_interval)
-                continue
-            
-            if self.debug: print("logger found new data")
-            n_new_bars = len(self.live_exec.cumulative_data) - self.data_length
-            new_bars = self.live_exec.cumulative_data.tail(n_new_bars) # get the last n bars of the cumulative data
-            new_bars.to_csv(self.file_path, mode='a', header=(not self.file_exists), index=False)
-            if not self.file_exists: self.file_exists = True # update files exists
-            self.data_length = len(self.live_exec.cumulative_data)

@@ -15,7 +15,7 @@ class Order(ABC):
 
     """
 
-    def __init__(self, symbol:str, side:str, type:str, configuration:dict, time_opened:datetime, time_in_force="gtc", order_id:str=None):
+    def __init__(self, symbol:str, side:str, type:str, configuration:dict, time_opened:datetime, time_closed:datetime=None, time_in_force="gtc", order_id:str=None, status:str=None, info:dict=None, ):
         self.symbol = symbol  # i.e. BTC or AAPL
         self.side = side.upper() # buy, sell
         assert (self.side in ["BUY", "SELL"]), f"invalid order.side: {self.side}, must be \"BUY\" or \"SELL\""
@@ -23,9 +23,10 @@ class Order(ABC):
         assert (self.type in ["MARKET", "LIMIT", "STOP", "TRAILING"]),f"invalid order.type: {self.type}, must be one of \"MARKET\", \"LIMIT\", \"STOP\", \"TRAILING\""
         self.configuration = configuration  # dict of order type details
         self.time_opened = time_opened
-        self.time_closed = None
-        self.status = "OPEN"  # either OPEN, PARTIALLY_FILLED, FILLED, CANCELLED or FAILED
-        self.info = None  # populated with details cooresponing to status. i.e filled order info will have avg_price, fee etc
+        self.time_closed = time_closed
+        if status is None: self.status = "OPEN"  # either OPEN, PARTIALLY_FILLED, FILLED, CANCELLED or FAILED 
+        else: self.status = status
+        self.info = info  # populated with details cooresponing to status. i.e filled order info will have avg_price, fee etc
         self.time_in_force = time_in_force # "gtc" good till cancelled, "gfd" good for day, or datetime object indicating good till date
         if order_id is None: self.order_id = uuid.uuid4().hex  # unique identifier
         else: self.order_id = order_id
@@ -43,9 +44,11 @@ class Order(ABC):
             return True
         else:
             return False
-
-    def print_order(self):
-        # helpful for debugging / testing purposes.
+        
+    def order_dict(self):
+        """
+        returns order as a dictionary
+        """
         order_dict = {
             "symbol": self.symbol,
             "side": self.side,
@@ -58,7 +61,11 @@ class Order(ABC):
             "order_id": self.order_id,
             "info": self.info
         }
-        print(order_dict)
+        return order_dict
+
+    def print_order(self):
+        # helpful for debugging / testing purposes.
+        print(self.order_dict())
 
 
 class MarketOrder(Order):

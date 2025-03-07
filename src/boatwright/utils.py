@@ -10,7 +10,7 @@ def interpret_granularity(granularity:str):
     [num,unit] = granularity.split("-")
     num = int(num)
     unit = unit.upper()
-    assert unit in ["MIN","HOUR", "DAY"], "only MIN, HOUR, and DAY are supported"
+    assert unit in ["MIN", "HOUR", "DAY"], "only MIN, HOUR, and DAY are supported"
     return num, unit
     
 

@@ -7,6 +7,7 @@ import uuid
 from ..config import config_data
 import numpy as np
 import random
+import asyncio
 
 class BacktestBroker(Broker):
     """
@@ -34,6 +35,8 @@ class BacktestBroker(Broker):
             self.slippage = config_data[broker_name][slippage]
         self.starting_aum = starting_aum
         self.reset()
+        self.order_stream = asyncio.Queue()
+        self.running = False
     
     def reset(self):
         """
@@ -156,6 +159,7 @@ class BacktestBroker(Broker):
 
         order.time_closed = self.time
         self.orders[order.order_id] = order
+        self.order_stream.put_nowait(order)
 
     # ----------------------------- LIMIT ORDER -----------------------------
     def limit_order_distribution(self, x):
@@ -245,6 +249,7 @@ class BacktestBroker(Broker):
                 }
                 order.info = fill_info
         order.time_closed = self.time
+        self.order_stream.put_nowait(order)
 
     # ----------------------------- STOP ORDER -----------------------------
     def stop_order(self, order:StopOrder):
@@ -270,6 +275,7 @@ class BacktestBroker(Broker):
             }
             order.info = fill_info
             order.time_closed = self.time
+        self.order_stream.put_nowait(order)
     
     # ----------------------------- TRAILING ORDER -----------------------------
     def trailing_order(self, order:TrailingOrder):
@@ -293,6 +299,7 @@ class BacktestBroker(Broker):
             }
             order.info = fill_info
             order.time_closed = self.time
+        self.order_stream.put_nowait(order)
 
     def get_order_info(self, order_id):
         """
@@ -406,3 +413,29 @@ class BacktestBroker(Broker):
         quote_increment = float(product_info["quote_size_increment"])
         quote_size = quote_increment * int(frac * available / quote_increment)
         return quote_size
+    
+    async def run(self):
+        """
+        mimic asynchronous broker listener for order updates
+        """
+        self.order_stream._loop = asyncio.get_event_loop()
+        self.running = True
+
+        for listener in self.listeners:
+            asyncio.create_task(listener.run())
+
+        while self.running:
+            try:
+                order = await self.order_stream.get()
+                await self.notify_listeners(order)
+                self.order_stream.task_done()
+            except asyncio.CancelledError:
+                await self.stop()
+                break
+        
+    async def stop(self):
+        self.running = False
+        for listener in self.listeners:
+            await listener.stop()
+        
+    

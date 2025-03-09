@@ -47,10 +47,9 @@ class AlpacaPyBars(DataStream):
             self.api_secret = api_secret
         self.debug = debug
 
-        if crypto is False:
-            self.wss_client = StockDataStream(self.api_key, self.api_secret)
-        else:
-            self.wss_client = CryptoDataStream(self.api_key, self.api_secret)
+        if crypto is False: self.wss_client = StockDataStream(self.api_key, self.api_secret)
+        else: self.wss_client = CryptoDataStream(self.api_key, self.api_secret)
+        self.running = False
     
     
     async def run(self, queue:asyncio.Queue):
@@ -73,10 +72,23 @@ class AlpacaPyBars(DataStream):
             self.wss_client.subscribe_bars(self.handle_msg, self.symbols)
         
         loop = asyncio.get_event_loop()
-        if not loop.is_running():
-            await self.wss_client.run()
-        else:
-            await self.wss_client._run_forever()
+        self.running = True
+        while self.running:
+            try:
+                if not loop.is_running():
+                    await self.wss_client.run()
+                else:
+                    await self.wss_client._run_forever()
+            except ValueError as e:
+                if "connection limit exceeded" in str(e):
+                    print("Connection limit exceeded. Waiting 10 seconds before retrying...")
+                    await asyncio.sleep(10)
+                else:
+                    self.running = False
+                    raise e
+            except asyncio.CancelledError:
+                self.running = False
+                break
 
     async def handle_msg(self, msg):
         """

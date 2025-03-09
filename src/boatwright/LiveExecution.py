@@ -37,12 +37,33 @@ class LiveExecution():
             raise TypeError("Listener must have a attribute queue of type asyncio.Queue")
         self.listeners.append(listener)
 
-    def notify_listeners(self, row):
+    def notify_listeners(self, row:pd.DataFrame):
         """
         puts a row of data in each listeners queue
+
+        :param row: one row of data with all signals calculated, and aum, base, quote values updated
         """
         for listener in self.listeners:
             listener.queue.put_nowait(row)
+
+    def set_prerequisite_data(self, data:pd.DataFrame):
+        """
+        seeds self.current_data and self.cumulative_data with the provided data, intended to be the most recent historical data
+
+        :param data: dataframe of most recent OHLCV data
+        """
+        self.current_data = self.strategy.calculate_signals(data)
+        
+        if len(self.current_data) < self.pre_req_len+1:
+            raise Warning("Insufficient data passed to LiveExecution. Going to need to wait for more")
+
+        if len(self.current_data) > self.pre_req_len+1:
+            # There's too much current data, drop the oldest rows
+            amount_of_extra_data = len(self.current_data)-self.pre_req_len-2
+            self.current_data.drop(self.current_data.index[:amount_of_extra_data], inplace=True)
+            self.current_data.reset_index(drop=True, inplace=True)
+        
+        self.cumulative_data = self.current_data
 
     async def run(self):
         """
@@ -82,6 +103,8 @@ class LiveExecution():
     async def step(self, bar:pd.DataFrame):
         """
         actions on each bar of data recieved
+
+        :param bar: a new bar of the most recent OHLCV volume
         """
         
         # 1. update current data ---------------------------------------------

@@ -4,6 +4,7 @@ import json
 from ..Orders import *
 from ..config import config_data
 from ..Orders import Order
+import asyncio
 
 
 class Broker():
@@ -49,13 +50,30 @@ class Broker():
         }
         self.listeners = []
 
-    def register_listener(self, listener):
-        self.listeners.append(listener)
 
     async def notify_listeners(self, order:Order):
-            for listener in self.listeners:
-                await listener.queue.put(order)
+        """
+        puts the given order in each listeners queue
+
+        :param order: order to be placed in the listeners queue
+        """
+        for listener in self.listeners:
+            listener.queue.put_nowait(order)
     
+
+    def register_listener(self, listener):
+        """
+        register a listener to be updated with orders
+
+        :param listener: listener object
+        """
+        if not hasattr(listener, 'run') or not callable(listener.run):
+            raise TypeError("Listener must have a 'run' method")
+        if not hasattr(listener, 'queue') or not isinstance(listener.queue, asyncio.Queue):
+            raise TypeError("Listener must have a attribute queue of type asyncio.Queue")
+        self.listeners.append(listener)
+
+
     def get_order(self, order_id:str):
         for status, dict in self.orders.items():
             if order_id in dict.keys():

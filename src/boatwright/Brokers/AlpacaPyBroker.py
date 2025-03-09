@@ -24,10 +24,6 @@ class AlpacaPyBroker(Broker):
         self.alpaca = TradingClient(api_key=self.key, secret_key=self.secret_key, paper=paper)
         self.debug = debug
         self.listeners = []
-    
-    def notify_listeners(self, order:Order):
-        for listener in self.listeners:
-            listener.order_updates_queue.put_nowait(order)
 
     def update_aum(self):
         account_response = self.alpaca.get_account()
@@ -172,10 +168,7 @@ class AlpacaPyBroker(Broker):
         """
         trading_stream = TradingStream(api_key=self.key, secret_key=self.secret_key, paper=True)
 
-        if self.strategy.order_handler is not None:
-            self.register_listener(self.strategy.order_handler)
-
-        for listener in self.broker.listeners:
+        for listener in self.listeners:
             asyncio.create_task(listener.run())
 
         async def on_trade_update(data):
@@ -215,7 +208,7 @@ class AlpacaPyBroker(Broker):
             self.notify_listeners(self.get_order(order_id))
 
         trading_stream.subscribe_trade_updates(on_trade_update)
-        await trading_stream.run()
-    
+        await trading_stream._run_forever()
+
 
 

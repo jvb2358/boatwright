@@ -31,7 +31,11 @@ class CSVdatabase():
 
     def __init__(self, source:str, dir:str=None, debug:bool=False):
         self.source = source
-        if dir is None: dir = config_data["DATA_DIR"]
+        if dir is None: 
+            try:
+                dir = config_data["DATA_DIR"]
+            except KeyError:
+                raise KeyError("DATA_DIR not specified in config.json")
         self.dir = dir
         self.debug = debug
 
@@ -90,6 +94,10 @@ class CSVdatabase():
             def next_break(x): return x+relativedelta(months=+1)
             first_break = datetime(year=df_start.year, month=df_start.month, day=1, hour=0, minute=0)
         
+        # if df_start is timezone aware, make sure first_break is also timezone aware
+        if df_start.tzinfo is not None:
+            first_break = first_break.replace(tzinfo=df_start.tzinfo)
+        
         # generate list of datetime objects, at each 'break' according to maxsize and granularity for maximum API call of data acquisition
         list_of_breaks = [first_break]
         while next_break(list_of_breaks[-1]) <= df_end:
@@ -124,7 +132,7 @@ class CSVdatabase():
     
     def write(self, symbol:str, data:pd.DataFrame, level:str):
         """
-        writes data to the apporiate file. Assumes data is all part of the same chunk
+        writes data to the appropriate file. Assumes data is all part of the same chunk
 
         :param symbol: e.g. "AAPL" or "BTC"
         :param data: data, assumed to be one chunk of data to be appended to a single file
@@ -134,12 +142,9 @@ class CSVdatabase():
             print("CSVdatabase.write()")
             print(data)
         
-
         df_start = data.iloc[0].at["datetime"]
         df_end = data.iloc[-1].at["datetime"]
 
-        data = data.drop("datetime", axis=1) # dont save the datetime objects
-        
         path = self.get_filepath(symbol, df_start, level=level)
         
         if not os.path.exists(path):
@@ -149,13 +154,13 @@ class CSVdatabase():
             # data already exists! 
             # combine existing data and new data
             if self.debug: print("COMBINING DATA")
-            existing_data = pd.read_csv(path+"data.csv")
+            existing_data = pd.read_csv(path+"data.csv", parse_dates=['datetime'])
             if self.debug:
                 print("existing data:")
                 print(existing_data)
             data = pd.concat([existing_data, data], ignore_index=True) 
-            data.drop_duplicates(subset=["timestamp"], inplace=True, keep="last") # remove any duplicate data, keeping the newly acquired data
-            data.sort_values(by=['timestamp'], inplace=True) # sort sequentially
+            data.drop_duplicates(subset=["datetime"], inplace=True, keep="last") # remove any duplicate data, keeping the newly acquired data
+            data.sort_values(by=['datetime'], inplace=True) # sort sequentially
             if self.debug:
                 print("combined data:")
                 print(data)
@@ -223,7 +228,7 @@ class CSVdatabase():
         :param granularity: data granularity
         :param granularity_unit: "DAY", "HOUR" or "MINUTE"
         :param verbose: boolean toggle for printing progress to terminal
-        :return: :class:`pd.DataFrame` with columns [timestamp, datetime, open, high, low, close, volume]
+        :return: :class:`pd.DataFrame` with columns [datetime, open, high, low, close, volume]
 
         .. note::
             granularity=5, granularity_unit="MINUTE" yields 5 minute bars
@@ -265,7 +270,7 @@ class CSVdatabase():
             print("Loading data from CSV database")
             paths = tqdm(paths)
 
-        # load the data in each path and concatinate into one DataFrame
+        # load the data in each path and concatenate into one DataFrame
         data = pd.DataFrame() # empty dataframe to fill
         for path in paths:
             if os.path.isfile(path+"data.csv") is False:
@@ -273,16 +278,21 @@ class CSVdatabase():
                 warnings.warn(f"Warning: {path}data.csv does not exist")
                 continue
 
-            data_chunk = pd.read_csv(path+"data.csv")
-            if data_chunk.iloc[0]["timestamp"] < start.timestamp():
+            data_chunk = pd.read_csv(path+"data.csv", parse_dates=['datetime'])
+            if data_chunk.iloc[0]["datetime"].tzinfo != start.tzinfo:
+                # make sure the timezone is the same
+                tzinfo = data_chunk.iloc[0]["datetime"].tzinfo
+                start = start.replace(tzinfo=tzinfo)
+                end = end.replace(tzinfo=tzinfo)
+
+            if data_chunk.iloc[0]["datetime"] < start:
                 # trim start
-                data_chunk.drop(data_chunk[data_chunk["timestamp"] < start.timestamp()].index, inplace=True)
-            if data_chunk.iloc[-1]["timestamp"] > end.timestamp():
+                data_chunk.drop(data_chunk[data_chunk["datetime"] < start].index, inplace=True)
+            if data_chunk.iloc[-1]["datetime"] > end:
                 # trim end
-                data_chunk.drop(data_chunk[data_chunk["timestamp"] > end.timestamp()].index, inplace=True)
+                data_chunk.drop(data_chunk[data_chunk["datetime"] > end].index, inplace=True)
             data = pd.concat([data, data_chunk])
         data.reset_index(inplace=True, drop=True)
-        data["datetime"] = pd.Series([datetime.fromtimestamp(t) for t in data["timestamp"]])
 
         # resample for different granularity
         if not granularity == 1:
@@ -290,91 +300,3 @@ class CSVdatabase():
             data.reset_index(inplace=True, drop=True)
 
         return data
-
-
-# --------------- DEPRECIATED META DATA ------------------
-
-# def calc_meta_data(self, data:pd.DataFrame):
-    #     """
-    #     for the given data, returns a dict of start_timestamp, end_timestamp, open, high, low, close, volume, complete
-    #     :note:
-    #         complete = True if there are 60 data points, i.e the whole hour. as it is concievable to load the database with an incomplete hour
-    #         if the hour is not yet over, meta_close will be the last close value
-    #     """
-    #     complete = len(data.index) == 60
-    #     meta_data = {
-    #         "start_timestamp": int(data.iloc[0]["timestamp"]),
-    #         "end_timestamp": int(data.iloc[-1]["timestamp"]),
-    #         "open": float(data.iloc[0]["open"]),
-    #         "high": float(data['high'].max()),
-    #         "low": float(data['low'].max()),
-    #         "close": float(data.iloc[-1]["close"]),
-    #         "volume": float(data['volume'].sum()),
-    #         "complete": complete
-    #     }
-    #     return meta_data
-
-    # def update_metadata(self, symbol:str, date:datetime.date, new_volume:float):
-    #     """for a given date, update all the metadata from hour level to year level"""
-    #     if self.debug:
-    #         print("CSVdatabase.update_metadata()")
-
-    #     path = self.get_filepath(symbol, date, level="hour")
-    #     with open(path+"meta_data.json") as f:
-    #         sub_meta_data = json.load(f)
-    #     for level in ["day", "month", "year"]:
-    #         path = self.get_filepath(symbol, date, level=level)
-            
-    #         # open the meta data at the level
-    #         if os.path.isfile(path+"meta_data.json"):
-    #             with open(path+"meta_data.json") as f:
-    #                 meta_data = json.load(f)
-    #             meta_data["volume"] = meta_data["volume"] + new_volume
-    #         else:
-    #             # if it doesnt exist use the sub_meta data
-    #             meta_data = sub_meta_data
-    #             meta_data["complete"] = False
-            
-    #         # update the meta data with any updates from the subdata level
-    #         if sub_meta_data["start_timestamp"] < meta_data["start_timestamp"]:
-    #             meta_data["start_timestamp"] = sub_meta_data["start_timestamp"]
-    #             meta_data["open"] = sub_meta_data["open"]
-
-    #         if sub_meta_data["end_timestamp"] > meta_data["end_timestamp"]:
-    #             meta_data["end_timestamp"] = sub_meta_data["end_timestamp"]
-    #             meta_data["close"] = sub_meta_data["close"]
-
-    #         if sub_meta_data["high"] > meta_data["high"]:
-    #             meta_data["high"] = sub_meta_data["high"]
-
-    #         if sub_meta_data["low"] < meta_data["low"]:
-    #             meta_data["low"] = sub_meta_data["low"]
-            
-    #         if sub_meta_data["complete"] == False:
-    #             meta_data["complete"] = False
-    #         else:
-    #             # Check if the rest all subdata is complete
-    #             start = datetime.fromtimestamp(meta_data['start_timestamp'])
-    #             end = datetime.fromtimestamp(meta_data['end_timestamp'])
-    #             if level == "day" and not (start + relativedelta(days=1, minutes=-1)) == end:
-    #                 meta_data["complete"] = False
-    #             elif level == "month" and not (start + relativedelta(months=1, minutes=-1)) == end:
-    #                 meta_data["complete"] = False
-    #             elif level == "year" and not (start + relativedelta(years=1, minutes=-1)) == end:
-    #                 meta_data["complete"] = False
-    #             else:
-    #                 # check if each sub_data set is complete
-    #                 # generates list of each meta_data.json files at the next sbudirectory level:
-    #                 sub_meta_files = [path+name+"/meta_data.json" for name in os.listdir(path) if os.path.isdir(os.path.join(path, name))]
-    #                 for file in sub_meta_files:
-    #                     with open(file) as f:
-    #                         meta = json.load(f)
-    #                     if meta["complete"] is False:
-    #                         meta_data["complete"] = False
-    #                         break
-    #                 meta_data["complete"] = True
-            
-    #         with open(path+"meta_data.json", 'w') as f:
-    #             json.dump(meta_data, f, indent=4)
-            
-    #         sub_meta_data = meta_data

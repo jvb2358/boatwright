@@ -10,13 +10,12 @@ def plot_portfolio(portfolio_backtest:PortfolioBacktest, figsize=(6.5,3)):
     plots the cumulative performance of the given portfoilio_backtest, consisting of multiple assets and strategies
     """
 
-    starting_aum = np.sum([bt.strategy.broker.starting_aum for bt in portfolio_backtest.backtests])
+    starting_aum = portfolio_backtest.broker.starting_aum
     fig, ax = plt.subplots(figsize=figsize)
     ax.set_ylabel("value [$]")
 
     for bt in portfolio_backtest.backtests:
         dates = bt.data["datetime"]
-        # buy_and_hold = (bt.strategy.broker.starting_aum / bt.data["close"].iloc[0]) * bt.data["close"]
         buy_and_hold = (starting_aum / bt.data["close"].iloc[0]) * bt.data["close"]
         ax.plot(dates, buy_and_hold, label=f"hold({bt.strategy.symbol})", alpha=0.5)
     
@@ -29,7 +28,9 @@ def plot_portfolio(portfolio_backtest:PortfolioBacktest, figsize=(6.5,3)):
     # create pandas series of the cumulative 'buy and hold reference'
     net_hold = pd.Series(np.zeros(len(joined_index)), index=joined_index)
     for bt in portfolio_backtest.backtests:
-        s = (bt.strategy.broker.starting_aum / bt.data["close"].iloc[0]) * pd.Series(list(bt.data["close"]), index=pd.Index(bt.data["datetime"]))
+        frac = portfolio_backtest.split_dict[bt.strategy.symbol]
+        s = (frac * starting_aum / bt.data["close"].iloc[0]) * pd.Series(list(bt.data["close"]), index=pd.Index(bt.data["datetime"]))
+        s = s[~s.index.duplicated(keep='last')]
         s = s.reindex(joined_index, method="nearest")
         net_hold += s
     ax.plot(net_hold, label="hold(portfoilo)", color="black")
@@ -37,6 +38,7 @@ def plot_portfolio(portfolio_backtest:PortfolioBacktest, figsize=(6.5,3)):
     aum_df = pd.DataFrame()
     for bt in portfolio_backtest.backtests:
         s = pd.Series(list(bt.data["aum"]), index=pd.Index(bt.data["datetime"]))
+        s = s[~s.index.duplicated(keep='last')]
         s = s.reindex(joined_index, method="nearest")
         aum_df[f"{bt.strategy.strategy_id}({bt.strategy.symbol})"] = s
 

@@ -11,14 +11,16 @@ class LiveExecution():
     Execute a strategy in real time
 
     :param strategy: strategy
-    :param broker: broker, can be either a backtest broker or live broker interface  
+    :param broker: broker, can be either a backtest broker or live broker interface
+    :param allocated_frac: value between 0 and 1 indicating the fraction of the total equity to allocate towards this strategy (default 1)
     :param debug: boolean toggle to print debugging information to terminal
     """
 
-    def __init__(self, strategy:Strategy, broker:Broker, debug=False):
+    def __init__(self, strategy:Strategy, broker:Broker, allocated_frac:float=1, debug=False):
         self.strategy = strategy
         self.broker = broker
         self.strategy.broker = self.broker
+        self.broker.set_asset_allocation(self.strategy.symbol, allocated_frac)
         self.debug = debug
         self.stop = False
         self.pre_req_len = self.strategy.calc_prerequisite_data_length()
@@ -67,18 +69,17 @@ class LiveExecution():
 
     async def run(self):
         """
-        execute live execution
+        launch live execution
         """
+        if self.debug: print("Live Execution Started")
 
         # set the queue to run in this event loop
         self.queue._loop = asyncio.get_event_loop()
 
-        # launch the listeners
-        asyncio.create_task(self.broker.run())
-
         if self.strategy.order_handler is not None:
             self.broker.register_listener(self.strategy.order_handler)
         
+        # launch the listeners
         asyncio.create_task(self.broker.run())
         for listener in self.listeners:
             asyncio.create_task(listener.run())
@@ -97,7 +98,9 @@ class LiveExecution():
                 await self.step(bar)
             except asyncio.CancelledError:
                 self.stop = True
-                self.broker.stop()
+                await self.broker.stop()
+                for listener in self.listeners:
+                    await listener.stop()
                 break
     
     async def step(self, bar:pd.DataFrame):
@@ -131,13 +134,13 @@ class LiveExecution():
 
         # 3. broker and strategy 'step' with new data ------------------------
         new_data = new_data.to_dict('records')[0] # converts to dictionary, analgous to calling "for index, row in self.data.iterrows()" as in Backtest
-        self.broker.step(new_data)
+        self.broker.step(self.strategy.symbol, new_data)
         self.strategy.step(new_data)
 
         # 4. update live execution asset data --------------------------------
-        self.cumulative_data.at[self.cumulative_data.index[-1], 'aum'] = self.strategy.broker.aum
-        self.cumulative_data.at[self.cumulative_data.index[-1], 'quote_amount'] = self.strategy.broker.quote_amount
-        self.cumulative_data.at[self.cumulative_data.index[-1], 'base_amount'] = self.strategy.broker.base_amount
+        self.cumulative_data.at[self.cumulative_data.index[-1], 'aum'] = self.broker.assets[self.strategy.symbol]["allocated_cash"] + (self.broker.assets[self.strategy.symbol]["qty"] * self.cumulative_data.at[self.cumulative_data.index[-1], 'close'])
+        self.cumulative_data.at[self.cumulative_data.index[-1], 'quote_amount'] = self.broker.cash
+        self.cumulative_data.at[self.cumulative_data.index[-1], 'base_amount'] = self.broker.assets[self.strategy.symbol]["qty"]
 
         # 5. potentially add logging and visualization here? 
         # nominally these will be handled by seperate objects which can 'listen' for changes to a LiveExecution object

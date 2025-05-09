@@ -20,9 +20,10 @@ class AlpacaPyBars(DataStream):
     :param api_key: if broker_name is None will use this api_key
     :param api_secret: if broker_name is None will use this secret_key
     :param crypto: boolean toggle to indicate if subscribing to crypto data, or stock data
+    :param verbose: boolean toggle to print extra information to terminal
     :param debug: boolean toggle to print debugging information to terminal
     """
-    def __init__(self, symbols:str, granularity:str, api_key:str=None, api_secret:str=None, crypto:bool=False, debug:bool=False):
+    def __init__(self, symbols:str, granularity:str, api_key:str=None, api_secret:str=None, crypto:bool=False, debug:bool=False, verbose:bool=False):
         self.symbols = symbols
         if not (type(self.symbols) is str or type(self.symbols) is list):
             raise TypeError("symbol must be a string or a list of strings")
@@ -46,10 +47,13 @@ class AlpacaPyBars(DataStream):
             self.api_key = api_key
             self.api_secret = api_secret
         self.debug = debug
+        self.verbose = verbose
 
         if crypto is False: self.wss_client = StockDataStream(self.api_key, self.api_secret)
         else: self.wss_client = CryptoDataStream(self.api_key, self.api_secret)
         self.running = False
+        self.previous_bars = {}  # Initialize previous_bars dictionary
+        
     
     
     async def run(self, queue:asyncio.Queue):
@@ -61,15 +65,16 @@ class AlpacaPyBars(DataStream):
 
         if type(self.symbols) is str and type(queue) is asyncio.Queue:
             self.queues = {self.symbols:queue}
+            self.symbols = [self.symbols]
         elif type(self.symbols) is list and type(queue) is dict:
             self.queues = queue
         else:
             raise TypeError("queue must either be asyncio.Queue or a dict of asyncio.Queue")
 
         if self.granularity_unit == "DAY":
-            self.wss_client.subscribe_daily_bars(self.handle_msg, self.symbols)
+            self.wss_client.subscribe_daily_bars(self.handle_msg, *self.symbols)
         else:
-            self.wss_client.subscribe_bars(self.handle_msg, self.symbols)
+            self.wss_client.subscribe_bars(self.handle_msg, *self.symbols)
         
         loop = asyncio.get_event_loop()
         self.running = True
@@ -80,6 +85,7 @@ class AlpacaPyBars(DataStream):
                 else:
                     await self.wss_client._run_forever()
             except ValueError as e:
+                print(e)
                 if "connection limit exceeded" in str(e):
                     print("Connection limit exceeded. Waiting 10 seconds before retrying...")
                     await asyncio.sleep(10)
@@ -89,6 +95,9 @@ class AlpacaPyBars(DataStream):
             except asyncio.CancelledError:
                 self.running = False
                 break
+            except Exception as e:
+                print(f"data websocket error, restarting connection: {e}")
+                await asyncio.sleep(10)  # Wait before attempting to reconnect
 
     async def handle_msg(self, msg):
         """
@@ -98,22 +107,16 @@ class AlpacaPyBars(DataStream):
         """
 
         if self.debug: print("AlpacaPyBars.handle_msg(msg): ", msg)
-
+        sym = msg.symbol
         bar = {
-            "datetime":msg.timestamp,
+            "datetime": msg.timestamp, 
             "open":msg.open,
             "high":msg.high,
             "low":msg.low,
             "close":msg.close,
             "volume":msg.volume,
         }
-        if self.debug: print("bar: ", bar)
+        if self.verbose: print(f"AlpacaPyBars.handle_msg(msg) received a {sym} bar:\n", bar)
 
-        # corrects granularity 
-        bar = self.granularity_correction.handle_bar(bar)
-        if bar is None: return None # waiting for more data for correct granularity
-        
-        sym = msg.symbol
-        await self.queues[sym].put(bar)
-        if self.debug: print(f"{sym} queue size: ", self.queues[sym].qsize())
+        await self.handle_bar(sym, bar)
 

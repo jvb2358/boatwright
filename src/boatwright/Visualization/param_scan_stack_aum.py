@@ -25,7 +25,7 @@ def param_scan_stack_aum(PS:ParameterScan, figsize=(8,5)):
     i = 0
     for bt in PS.backtests:
         i += 1
-        dates = [dt.datetime.fromtimestamp(ts) for ts in bt.data["timestamp"]]
+        dates = bt.data["datetime"]
         color = cmap(norm(bt.data["aum"].iloc[-1]))
         line, = ax.plot(dates, bt.data["aum"], color=color)
         line_params[i] = json.dumps(bt.strategy.p)
@@ -39,7 +39,8 @@ def param_scan_stack_aum(PS:ParameterScan, figsize=(8,5)):
 
         mplcursors.cursor(line, hover=mplcursors.HoverMode.Transient).connect("add", display_line_info)
     
-    dates = [dt.datetime.fromtimestamp(ts) for ts in bt.data["timestamp"]]
+    # dates = [dt.datetime.fromtimestamp(ts) for ts in bt.data["timestamp"]]
+    dates = bt.data["datetime"]
     buy_and_hold = (PS.broker.starting_aum / bt.data["close"].iloc[0]) * bt.data["close"]
     ax.plot(dates, buy_and_hold, label="buy & hold", color="black")
 

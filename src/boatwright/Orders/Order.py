@@ -9,21 +9,25 @@ class Order(ABC):
     :param side: "BUY" or "SELL"
     :param type: "MARKET", "LIMIT", "STOP", or "TRAILING"
     :param configuration: dict indicating order details according to order type
-    :param time_opened: indicating when the order is created
     :param time_in_force: "gtc" good till cancelled, "gfd" good for day, or datetime object indicating good till date
     :param order_id: unique identifier
 
+    :attr time_opened: datetime object indicating when the order was created
+    :attr time_closed: datetime object indicating when the order was closed
+    :attr status: "OPEN", "PARTIALLY_FILLED", "FILLED", "CANCELLED", or "FAILED"
+    :attr info: dict of order details corresponding to status
+
     """
 
-    def __init__(self, symbol:str, side:str, type:str, configuration:dict, time_opened:datetime, time_closed:datetime=None, time_in_force="gtc", order_id:str=None, status:str=None, info:dict=None, ):
+    def __init__(self, symbol:str, side:str, type:str, configuration:dict, time_in_force="gtc", order_id:str=None, status:str=None, info:dict=None, ):
         self.symbol = symbol  # i.e. BTC or AAPL
         self.side = side.upper() # buy, sell
         assert (self.side in ["BUY", "SELL"]), f"invalid order.side: {self.side}, must be \"BUY\" or \"SELL\""
         self.type = type.upper()  # market, limit, stop, trailing
         assert (self.type in ["MARKET", "LIMIT", "STOP", "TRAILING"]),f"invalid order.type: {self.type}, must be one of \"MARKET\", \"LIMIT\", \"STOP\", \"TRAILING\""
         self.configuration = configuration  # dict of order type details
-        self.time_opened = time_opened
-        self.time_closed = time_closed
+        self.time_opened = None # datetime object
+        self.time_closed = None # datetime object
         if status is None: self.status = "OPEN"  # either OPEN, PARTIALLY_FILLED, FILLED, CANCELLED or FAILED 
         else: self.status = status
         self.info = info  # populated with details cooresponing to status. i.e filled order info will have avg_price, fee etc
@@ -74,15 +78,14 @@ class MarketOrder(Order):
     
     :param symbol: i.e. BTC or AAPL
     :param side: "BUY" or "SELL"
-    :param time_opened: when the order is created
     :param size: amount of base asset to be bought or sold
     :param frac: alternative to size, 0-1 indicating the fractional amount of the base asset to be bought or sold
     :param order_id: unique identifier for the order, defaults to random uuid
     """
-    def __init__(self, symbol:str, side:str, time_opened:datetime, size:float=None, frac:float=1, order_id:str=None):
+    def __init__(self, symbol:str, side:str, size:float=None, frac:float=1, order_id:str=None):
         if size is not None: configuration = {"size": size}
         elif frac is not None: configuration = {"frac": frac}
-        super().__init__(symbol, side, "market", configuration, time_opened, order_id=order_id)
+        super().__init__(symbol, side, "market", configuration, order_id=order_id)
 
 class LimitOrder(Order):
     """
@@ -91,18 +94,17 @@ class LimitOrder(Order):
     :param symbol: i.e. BTC or AAPL
     :param side: "BUY" or "SELL"
     :param limit_price: price which asset is bought or sold for
-    :param time_opened: when the order is created
     :param time_in_force: either "gtc" good till cancelled, "gfd" good for day, or a datetime object indicating "gtd" good till date
     :param size: amount of base asset to be bought or sold
     :param frac: alternative to size, 0-1 indicating the fractional amount of the base asset to be bought or sold
     :param order_id: unique identifier for the order, defaults to random uuid
     """
-    def __init__(self, symbol:str, side:str, limit_price:float, time_opened:datetime, time_in_force="gtc", size:float=None, frac:float=1, order_id:str=None):
+    def __init__(self, symbol:str, side:str, limit_price:float, time_in_force="gtc", size:float=None, frac:float=1, order_id:str=None):
         if size is not None: configuration = {"size": size}
         elif frac is not None: configuration = {"frac": frac}
         configuration["limit_price"] = limit_price
         configuration["time_in_force"] = time_in_force
-        super().__init__(symbol, side, "limit", configuration, time_opened, order_id=order_id)
+        super().__init__(symbol, side, "limit", configuration, order_id=order_id)
     
     def triggered(self, open, high, low, close, volume):
         """
@@ -124,17 +126,16 @@ class StopOrder(Order):
     :param order: the market or limit order to be executed at the target price
     :param target_price: the target price which the order will be executed
     :param less_than: if True, than order executes when price dips below, else, when price rises above the target price
-    :param time_opened: when the order is created
     :param time_in_force: either "gtc" good till cancelled, "gfd" good for day, or a datetime object indicating "gtd" good till date
     :param order_id: unique identifier for the order, defaults to random uuid
     """
-    def __init__(self, order:Order, target_price:float, less_than:bool, time_opened:datetime, time_in_force="gtc", order_id:str=None):
+    def __init__(self, order:Order, target_price:float, less_than:bool, time_in_force="gtc", order_id:str=None):
         configuration = {
             "order": order,
             "target_price": target_price,
             "less_than": less_than
         }
-        super().__init__(symbol=order.symbol, side=order.side, type="stop", configuration=configuration, time_opened=time_opened, time_in_force=time_in_force, order_id=order_id)
+        super().__init__(symbol=order.symbol, side=order.side, type="stop", configuration=configuration, time_in_force=time_in_force, order_id=order_id)
 
     def triggered(self, price):
         """
@@ -153,20 +154,19 @@ class TrailingOrder(Order):
 
     :param order: the market or limit order to be executed when trailing stop is triggered
     :param price: current asset price, which is used as the first min & max values
-    :param time_opened: when the order is created
     :param pct_greater_than_min: order is triggered if 100*(price - min) / min > pct_greater_than_min
     :param pct_less_than_max: order is triggered if 100*(price - max) / max < pct_greater_than_min
     :param time_in_force: either "gtc" good till cancelled, "gfd" good for day, or a datetime object indicating "gtd" good till date
     :param order_id: unique identifier for the order, defaults to random uuid
     """
 
-    def __init__(self, order:Order, price:float, time_opened:datetime, pct_greater_than_min:float=None, pct_less_than_max:float=None, time_in_force="gtc", order_id:str=None):
+    def __init__(self, order:Order, price:float, pct_greater_than_min:float=None, pct_less_than_max:float=None, time_in_force="gtc", order_id:str=None):
         configuration = {
             "order": order,
             "pct_greater_than_min": pct_greater_than_min,
             "pct_less_than_max": pct_less_than_max
         }
-        super().__init__(symbol=order.symbol, side=order.side, type="trailing", configuration=configuration, time_opened=time_opened, time_in_force=time_in_force, order_id=order_id)
+        super().__init__(symbol=order.symbol, side=order.side, type="trailing", configuration=configuration, time_in_force=time_in_force, order_id=order_id)
         self.min = price
         self.max = price
 

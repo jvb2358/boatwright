@@ -46,7 +46,7 @@ class SignalLogger():
 
     async def run(self):
         """
-        executes SignalLogger to listner for data, and then write it to the data log file
+        executes SignalLogger to listen for data, and then write it to the data log file
         """
         if self.debug: print("started SignalLogger")
         self.queue._loop = asyncio.get_event_loop()
@@ -55,10 +55,12 @@ class SignalLogger():
         while self.running:
             try:
                 bar = await self.queue.get()
-                if self.debug: print(f"Signal logger received: {bar}")
-
                 # Convert bar to a single-row DataFrame
                 bar_df = pd.DataFrame([bar])
+                if self.debug: print(f"Signal Logger received:\n {bar}")
+
+                # Ensure datetime is in the correct format
+                bar_df['datetime'] = pd.to_datetime(bar_df['datetime'])
 
                 # Write the single-row DataFrame to CSV
                 bar_df.to_csv(self.file_path, mode='a', header=(not self.file_exists), index=False)
@@ -170,6 +172,8 @@ class OrderLogger():
         """
         for key, value in order_dict.items():
             if isinstance(value, pd.Timestamp):
+                order_dict[key] = value.isoformat()
+            elif isinstance(value, datetime):
                 order_dict[key] = value.isoformat()
             elif isinstance(value, dict):
                 order_dict[key] = self.serialize_order(value)

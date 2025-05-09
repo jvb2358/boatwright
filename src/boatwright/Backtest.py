@@ -11,14 +11,17 @@ class Backtest():
     :param strategy: strategy
     :param broker: broker model
     :param data: pandas dataFrame with columns: ["datetime", "open", "high", "low", "close", "volume"]
+    :param allocated_frac: value between 0 and 1 indicating the fraction of the total equity to allocate towards this strategy (default 1)
     :param debug: boolean toggle to print debugging information
     """
 
-    def __init__(self, strategy:Strategy, data:pd.DataFrame, broker:BacktestBroker, debug=False):
+    def __init__(self, strategy:Strategy, data:pd.DataFrame, broker:BacktestBroker, allocated_frac:float=1, debug=False):
         self.strategy = strategy
         self.data = data
         self.broker = broker
         self.strategy.set_broker(broker)
+
+        self.broker.set_asset_allocation(self.strategy.symbol, allocated_frac)
         if hasattr(self.strategy, "strategy"): self.strategy.strategy.broker = self.broker # handling for ActiveOptimization, which needs to set broker to the strategy.strategy attribute
         self.debug = debug
         self.listeners = []
@@ -59,8 +62,9 @@ class Backtest():
             if verbose: print("Calulcating Signals")
             self.calculate_signals()
 
-        # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
-        self.broker.reset()
+        if not self.strategy.symbol in self.broker.assets.keys():
+            # if not otherwise specified, assume that backtest is for a single asset, and that all cash is allocated to that asset
+            self.broker.assets[self.strategy.symbol] = {"qty": 0, "allocated_cash": self.broker.cash, "open":0, "high":0, "low":0, "close":0, "volume":0, "time":None}
 
         if self.strategy.order_handler is not None:
             self.register_listener(self.strategy.order_handler)
@@ -75,15 +79,15 @@ class Backtest():
         for index, row in iterrows:
 
             # 1. broker triggers any pending orders, cancels expired orders etc, then updates aum
-            self.broker.step(row)
+            self.broker.step(self.strategy.symbol, row)
 
             # 2. strategy triggers any new orders, and places them with the broker
             self.strategy.step(row)
 
             # 3. update backtest aum data
-            self.data.at[index, "aum"] = self.broker.aum
-            self.data.at[index, "quote_amount"] = self.broker.quote_amount
-            self.data.at[index, "base_amount"] = self.broker.base_amount
+            self.data.at[index, "aum"] = self.broker.assets[self.strategy.symbol]["allocated_cash"] + (self.broker.assets[self.strategy.symbol]["qty"] * row["close"])
+            self.data.at[index, "quote_amount"] = self.broker.cash
+            self.data.at[index, "base_amount"] = self.broker.assets[self.strategy.symbol]["qty"]
             
         # --------------------- End Loop through data rows -----------------------
 
@@ -129,8 +133,9 @@ class Backtest():
             if verbose: print("Calulcating Signals")
             self.calculate_signals()
 
-        # set broker to intial values i.e. starting cash in USD and 0 BTC or AAPL
-        self.broker.reset()
+        if not self.strategy.symbol in self.broker.assets.keys():
+            # if not otherwise specified, assume that backtest is for a single asset, and that all cash is allocated to that asset
+            self.broker.assets[self.strategy.symbol] = {"qty": 0, "allocated_cash": self.broker.cash, "open":0, "high":0, "low":0, "close":0, "volume":0, "time":None}
 
         if self.strategy.order_handler is not None:
             self.broker.register_listener(self.strategy.order_handler)
@@ -148,15 +153,15 @@ class Backtest():
         for index, row in iterrows:
 
             # 1. broker triggers any pending orders, cancels expired orders etc, then updates aum
-            self.broker.step(row)
+            self.broker.step(self.strategy.symbol, row)
 
             # 2. strategy triggers any new orders, and places them with the broker
             self.strategy.step(row)
 
             # 3. update backtest aum data
-            self.data.at[index, "aum"] = self.broker.aum
-            self.data.at[index, "quote_amount"] = self.broker.quote_amount
-            self.data.at[index, "base_amount"] = self.broker.base_amount
+            self.data.at[index, "aum"] = self.broker.assets[self.strategy.symbol]["allocated_cash"] + (self.broker.assets[self.strategy.symbol]["qty"] * row["close"])
+            self.data.at[index, "quote_amount"] = self.broker.cash
+            self.data.at[index, "base_amount"] = self.broker.assets[self.strategy.symbol]["qty"]
 
             # 4. notify listeners of the new data
             self.notify_listeners(self.data.iloc[index])

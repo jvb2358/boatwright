@@ -57,11 +57,10 @@ class AlpacaPyCollector(Collector):
         if isinstance(df.index, pd.MultiIndex):
             df.reset_index(inplace=True)
         
-        df['timestamp'] = pd.to_datetime(df['timestamp'])
-        df['timestamp'] = df['timestamp'].apply(lambda x: int(datetime.datetime.timestamp(x)))
+        df['datetime'] = pd.to_datetime(df['timestamp'])
+        df.drop("timestamp", axis=1, inplace=True)
         df.drop("symbol", axis=1, inplace=True)
         df.drop("trade_count", axis=1, inplace=True)
         df.drop("vwap", axis=1, inplace=True)
-        df[["timestamp","open", "high", "low", "close", "volume"]] = df[["timestamp","open", "high", "low", "close", "volume"]].apply(pd.to_numeric)
-        df["datetime"] = pd.Series([datetime.datetime.fromtimestamp(t) for t in df["timestamp"]])
+        df[["open", "high", "low", "close", "volume"]] = df[["open", "high", "low", "close", "volume"]].apply(pd.to_numeric)
         return df

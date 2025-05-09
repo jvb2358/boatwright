@@ -24,6 +24,17 @@ class Strategy(ABC):
 
         self.order_handler = order_handler
     
+    def place_order(self, order):
+        """
+        place an order with the broker
+
+        :param order: order to be placed
+        """
+        try:
+            self.broker.place_order(order)
+        except AttributeError:
+            raise AttributeError("Broker not set. Set the broker with set_broker() before placing an order")
+    
     def set_broker(self, broker:Broker):
         """
         set the broker for the strategy

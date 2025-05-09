@@ -31,6 +31,28 @@ class DataStream(ABC):
             self.api_secret = config_data[broker_name]['secret']
         self.debug = debug
     
+    async def handle_bar(self, sym, bar):
+        """
+        Checks if the bar is identical to the previous bar, and if not, updates previous_bars and places the bar in the appropriate queue.
+
+        :param sym: symbol of the bar
+        :param bar: bar data
+        """
+        if sym in self.previous_bars.keys() and self.previous_bars[sym] == bar:
+            if self.debug: print(f"Identical bar for {sym}, skipping...")
+            return
+
+        # Update the previous bar
+        self.previous_bars[sym] = bar
+
+        # Corrects granularity 
+        if self.granularity_correction is not None:
+            bar = self.granularity_correction.handle_bar(bar)
+            if bar is None: return  # waiting for more data for correct granularity
+        
+        await self.queues[sym].put(bar)
+        if self.debug: print(f"{sym} queue size: ", self.queues[sym].qsize())
+
     @abstractmethod
     async def run(self, queue:asyncio.Queue):
         """

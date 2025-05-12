@@ -456,7 +456,8 @@ class BacktestBroker(Broker):
         while self.running:
             try:
                 order = await self.order_stream.get()
-                await self.notify_listeners(order)
+                if self.debug: print(f"BacktestBroker.run() order: {order}")
+                self.notify_listeners(order)
                 self.order_stream.task_done()
             except asyncio.CancelledError:
                 await self.stop()

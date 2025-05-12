@@ -21,6 +21,7 @@ class AlpacaPyBroker(Broker):
         if broker_name is not None:
             key = config_data[broker_name]["key"]
             secret_key = config_data[broker_name]["secret"]
+        self.paper = paper
         self.alpaca = TradingClient(api_key=key, secret_key=secret_key, paper=paper)
         super().__init__(key=key, secret_key=secret_key, broker_name=broker_name, quote_symbol=quote_symbol, debug=debug)
         self.listeners = []
@@ -239,7 +240,7 @@ class AlpacaPyBroker(Broker):
         updates orders objects, and updates order status, aum, quote_amount, base_amount on events
         """
         if self.debug: print("AlpacaPyBroker running...")
-        self.trading_stream = TradingStream(api_key=self.key, secret_key=self.secret_key, paper=True)
+        self.trading_stream = TradingStream(api_key=self.key, secret_key=self.secret_key, paper=self.paper)
 
         for listener in self.listeners:
             asyncio.create_task(listener.run())

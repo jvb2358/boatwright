@@ -53,10 +53,13 @@ class AlpacaPyCollector(Collector):
         
         df = pd.DataFrame(bars.df)
 
+        if df.empty:
+            raise ValueError(f"No data found for {symbol} from {start} to {end} with granularity {granularity}.")
+
         # Convert multi-index to single index
         if isinstance(df.index, pd.MultiIndex):
             df.reset_index(inplace=True)
-        
+
         df['datetime'] = pd.to_datetime(df['timestamp'])
         df.drop("timestamp", axis=1, inplace=True)
         df.drop("symbol", axis=1, inplace=True)

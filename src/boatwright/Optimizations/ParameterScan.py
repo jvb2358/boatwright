@@ -57,7 +57,7 @@ class ParameterScan(Optimization):
                 if isinstance(param_value, np.floating): params[param_key] = float(param_value)
                 if isinstance(param_value, np.ndarray): params[param_key] = param_value.tolist()
             s = self.strategy_class(symbol=self.symbol, **params)
-            bt = Backtest(strategy=s, data=self.data, broker=self.broker)
+            bt = Backtest(strategy=s, data=self.data, broker=copy.deepcopy(self.broker))
             self.backtests.append(bt)
         if self.data is not None:
             self.set_backtests_data(self.data)

@@ -18,9 +18,17 @@ def param_scan_1D(parameter_scan:ParameterScan, parameter:str, performance_metri
     """
     parameter_values = [bt.strategy.p[parameter] for bt in parameter_scan.backtests]
     metric_values = [performance_metric.calculate(bt) for bt in parameter_scan.backtests]
+    labels = ["\n".join(f"{k}: {v}" for k, v in bt.strategy.p.items()) for bt in parameter_scan.backtests]
 
     fig, ax = plt.subplots()
     ax.set_xlabel(parameter)
     ax.set_ylabel(performance_metric.label)
-    ax.scatter(parameter_values, metric_values)
+    scatter = ax.scatter(parameter_values, metric_values)
+
+    # Add hover tooltips for parameter sets
+    cursor = mplcursors.cursor(scatter, hover=True)
+    @cursor.connect("add")
+    def on_add(sel):
+        sel.annotation.set_text(labels[sel.index])
+
     return ax

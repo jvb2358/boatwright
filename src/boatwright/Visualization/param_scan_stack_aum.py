@@ -28,7 +28,7 @@ def param_scan_stack_aum(PS:ParameterScan, figsize=(8,5)):
         dates = bt.data["datetime"]
         color = cmap(norm(bt.data["aum"].iloc[-1]))
         line, = ax.plot(dates, bt.data["aum"], color=color)
-        line_params[i] = json.dumps(bt.strategy.p)
+        line_params[i] = "\n".join(f"{k}: {v}" for k, v in bt.strategy.p.items())
         line.set_gid(i)
         
         # display parameters when mouse hovers over a line:

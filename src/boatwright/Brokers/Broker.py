@@ -72,7 +72,7 @@ class Broker():
         self.debug = debug
         self.update_aum()
     
-    def set_asset_allocation(self, symbol, allocated_frac):
+    def set_asset_allocation(self, symbol:str, allocated_frac:float):
         """
         sets the allocated cash for the asset
 
@@ -89,10 +89,10 @@ class Broker():
 
         asset_equity = self.assets[symbol]["close"] * self.assets[symbol]["qty"]
         self.assets[symbol]["allocated_cash"] = (allocated_frac * self.aum) - asset_equity
-        # protect against a intial broker state that where there is more qty of an asset than the split_dict indicates:
+        # protect against an intial broker state that where there is more qty of an asset than the split_dict indicates:
         if self.assets[symbol]["allocated_cash"] < 0:
             self.assets[symbol]["allocated_cash"] = 0
-        # protext against over allocating cash
+        # protect against over allocating cash
         elif self.assets[symbol]["allocated_cash"] > self.cash:
             self.assets[symbol]["allocated_cash"] = self.cash
 

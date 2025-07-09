@@ -15,7 +15,7 @@ class PortfolioBacktest():
     :param broker: boatwright.Brokers.BacktestBroker
     """
 
-    def __init__(self, data_dict:dict, strategy_dict, broker:BacktestBroker, ):
+    def __init__(self, data_dict:dict, strategy_dict, broker:BacktestBroker):
         self.data_dict = data_dict
         if not (isinstance(strategy_dict, dict) or isinstance(strategy_dict, Strategy)):
             raise TypeError("strategy_dict must be a dictionary of strategies or a Strategy")
@@ -42,7 +42,8 @@ class PortfolioBacktest():
         assert(split_dict.keys() == self.data_dict.keys()),"split_dict must have the same keys as data_dict"
 
         for s, f in split_dict.items():
-            self.broker.assets[s] = {"qty": 0, "allocated_cash": f * self.broker.starting_aum, "open":0, "high":0, "low":0, "close":0, "volume":0, "time":None}
+            self.broker.set_asset_allocation(s, f)
+            # self.broker.assets[s] = {"qty": 0, "allocated_cash": f * self.broker.starting_aum, "open":0, "high":0, "low":0, "close":0, "volume":0, "time":None}
 
     def run(self, executor:BacktestExecutor=SequentialExecutor(), verbose:bool=False):
         """
@@ -52,5 +53,5 @@ class PortfolioBacktest():
         :verbose: boolean toggle to print backtest progress bars to terminal 
         :return: None
         """
-        self.backtests = [Backtest(strategy=self.strategy_dict[key], data=self.data_dict[key], broker=self.broker) for key in self.data_dict.keys()]
+        self.backtests = [Backtest(strategy=self.strategy_dict[key], data=self.data_dict[key], broker=self.broker, allocated_frac=self.split_dict[key]) for key in self.data_dict.keys()]
         executor.run(self.backtests, verbose=verbose)

@@ -49,6 +49,20 @@ def plot_portfolio(portfolio_backtest:PortfolioBacktest, figsize=(6.5,3)):
     for label in ax.get_xticklabels(which='major'):
         label.set(rotation=20, horizontalalignment='right')
 
-    ax.legend(loc="best")
+    ax.legend(loc="best", ncols=2)
     fig.tight_layout()
-    return fig, ax
+
+    fig2, ax2 = plt.subplots(sharex=ax, figsize=figsize)
+    ax.set_ylabel("value [$]")
+    # plot Strategy AUM for each asset
+    for bt in portfolio_backtest.backtests:
+        ax2.plot(bt.data["datetime"], bt.data["aum"], label=f"Strategy({bt.strategy.symbol})")
+    
+    ax2.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
+    for label in ax2.get_xticklabels(which='major'):
+        label.set(rotation=20, horizontalalignment='right')
+    
+    ax2.legend(loc="best", ncols=2)
+    fig2.tight_layout()
+
+    return fig, ax, fig2, ax2

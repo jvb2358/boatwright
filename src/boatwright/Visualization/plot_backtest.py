@@ -85,6 +85,7 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
 
     # make the dates axes pretty
     for a in axs:
+        a.grid(True)
         a.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
         for label in a.get_xticklabels(which='major'):
             label.set(rotation=20, horizontalalignment='right')

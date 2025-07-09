@@ -56,11 +56,11 @@ class TA_lib(Strategy):
         datetime = row["datetime"]
 
         if buy_trigger and not self.position:
-            buy_order = MarketOrder(symbol=self.symbol, side="BUY", time_opened=datetime, frac=0.95)
+            buy_order = MarketOrder(symbol=self.symbol, side="BUY", frac=0.95)
             self.broker.place_order(buy_order)
             self.position = True
         if sell_trigger and self.position:
-            sell_order = MarketOrder(symbol=self.symbol, side="SELL", time_opened=datetime, frac=1)
+            sell_order = MarketOrder(symbol=self.symbol, side="SELL", frac=1)
             self.broker.place_order(sell_order)
             self.position = False
     
@@ -83,7 +83,7 @@ class TA_lib(Strategy):
 strategy = TA_lib(period=200, std_devs=2, triggger_period=20, symbol="BTC")
 
 # 2. load data for the backtet (including prequisite data for necessary for signal generation)
-database = CSVdatabase(source="QUICKSTART", debug=False, dir="quickstart_data/")
+database = CSVdatabase(source="ALPACA", debug=False, dir="quickstart_data/")
 start = datetime(year=2024, month=1, day=1, hour=1, minute=0)
 end = datetime(year=2024, month=1, day=20, hour=12, minute=0)
 data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE", verbose=True)

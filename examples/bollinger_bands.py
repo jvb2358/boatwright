@@ -20,12 +20,11 @@ class BollingerBands(Strategy):
         self.position = False
 
     def calculate_signals(self, df):
-        self.df = df
-        self.df["avg"], self.df["lower"], self.df["upper"] = bollinger_bands(df["close"], period=self.p["period"], n_std_dev=self.p["std_devs"])
-        self.df["buy_trigger"] = crossover(self.df["close"], self.df["lower"])
-        self.df["sell_trigger"] = crossover(self.df["close"], self.df["upper"])
-        return self.df
-    
+        df["avg"], df["lower"], df["upper"] = bollinger_bands(df["close"], period=self.p["period"], n_std_dev=self.p["std_devs"])
+        df["buy_trigger"] = crossover(df["close"], df["lower"])
+        df["sell_trigger"] = crossover(df["close"], df["upper"])
+        return df
+
     def calc_prerequisite_data_length(self):
         return self.p['period']
     
@@ -36,16 +35,16 @@ class BollingerBands(Strategy):
         price = row["close"]
 
         if buy_trigger == -1:
-            market_buy = MarketOrder(symbol=self.symbol, side="BUY", time_opened=datetime, frac=0.25)
+            market_buy = MarketOrder(symbol=self.symbol, side="BUY", frac=0.5)
             # This trailing orders will execute the market order when the price increases 1% with respect to the minimum price (since order placement)
             # This should help avoid entering a trade if the price is continueing to swing down
-            buy_order = TrailingOrder(market_buy, price=price, time_opened=datetime, pct_greater_than_min=0.25, time_in_force=datetime+timedelta(minutes=30))
+            buy_order = TrailingOrder(market_buy, price=price, pct_greater_than_min=0.25, time_in_force=datetime+timedelta(minutes=30))
             self.broker.place_order(buy_order)
         if sell_trigger == 1:
-            market_sell = MarketOrder(symbol=self.symbol, side="SELL", time_opened=datetime, frac=0.5)
+            market_sell = MarketOrder(symbol=self.symbol, side="SELL", frac=0.5)
             # This trailing orders will execute the market order when the price decreases 1% with respect to the maximum price (since order placement)
             # This should help avoid exiting a trade if the price is continueing to swing up
-            sell_order = TrailingOrder(market_sell, price=price, time_opened=datetime, pct_less_than_max=-0.25, time_in_force=datetime+timedelta(minutes=30))
+            sell_order = TrailingOrder(market_sell, price=price, pct_less_than_max=-0.25, time_in_force=datetime+timedelta(minutes=30))
             self.broker.place_order(sell_order)
     
     def plot_info(self):
@@ -65,7 +64,7 @@ class BollingerBands(Strategy):
 strategy = BollingerBands(period=60, std_devs=2, symbol="BTC")
 
 # 2. load data for the backtet (including prequisite data for necessary for signal generation)
-database = CSVdatabase(source="QUICKSTART", debug=False, dir="quickstart_data/")
+database = CSVdatabase(source="ALPACA", debug=False, dir="quickstart_data/")
 start = datetime(year=2024, month=1, day=1, hour=1, minute=0)
 end = datetime(year=2024, month=1, day=20, hour=12, minute=0)
 data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE", verbose=True)

@@ -15,7 +15,7 @@ database = boatwright.Data.CSVdatabase(source="ALPACA", debug=False, dir="./quic
 data = database.load(
     symbol=strategy.symbol, 
     start=datetime(year=2024, month=1, day=1, hour=0, minute=0), 
-    end=datetime(year=2024, month=6, day=1, hour=0, minute=0), 
+    end=datetime(year=2024, month=3, day=1, hour=0, minute=0), 
     prerequisite_data_length=strategy.calc_prerequisite_data_length(), 
     granularity=1, granularity_unit="MINUTE", 
     verbose=True

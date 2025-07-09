@@ -13,8 +13,8 @@ symbols = ["AAPL", "MSFT", "GOOGL", "AMZN", "AMD", "NVDA", "INTC"]
 split_dict={"AAPL":.1, "MSFT":.1, "GOOGL":.1, "AMZN":.1, "AMD":.2, "NVDA":.2, "INTC":.2} # split_dict must sum to 1 or less
 
 # 2. If you haven't already, collect the historical data:
-start = datetime(year=2023, month=6, day=1, hour=1, minute=0)
-end = datetime(year=2023, month=12, day=1, hour=12, minute=0)
+start = datetime(year=2024, month=1, day=1, hour=1, minute=0)
+end = datetime(year=2025, month=1, day=1, hour=1, minute=0)
 granularity_unit="DAY"
 
 collector = AlpacaCollector()

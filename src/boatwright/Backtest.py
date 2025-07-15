@@ -50,7 +50,7 @@ class Backtest():
         For each row in self.data, :meth:`self.strategy.step()` and :meth:`self.broker.step()` is called triggering and processing any orders.
         self.data is updated with columns [aum, quote_amount, base_amount] 
 
-        :param skip_calculate_signals: boolean toggle for skipping calculation of technical indicators with strategy.calculate_signals(); i.e. assuming backtest.data is set via some other functionality
+        :param skip_calculate_signals: boolean toggle to skip the calculation of technical indicators with strategy.calculate_signals(). Assumes backtest.data already includes all necessary signals.
         :param verbose: boolean toggle for printing tqdm progress bar to the terminal
         :ivar self.runtime: duration in seconds to complete the backtest
         :return: None
@@ -119,9 +119,9 @@ class Backtest():
         """
         Asynchronous method to execute the backtest. Necessary to support asyncronous functionality (e.g. failed order response with a Strategy.OrderHandler). 
         Execute as: asyncio.run(backtest.run_async())
-        Note, inlcuding asyncronous routines slows down backtest runtimes
+        Note, including asynchronous routines slows down backtest runtimes
 
-        :param skip_calculate_signals: boolean toggle for skipping calculation of technical indicators with strategy.calculate_signals(); i.e. assuming backtest.data is set via some other functionality
+        :param skip_calculate_signals: boolean toggle to skip the calculation of technical indicators with strategy.calculate_signals(). Assumes backtest.data already includes all necessary signals.
         :param verbose: boolean toggle for printing tqdm progress bar to the terminal
         :ivar self.runtime: duration in seconds to complete the backtest
         :return: None

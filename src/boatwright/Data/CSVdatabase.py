@@ -158,13 +158,20 @@ class CSVdatabase():
             if self.debug:
                 print("existing data:")
                 print(existing_data)
-            data = pd.concat([existing_data, data], ignore_index=True) 
-            data.drop_duplicates(subset=["datetime"], inplace=True, keep="last") # remove any duplicate data, keeping the newly acquired data
+            data = pd.concat([existing_data, data], ignore_index=True)
+            # Convert all datetimes to tz-naive, handling mixed types
+            def to_naive(dt):
+                dt = pd.to_datetime(dt)
+                return dt.tz_convert(None) if dt.tzinfo is not None else dt
+            data['datetime'] = data['datetime'].apply(to_naive)
+            data.drop_duplicates(subset=["datetime"], inplace=True, keep="last")
             data.sort_values(by=['datetime'], inplace=True) # sort sequentially
             if self.debug:
                 print("combined data:")
                 print(data)
         
+        # Also ensure tz-naive before saving new data
+        data['datetime'] = data['datetime'].apply(lambda x: pd.to_datetime(x).tz_convert(None) if pd.to_datetime(x).tzinfo is not None else pd.to_datetime(x))
         data.to_csv(path_or_buf=path+"data.csv", header=True, index=False)
                 
     def get_filepath(self, symbol:str, date:datetime, level:str="hour"):

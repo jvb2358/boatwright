@@ -6,7 +6,9 @@ Live Data Collection
 .. toctree::
     :maxdepth: 5
 
-    coinbaseDataStream.rst
+    CoinbaseDatastream.rst
+    AlpacaPyDatastream.rst
+    PolygonDatastream.rst
 
 .. automodule:: src.boatwright.Data.Collection.Live.DataStream
 

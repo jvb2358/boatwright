@@ -15,9 +15,13 @@ class Collector(ABC):
         self.debug = debug
     
     @abstractmethod
-    def collect(symbol:str, start:datetime.date, end:datetime.date, granularity:str="MINUTE"):
+    def collect(symbol:str, start:datetime.datetime, end:datetime.datetime, granularity:str="HOUR"):
         """ 
-        returns dataframe with columns: timestamp, open, low, high, close, volume
+        Collects historical bars for the given symbol and date range.
+        :param symbol: e.g. "AAPL" or "BTC-USD"
+        :param start: start date
+        :param end: end date
+        :return: dataframe with columns: datetime, open, low, high, close, volume
         """
         pass
 

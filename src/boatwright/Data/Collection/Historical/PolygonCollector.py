@@ -60,7 +60,6 @@ class PolygonCollector(Collector):
                 to=end_str,
                 limit=50000
             )
-            results = resp.results
         else:
             resp = self.client.get_aggs(
                 ticker=poly_symbol,
@@ -70,16 +69,22 @@ class PolygonCollector(Collector):
                 to=end_str,
                 limit=50000
             )
-            results = resp.results
 
-        if not results:
+        if not resp:
             raise ValueError(f"No data found for {symbol} from {start_str} to {end_str} with granularity {granularity}.")
 
-        # Parse results into DataFrame
-        df = pd.DataFrame(results)
-        df['datetime'] = pd.to_datetime(df['t'], unit='ms')
-        df.rename(columns={'o': 'open', 'h': 'high', 'l': 'low', 'c': 'close', 'v': 'volume'}, inplace=True)
-        df = df[['datetime', 'open', 'high', 'low', 'close', 'volume']]
-        df[["open", "high", "low", "close", "volume"]] = df[["open", "high", "low", "close", "volume"]].apply(pd.to_numeric)
+        # Unpack Agg objects into a list of dicts
+        unpacked = []
+        for agg in resp:
+            unpacked.append({
+                'datetime': pd.to_datetime(agg.timestamp, unit='ms'),
+                'open': agg.open,
+                'high': agg.high,
+                'low': agg.low,
+                'close': agg.close,
+                'volume': agg.volume
+            })
+
+        df = pd.DataFrame(unpacked)
 
         return df

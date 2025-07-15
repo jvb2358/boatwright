@@ -24,7 +24,14 @@ class AlpacaPyCollector(Collector):
         if crypto: self.client = CryptoHistoricalDataClient(api_key, secret_key)
         else: self.client = StockHistoricalDataClient(api_key, secret_key)
 
-    def collect(self, symbol: str, start: datetime.date, end: datetime.date, granularity: str = "MINUTE"):
+    def collect(self, symbol: str, start: datetime.datetime, end: datetime.datetime, granularity: str = "MINUTE"):
+        """
+        Collects historical bars for the given symbol and date range.
+        :param symbol: e.g. "AAPL" or "BTC-USD"
+        :param start: start date 
+        :param end: end date
+        :param granularity: "MINUTE", "HOUR", or "DAY"
+        """
         if granularity == "MINUTE":
             timeframe = TimeFrame.Minute
         elif granularity == "HOUR":

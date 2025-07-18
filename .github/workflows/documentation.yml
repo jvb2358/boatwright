@@ -29,7 +29,7 @@ jobs:
           path: _site
 
   deploy_docs:
-    needs: build
+    needs: build_docs
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -7,15 +7,18 @@ Installation
 
 2. Clone the package into your home repository:
 ::
+
     cd ~
     git clone `gitfront link`
 
 3. Intall the package and dependencies:
 ::
+
     pip install ~/boatwright
 
 4. Configure 3rd party API keys by creating ~/boatwright/config.json file (Optional but recommended)
 ::
+    
     {
         "DATA_DIR": "~/HistoricalData",
         "COINBASE": {

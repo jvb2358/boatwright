@@ -3,29 +3,40 @@ name: documentation
 on: [push, pull_request, workflow_dispatch]
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
+on:
+  push:
+    branches:
+      - main
+
 jobs:
-  docs:
+  build_docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v3
       - name: Install dependencies
         run: |
           pip install sphinx sphinx_rtd_theme myst_parser furo pandas numpy matplotlib mplcursors requests websockets multiprocess tqdm
       - name: Sphinx build
         run: |
-          pwd; ls;
-          sphinx-build docs _build
-          pwd; ls
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          sphinx-build docs _site
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v1
         with:
-          publish_branch: gh-pages
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: _build/
-          force_orphan: true
+          path: _site
+
+  deploy_docs:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v2

@@ -6,7 +6,7 @@ from ....config import config_data
 from .DataStream import DataStream
 from datetime import datetime
 
-class PolygonBars(DataStream):
+class PolygonDataStream(DataStream):
     """
     DataStream for collecting live Stock or Crypto bars using Polygon WebSocket.
 

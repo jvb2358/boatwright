@@ -10,7 +10,7 @@ from datetime import datetime
 from .DataStream import DataStream
 
 
-class AlpacaPyBars(DataStream):
+class AlpacaPyDataStream(DataStream):
     """
     A DataStream is an interface to an external websocket client for streaming live candle data,
     and converting the received data to be compatible with boatwright.
@@ -35,7 +35,7 @@ class AlpacaPyBars(DataStream):
         
         self.granularity, self.granularity_unit = interpret_granularity(granularity)
             
-        if self.granularity_unit is "DAY":
+        if self.granularity_unit == "DAY":
             self.granularity_correction = GranularityCorrector(desired_granularity=granularity, input_granularity="1-day")
         else:
             self.granularity_correction = GranularityCorrector(desired_granularity=granularity, input_granularity="1-min")

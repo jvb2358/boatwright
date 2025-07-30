@@ -1,4 +1,5 @@
 from ..Backtest import Backtest
+from .candles_and_volume import plot_candles_and_volume
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 import datetime as dt
@@ -46,8 +47,9 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
         ax = fig.add_subplot(sharex=axs[0])
         figs.append(fig)
         axs.append(ax)
-        ax.plot(dates, backtest.data["close"], label=backtest.strategy.symbol, color="black")
-        ax.set_ylabel(f"close price [{backtest.broker.quote_symbol}]")
+        # ax.plot(dates, backtest.data["close"], label=backtest.strategy.symbol, color="black")
+        plot_candles_and_volume(backtest.data, ax=ax)
+        ax.set_ylabel(f"{backtest.strategy.symbol} [{backtest.broker.quote_symbol}]")
     except:
         pass
 

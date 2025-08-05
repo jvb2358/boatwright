@@ -11,7 +11,7 @@ broker = boatwright.Brokers.BacktestBroker(taker_fee=0.1, maker_fee=0.1, slippag
 strategy = MACD(fast_period=7*60, slow_period=14*60, symbol="BTC")
 
 # 3. load data for the backtet (including prequisite data for necessary for signal generation)
-database = boatwright.Data.CSVdatabase(source="ALPACA", debug=False, dir="./quickstart_data")
+database = boatwright.Data.OHLCV.CSVdatabase(source="ALPACA", debug=False, dir="./quickstart_data")
 data = database.load(
     symbol=strategy.symbol, 
     start=datetime(year=2024, month=1, day=1, hour=0, minute=0), 

@@ -99,8 +99,6 @@ def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_
     pos_line = ax.plot(pos_dates_ma, pos_bars_ma, color=positive_color, alpha=0.7, linewidth=1, solid_capstyle='butt')[0]
     neg_line = ax.plot(neg_dates_ma, neg_bars_ma, color=negative_color, alpha=0.7, linewidth=1, solid_capstyle='butt')[0]
 
-    
-
     # Get position of main axes in figure coordinates
     main_pos = ax.get_position()  # returns a Bbox
     overlay_pos = [
@@ -114,9 +112,11 @@ def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_
     ax_vol.set_facecolor('none')
     ax_vol.tick_params(axis='x', which='both', bottom=False, top=False, labelbottom=False)
     ax_vol.tick_params(axis='y', labelright=True, labelleft=False)
-    # ax_vol.set_ylabel('Volume')
     ax_vol.yaxis.set_label_position('right')
     ax_vol.yaxis.tick_right()
+    
+    # Disable navigation on volume axes so clicks pass through to main axes
+    ax_vol.set_navigate(False)
 
     # ax_vol.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
     bar_width = data_granularity * 0.8
@@ -127,14 +127,35 @@ def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_
     # Graph dynamics to keep candles, and volume bars reasonably sized
 
     # Function to update linewidth based on zoom level
-    def update_linewidth():
-        # Convert linewidth from points to data coordinates
+    def update_linewidth(event=None):
+        # Get current visible data range
         xlim = ax.get_xlim()
-        date_range = xlim[1] - xlim[0]
-        bbox = ax.get_window_extent().transformed(fig.dpi_scale_trans.inverted())
-        width_inches = bbox.width
-        bar_linewidth = bar_width * data_granularity / date_range * width_inches * fig.dpi * 10
-        highlow_linewidth = bar_linewidth * 0.2
+        
+        # Find visible data points
+        visible_mask = (date_nums >= xlim[0]) & (date_nums <= xlim[1])
+        visible_dates = date_nums[visible_mask]
+        
+        if len(visible_dates) > 1:
+            # Calculate minimum spacing between consecutive visible points
+            visible_spacing = np.min(np.diff(np.sort(visible_dates)))
+            
+            # Convert spacing from data units to points
+            # Get the axis extent in data units and points
+            axis_width_data = xlim[1] - xlim[0]
+            bbox = ax.get_window_extent()
+            axis_width_points = bbox.width
+            
+            # Convert data spacing to points
+            spacing_points = (visible_spacing / axis_width_data) * axis_width_points
+            
+            # Set linewidth to be a fraction of the spacing in points
+            # Use 60% of spacing to prevent overlap
+            bar_linewidth = max(min(spacing_points * 0.6, 50), 0.5)
+            highlow_linewidth = max(bar_linewidth * 0.1, 0.1)
+        else:
+            # Fallback values
+            bar_linewidth = 2.0
+            highlow_linewidth = 0.4
         
         pos_line.set_linewidth(bar_linewidth)
         neg_line.set_linewidth(bar_linewidth)
@@ -143,6 +164,13 @@ def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_
     
     # Connect to axis limit change events
     ax.callbacks.connect('xlim_changed', lambda ax: update_linewidth())
+    
+    # Force axis to autoscale to data, then call update_linewidth
+    ax.relim()
+    ax.autoscale()
+    update_linewidth()
+
+    fig.canvas.mpl_connect('resize_event', update_linewidth)
 
     # After creating ax_vol
     def update_ax_vol_position(event=None):
@@ -171,12 +199,17 @@ if __name__ == "__main__":
     data = PolygonCollector().collect('AAPL', datetime(2024, 1, 1), datetime(2025, 2, 1), granularity='HOUR')
     print(data)
 
-    fig, ax = plt.subplots(figsize=(12, 6))
+    fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(data["datetime"], data["open"], alpha= 0.5, label='Open')
     ax.plot(data["datetime"], data["high"], alpha= 0.5, label='High')
     ax.plot(data["datetime"], data["low"], alpha= 0.5, label='Low')
     ax.plot(data["datetime"], data["close"], alpha= 0.5, label='Close')
     plot_candles_and_volume(data, ax=ax)
     ax.legend(loc='upper left')
+    plt.tight_layout()
+    plt.show()
+    plot_candles_and_volume(data, ax=ax)
+    ax.legend(loc='upper left')
+    plt.tight_layout()
     plt.show()
 

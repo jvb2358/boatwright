@@ -1,6 +1,7 @@
-from ..Indicators.google_search_trend import get_google_search_volume
-from ..Indicators.reddit_trends import RedditDataCollector
-from ..Data.Collection.Historical import *
+from ..Data.GoogleTrends import get_google_search_volume
+from ..Data.RedditActivity import RedditDataCollector
+from ..Data.AlpacaNews import get_alpaca_news
+from ..Data.OHLCV.Historical import *
 from ..Visualization.candles_and_volume import plot_candles_and_volume
 from datetime import datetime
 import pandas as pd
@@ -10,14 +11,14 @@ from matplotlib.gridspec import GridSpec
 import matplotlib.dates as mdates
 
 
-def web_activity_analysis(ticker:str, start_date:datetime, reddit_limit=1000, verbose:bool=False):
+def web_activity_analysis(ticker:str, start_date:datetime, limit=1000, verbose:bool=False):
     """
     Analyze Google search volume and Reddit activity data for a given stock
 
     Parameters:
         ticker (str): Stock ticker symbol to analyze, if crypto currency, enter ticker as "BTC/USD"
         start_date (datetime): Start date for the analysis
-        reddit_limit (int): Maximum number of Reddit submissions to fetch (default 1000)
+        limit (int): Maximum number of Reddit/Alpaca submissions to fetch (default 1000)
         verbose (bool): Whether to print verbose output (default False)
     """
 
@@ -68,16 +69,26 @@ def web_activity_analysis(ticker:str, start_date:datetime, reddit_limit=1000, ve
     if verbose: print(f"Collecting Reddit activity data for {ticker}...")
     # reddit_data = get_reddit_activity(ticker, candle_data["datetime"], time_filter=reddit_time_filter, limit=reddit_limit, verbose=True)
     reddit_collector = RedditDataCollector()
-    reddit_data = reddit_collector.multi_subreddit_activity(ticker, list_of_subreddits=None, time_filter="all", limit=reddit_limit, verbose=verbose)
+    reddit_data = reddit_collector.multi_subreddit_activity(ticker, list_of_subreddits=None, time_filter="all", limit=limit, verbose=verbose)
     if verbose:
         print("Reddit data collected:")
         print(reddit_data)
+    
+    if verbose: print(f"Collecting Alpaca news data for {ticker}...")
+    news_data = get_alpaca_news(ticker, start_date, end_date, sort="DESC", limit=limit, debug=verbose)
+    if verbose:
+        print("Alpaca news data collected:")
+        print(news_data)
+        print(type(news_data))
+        print(news_data.head())
+        print(news_data['created_at'])
+        print(len(news_data))
 
     # ---------------------------------------------------------------
     # Plot Results
     # ---------------------------------------------------------------
 
-    fig, [ax_price, ax_google, ax_reddit] = plt.subplots(3, 1, figsize=(12, 8), sharex=True)
+    fig, [ax_price, ax_google, ax_reddit, ax_news] = plt.subplots(4, 1, figsize=(10, 13), sharex=True)
 
     # Price axis
     # ax_price.plot(candle_data['datetime'], candle_data['close'], color='black', linewidth=1, label='Close Price')
@@ -88,25 +99,24 @@ def web_activity_analysis(ticker:str, start_date:datetime, reddit_limit=1000, ve
     ax_price.grid(True)
     plt.setp(ax_price.get_xticklabels(), visible=False)
     
-    bar_width = 0.9
+    bar_widths = 0.9
 
     # Google search volume axis
-    ax_google.bar(google_data['date'], google_data['search_volume'], width=bar_width, color='blue', alpha=0.7, label='Google Search Volume')
+    # ax_google.bar(google_data['date'], google_data['search_volume'], width=bar_width, color='blue', alpha=0.7, label='Google Search Volume')
+    ax_google.plot(google_data['date'], google_data['search_volume'], marker="o", color='blue', alpha=0.7, label='Google Search Volume')
     ax_google.set_ylabel("Google Search")
-    ax_google.set_yscale('log')
-    ax_google.set_ylim(bottom=0.5)  # Set lower bound of y-axis
+    # ax_google.set_yscale('log')
+    ax_google.set_ylim(bottom=0)  # Set lower bound of y-axis
     ax_google.grid(True)
     plt.setp(ax_google.get_xticklabels(), visible=False)
 
     # Reddit activity axis
     reddit_data = reddit_data["net"] # just analyze the net activity across all subreddits searched
-    print(reddit_data["date"])
     if isinstance(reddit_data, pd.DataFrame) and not reddit_data.empty:
-        
-        ax_reddit.bar(reddit_data["date"], reddit_data['upvotes'], width=bar_width, label='Upvotes', alpha=0.7, color='C1')
-        ax_reddit.bar(reddit_data["date"], reddit_data['comments'], width=bar_width, label='Comments', alpha=0.8, color='C0')
-        ax_reddit.bar(reddit_data["date"], reddit_data['posts'], width=bar_width, label='Posts', alpha=0.9, color='C2')
-        ax_reddit.bar(reddit_data["date"], reddit_data['downvotes'], width=bar_width, label='Downvotes', alpha=1.0, color='C3')
+        ax_reddit.bar(reddit_data["date"], reddit_data['upvotes'], width=bar_widths, label='Upvotes', alpha=0.7, color='C1')
+        ax_reddit.bar(reddit_data["date"], reddit_data['comments'], width=bar_widths, label='Comments', alpha=0.8, color='C0')
+        ax_reddit.bar(reddit_data["date"], reddit_data['posts'], width=bar_widths, label='Posts', alpha=0.9, color='C2')
+        ax_reddit.bar(reddit_data["date"], reddit_data['downvotes'], width=bar_widths, label='Downvotes', alpha=1.0, color='C3')
     ax_reddit.set_ylabel("Reddit Activity")
     ax_reddit.set_yscale('log')
     ax_reddit.set_ylim(bottom=0.5)  # Set lower bound of y-axis
@@ -116,6 +126,17 @@ def web_activity_analysis(ticker:str, start_date:datetime, reddit_limit=1000, ve
     ax_reddit.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
     for label in ax_reddit.get_xticklabels(which='major'):
         label.set(rotation=20, horizontalalignment='right')
+
+    # Alpaca news axis
+    if isinstance(news_data, pd.DataFrame) and not news_data.empty:
+        ones_series = pd.Series([1] * len(news_data), index=news_data.index)
+        ax_news.bar(news_data['created_at'], ones_series, width=bar_widths, alpha=0.7, color='gold')
+        ax_news.set_ylabel("number of articles in Alpaca Newsfeed")
+        # ax_news.set_yscale('log')
+        ax_news.set_ylim(bottom=0)  # Set lower bound of y-axis
+        # ax_news.legend(loc='upper left')
+    else:
+        ax_news.set_visible(False)  # Hide the news axis if no data is available
 
     plt.tight_layout()
     plt.show()

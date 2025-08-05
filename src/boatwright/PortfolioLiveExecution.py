@@ -1,7 +1,7 @@
 from .Strategy import Strategy
 from .Brokers.Broker import Broker
-from .Data.Collection.Live.DataStream import DataStream
-from .Data.Collection.Historical.Collector import Collector
+from .Data.OHLCV.Live.DataStream import DataStream
+from .Data.OHLCV.Historical.Collector import Collector
 from .LiveExecution import LiveExecution
 from .Logging import SignalLogger, OrderLogger
 from datetime import datetime, timedelta

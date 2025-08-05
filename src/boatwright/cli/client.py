@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 from .collect import collect_historical_data
 from .plot_live_exec import plot_live_exec
 from .web_activity_analysis import web_activity_analysis
+from .backtest import run_backtest
 
 import datetime
 import os
@@ -34,8 +35,13 @@ def main():
     parser_web = subparsers.add_parser("web_activity", help="Analyze web activity for a stock")
     parser_web.add_argument("ticker", type=str, help="Stock ticker symbol to analyze (e.g. AAPL, BTC/USD)")
     parser_web.add_argument("-sd", "--start_date", type=str, default=None, help="Start date for the analysis (YYYY-MM-DD)")
-    parser_web.add_argument("-rl", "--reddit_limit", type=int, default=1000, help="Maximum number of Reddit submissions to fetch")
+    parser_web.add_argument("-l", "--limit", type=int, default=1000, help="Maximum number of Reddit/AlpacaNews submissions to fetch")
     parser_web.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output")
+
+    # Subparser for executing a backtest 
+    parser_backtest = subparsers.add_parser("backtest", help="Run a backtest")
+    parser_backtest.add_argument("-f", "--strategy_file", type=str, required=True, help="Path to the trading strategy file")
+    parser_backtest.add_argument("-d", "--data_source", type=str, default=None, help="Data source to collect from, defaults to config DEFAULT_DATA_SOURCE")
 
     args = parser.parse_args()
 
@@ -46,11 +52,13 @@ def main():
         web_activity_analysis(
             ticker=args.ticker,
             start_date=start_date,
-            reddit_limit=args.reddit_limit,
+            limit=args.limit,
             verbose=args.verbose
         )
     elif args.command == "plot":
         plot_live_exec(data_file=args.data_file, orders_path=args.orders_path)
+    elif args.command == "backtest":
+        run_backtest(strategy_file=args.strategy_file, data_source=args.data_source)
     else:
         parser.print_help()
 

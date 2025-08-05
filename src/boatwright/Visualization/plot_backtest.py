@@ -8,7 +8,8 @@ import datetime as dt
 def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
     
     # dates = [dt.datetime.fromtimestamp(ts) for ts in backtest.data["timestamp"]]
-    dates = backtest.data["datetime"]
+    # dates = backtest.data["datetime"]
+    dates = mdates.date2num(backtest.data["datetime"])
     figs = []
     axs = []
 
@@ -56,12 +57,12 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
     # buy / sells markers
     try:
         buy_orders = [o for o in backtest.broker.orders["FILLED"].values() if o.side=="BUY" and (o.type == "MARKET" or o.type == "LIMIT")]
-        buy_dates = [order.time_closed for order in buy_orders]
+        buy_dates = mdates.date2num([order.time_closed for order in buy_orders])
         buy_prices = [order.info["avg_price"] for order in buy_orders]
         ax.scatter(buy_dates, buy_prices, color="lime", marker="^", label="buy", zorder=5, alpha=0.75)
 
         sell_orders = [o for o in backtest.broker.orders["FILLED"].values() if o.side=="SELL" and (o.type == "MARKET" or o.type == "LIMIT")]
-        sell_dates = [order.time_closed for order in sell_orders]
+        sell_dates = mdates.date2num([order.time_closed for order in sell_orders])
         sell_prices = [order.info["avg_price"] for order in sell_orders]
         ax.scatter(sell_dates, sell_prices, color="red", marker="v", label="sell", zorder=5, alpha=0.75)
         ax.legend(loc="upper left")

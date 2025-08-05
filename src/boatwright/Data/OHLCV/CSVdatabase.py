@@ -4,7 +4,7 @@ import pandas as pd
 import os
 import warnings
 from tqdm import tqdm
-from ..config import config_data
+from ...config import config_data
 
 
 class CSVdatabase():

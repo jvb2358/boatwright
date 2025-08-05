@@ -1,5 +1,5 @@
 from boatwright import Strategy, Backtest
-from boatwright.Data import CSVdatabase
+from boatwright.Data.OHLCV import CSVdatabase
 from boatwright.Brokers import BacktestBroker
 from boatwright.Orders  import MarketOrder
 from boatwright.Indicators import crossover, s_max

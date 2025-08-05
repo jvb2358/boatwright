@@ -18,7 +18,7 @@ end = datetime(year=2025, month=1, day=1, hour=1, minute=0)
 granularity_unit="DAY"
 
 collector = AlpacaCollector()
-database = boatwright.Data.CSVdatabase(source="ALPACA", debug=False)
+database = boatwright.Data.OHLCV.CSVdatabase(source="ALPACA", debug=False)
 for sym in symbols:
     data = collector.collect(sym, start, end, granularity_unit, verbose=True) # retrieves data via Alpaca API 
     database.save(sym, data, granularity_unit, verbose=False) # saves data as .csv files

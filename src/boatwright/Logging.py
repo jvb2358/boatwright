@@ -1,6 +1,6 @@
 from .Strategy import Strategy
 from .Brokers.Broker import Broker
-from .Data.Collection.Live.DataStream import DataStream
+from .Data.OHLCV.Live.DataStream import DataStream
 from .LiveExecution import LiveExecution
 from .Orders import Order
 import numpy as np

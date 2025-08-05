@@ -1,4 +1,4 @@
-from boatwright.Data.Collection.Historical import PolygonCollector, AlpacaPyCollector
+from boatwright.Data.OHLCV.Historical import PolygonCollector, AlpacaPyCollector
 from boatwright.Data.CSVdatabase import CSVdatabase
 from datetime import datetime
 

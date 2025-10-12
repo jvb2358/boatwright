@@ -59,12 +59,12 @@ def plot_backtest(backtest:Backtest, figsize=(6.5,3)):
         buy_orders = [o for o in backtest.broker.orders["FILLED"].values() if o.side=="BUY" and (o.type == "MARKET" or o.type == "LIMIT")]
         buy_dates = mdates.date2num([order.time_closed for order in buy_orders])
         buy_prices = [order.info["avg_price"] for order in buy_orders]
-        ax.scatter(buy_dates, buy_prices, color="lime", marker="^", label="buy", zorder=5, alpha=0.75)
+        ax.scatter(buy_dates, buy_prices, color="lime", edgecolors="black", marker="^", label="buy", zorder=5, alpha=0.75)
 
         sell_orders = [o for o in backtest.broker.orders["FILLED"].values() if o.side=="SELL" and (o.type == "MARKET" or o.type == "LIMIT")]
         sell_dates = mdates.date2num([order.time_closed for order in sell_orders])
         sell_prices = [order.info["avg_price"] for order in sell_orders]
-        ax.scatter(sell_dates, sell_prices, color="red", marker="v", label="sell", zorder=5, alpha=0.75)
+        ax.scatter(sell_dates, sell_prices, color="red", edgecolors="black", marker="v", label="sell", zorder=5, alpha=0.75)
         ax.legend(loc="upper left")
     except:
         pass

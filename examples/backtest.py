@@ -1,6 +1,7 @@
 import boatwright
 from MACD import MACD
 from boatwright.PerformanceMetrics import ROI, PercentProfit, SharpeRatio
+from boatwright.Data.OHLCV.CSVdatabase import CSVdatabase
 from datetime import datetime
 import matplotlib.pyplot as plt
 
@@ -11,13 +12,13 @@ broker = boatwright.Brokers.BacktestBroker(taker_fee=0.1, maker_fee=0.1, slippag
 strategy = MACD(fast_period=7*60, slow_period=14*60, symbol="BTC")
 
 # 3. load data for the backtet (including prequisite data for necessary for signal generation)
-database = boatwright.Data.OHLCV.CSVdatabase(source="ALPACA", debug=False, dir="./quickstart_data")
+database = CSVdatabase(source="ALPACA", debug=False, dir="./quickstart_data")
 data = database.load(
     symbol=strategy.symbol, 
     start=datetime(year=2024, month=1, day=1, hour=0, minute=0), 
     end=datetime(year=2024, month=6, day=1, hour=0, minute=0), 
     prerequisite_data_length=strategy.calc_prerequisite_data_length(), 
-    granularity=1, granularity_unit="MINUTE", 
+    granularity=1, granularity_unit="HOUR", 
     verbose=True
     )
 

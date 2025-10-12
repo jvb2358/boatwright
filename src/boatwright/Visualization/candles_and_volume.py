@@ -89,127 +89,133 @@ def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_
     neg_dates_ma = np.ma.masked_array(neg_dates, mask=neg_mask)
     # ax.plot(neg_dates_ma, neg_bars_ma, color=negative_color, linewidth=3)
 
-    
-
     # Calculate appropriate bar width and line width based on date range and number of datapoints
     date_nums_all = mdates.date2num(data['datetime'].values)
     data_granularity = np.min(np.diff(np.sort(date_nums_all)))
 
     # Store line objects 
-    pos_line = ax.plot(pos_dates_ma, pos_bars_ma, color=positive_color, alpha=0.7, linewidth=1, solid_capstyle='butt')[0]
-    neg_line = ax.plot(neg_dates_ma, neg_bars_ma, color=negative_color, alpha=0.7, linewidth=1, solid_capstyle='butt')[0]
+    pos_line = ax.plot(pos_dates_ma, pos_bars_ma, color=positive_color, alpha=0.9, linewidth=1, solid_capstyle='butt')[0]
+    neg_line = ax.plot(neg_dates_ma, neg_bars_ma, color=negative_color, alpha=0.9, linewidth=1, solid_capstyle='butt')[0]
 
     # Get position of main axes in figure coordinates
-    main_pos = ax.get_position()  # returns a Bbox
+    main_pos = ax.get_position()
+
     overlay_pos = [
-        main_pos.x0,  # same left
-        main_pos.y0,  # bottom = top 1/5 of main axes
-        (main_pos.x1-main_pos.x0),  # same width
-        (main_pos.y0 + main_pos.height * 0.1)  # top = bottom + height/5
+        main_pos.x0,
+        main_pos.y0,
+        (main_pos.x1 - main_pos.x0), 
+        (main_pos.y0 + main_pos.height * 0.1)
     ]
 
     ax_vol = fig.add_axes(overlay_pos, sharex=ax, frameon=False)
     ax_vol.set_facecolor('none')
     ax_vol.tick_params(axis='x', which='both', bottom=False, top=False, labelbottom=False)
-    ax_vol.tick_params(axis='y', labelright=True, labelleft=False)
-    ax_vol.yaxis.set_label_position('right')
-    ax_vol.yaxis.tick_right()
+    ax_vol.tick_params(axis='y', which='both', right=True, left=False, labelright=False, labelleft=False)
+    # ax_vol.tick_params(axis='y', labelright=True, labelleft=False)
+    # ax_vol.yaxis.set_label_position('right')
+    # ax_vol.yaxis.tick_right()
     
     # Disable navigation on volume axes so clicks pass through to main axes
     ax_vol.set_navigate(False)
 
     # ax_vol.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
     bar_width = data_granularity * 0.8
-    ax_vol.bar(pos_date_nums, positive_bars['volume'].values, width=bar_width, color=positive_color, alpha=0.3, zorder=-1)
-    ax_vol.bar(neg_date_nums, negative_bars['volume'].values, width=bar_width, color=negative_color, alpha=0.3, zorder=-1)
+    ax_vol.bar(pos_date_nums, positive_bars['volume'].values, width=bar_width, color=positive_color, alpha=0.5, zorder=-1)
+    ax_vol.bar(neg_date_nums, negative_bars['volume'].values, width=bar_width, color=negative_color, alpha=0.5, zorder=-1)
     
+    # fig.tight_layout()
+
     # --------------------------------------------------------------------------
     # Graph dynamics to keep candles, and volume bars reasonably sized
+    
+    # Calculate bar resolution
+    bar_res = np.min(np.diff(data['datetime'].values))
+    print("bar_res: ", bar_res)
 
     # Function to update linewidth based on zoom level
     def update_linewidth(event=None):
         # Get current visible data range
         xlim = ax.get_xlim()
+        print("xlim: ", xlim)
+        print("mdates(xlim): ", mdates.num2date(xlim))
+
+        date_width = mdates.num2date(xlim[1]) - mdates.num2date(xlim[0])
+        print("date_width: ", date_width)
+        print("type(date_width): ", type(date_width))
+        print("type(bar_res): ", type(bar_res))
+
+        # Convert both date_width and bar_res to seconds for division
+        date_width_seconds = date_width.total_seconds()
+        bar_res_seconds = bar_res / np.timedelta64(1, 's')
+        n_bars = date_width_seconds / bar_res_seconds
+        print("n_bars that can fit in view: ", n_bars)
+
+        fig_width = fig.get_figwidth()
+        ax_width = ax.get_window_extent().transformed(fig.dpi_scale_trans.inverted()).width
+        typographic_points_width = ax_width * 72  # convert to typographic points (1 inch = 72 points)
+        print(f"Figure width in inches: {fig_width}")
+        print("Axes width in inches:", {ax_width})
+        print(f"Calculated typographic_points_width: {typographic_points_width}")
         
-        # Find visible data points
-        visible_mask = (date_nums >= xlim[0]) & (date_nums <= xlim[1])
-        visible_dates = date_nums[visible_mask]
-        
-        if len(visible_dates) > 1:
-            # Calculate minimum spacing between consecutive visible points
-            visible_spacing = np.min(np.diff(np.sort(visible_dates)))
-            
-            # Convert spacing from data units to points
-            # Get the axis extent in data units and points
-            axis_width_data = xlim[1] - xlim[0]
-            bbox = ax.get_window_extent()
-            axis_width_points = bbox.width
-            
-            # Convert data spacing to points
-            spacing_points = (visible_spacing / axis_width_data) * axis_width_points
-            
-            # Set linewidth to be a fraction of the spacing in points
-            # Use 60% of spacing to prevent overlap
-            bar_linewidth = max(min(spacing_points * 0.6, 50), 0.5)
-            highlow_linewidth = max(bar_linewidth * 0.1, 0.1)
-        else:
-            # Fallback values
-            bar_linewidth = 2.0
-            highlow_linewidth = 0.4
+        unit_width = typographic_points_width / n_bars
+        bar_linewidth = unit_width * 0.8
+        highlow_linewidth = unit_width * 0.3
+        print(f"Calculated unit_width: {unit_width}")
+        print(f"Calculated bar_linewidth: {bar_linewidth}, highlow_linewidth: {highlow_linewidth}")
         
         pos_line.set_linewidth(bar_linewidth)
         neg_line.set_linewidth(bar_linewidth)
         high_low_line.set_linewidth(highlow_linewidth)
         ax.figure.canvas.draw_idle()
-    
-    # Connect to axis limit change events
-    ax.callbacks.connect('xlim_changed', lambda ax: update_linewidth())
-    
-    # Force axis to autoscale to data, then call update_linewidth
-    ax.relim()
-    ax.autoscale()
+    # Initial call to set line widths
     update_linewidth()
 
-    fig.canvas.mpl_connect('resize_event', update_linewidth)
-
-    # After creating ax_vol
+    # Update volume axes position to stay aligned with main axes
     def update_ax_vol_position(event=None):
         main_pos = ax.get_position()
         overlay_pos = [
             main_pos.x0,
             main_pos.y0,
-            (main_pos.x1-main_pos.x0),
+            (main_pos.x1 - main_pos.x0),
             (main_pos.y0 + main_pos.height * 0.1)
         ]
         ax_vol.set_position(overlay_pos)
-
     # Initial position set
     update_ax_vol_position()
 
-    # Connect to resize event
+    # Connect to resize and draw events
+    fig.canvas.mpl_connect('resize_event', update_linewidth)
     fig.canvas.mpl_connect('resize_event', update_ax_vol_position)
+    ax.callbacks.connect('xlim_changed', lambda ax: update_linewidth())
+    ax.callbacks.connect('xlim_changed', lambda ax: update_ax_vol_position())
+    # fig.canvas.mpl_connect('draw_event', update_ax_vol_position)
+    # fig.canvas.mpl_connect('draw_event', update_linewidth)
+
+    # --- Force a draw and manual update after layout/constrained_layout ---
+    fig.canvas.draw()
+    update_ax_vol_position()
+
+    # # --- Force a draw to ensure correct initial sizing after layout/constrained_layout ---
+    # fig.canvas.draw_idle()
 
 
 if __name__ == "__main__":
     import pandas as pd
-    from boatwright.Data.Collection.Historical.PolygonCollector import PolygonCollector
+    from boatwright.Data.OHLCV.Historical.PolygonCollector import PolygonCollector
     from datetime import datetime
 
     # Example data
     data = PolygonCollector().collect('AAPL', datetime(2024, 1, 1), datetime(2025, 2, 1), granularity='HOUR')
     print(data)
 
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(8, 5), layout="constrained")
     ax.plot(data["datetime"], data["open"], alpha= 0.5, label='Open')
     ax.plot(data["datetime"], data["high"], alpha= 0.5, label='High')
     ax.plot(data["datetime"], data["low"], alpha= 0.5, label='Low')
     ax.plot(data["datetime"], data["close"], alpha= 0.5, label='Close')
     plot_candles_and_volume(data, ax=ax)
     ax.legend(loc='upper left')
-    plt.tight_layout()
     plt.show()
-    plot_candles_and_volume(data, ax=ax)
-    ax.legend(loc='upper left')
-    plt.tight_layout()
-    plt.show()
+
+
 

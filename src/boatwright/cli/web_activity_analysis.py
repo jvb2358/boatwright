@@ -88,7 +88,9 @@ def web_activity_analysis(ticker:str, start_date:datetime, limit=1000, verbose:b
     # Plot Results
     # ---------------------------------------------------------------
 
-    fig, [ax_price, ax_google, ax_reddit, ax_news] = plt.subplots(4, 1, figsize=(10, 13), sharex=True)
+    # fig, [ax_price, ax_google, ax_reddit, ax_news] = plt.subplots(4, 1, figsize=(10, 13), sharex=True)
+    figsize = (8,5)
+    fig_price, ax_price = plt.subplots(figsize=figsize, layout="constrained")
 
     # Price axis
     # ax_price.plot(candle_data['datetime'], candle_data['close'], color='black', linewidth=1, label='Close Price')
@@ -102,33 +104,43 @@ def web_activity_analysis(ticker:str, start_date:datetime, limit=1000, verbose:b
     bar_widths = 0.9
 
     # Google search volume axis
-    # ax_google.bar(google_data['date'], google_data['search_volume'], width=bar_width, color='blue', alpha=0.7, label='Google Search Volume')
-    ax_google.plot(google_data['date'], google_data['search_volume'], marker="o", color='blue', alpha=0.7, label='Google Search Volume')
-    ax_google.set_ylabel("Google Search")
-    # ax_google.set_yscale('log')
-    ax_google.set_ylim(bottom=0)  # Set lower bound of y-axis
-    ax_google.grid(True)
-    plt.setp(ax_google.get_xticklabels(), visible=False)
+    if google_data is not None:
+        fig_google = plt.figure(figsize=figsize, layout="constrained")
+        ax_google = fig_google.add_subplot(sharex=ax_price)
+
+        # ax_google.bar(google_data['date'], google_data['search_volume'], width=bar_width, color='blue', alpha=0.7, label='Google Search Volume')
+        ax_google.plot(google_data['date'], google_data['search_volume'], marker="o", color='blue', alpha=0.7, label='Google Search Volume')
+        ax_google.set_ylabel("Google Search")
+        # ax_google.set_yscale('log')
+        ax_google.set_ylim(bottom=0)  # Set lower bound of y-axis
+        ax_google.grid(True)
+        plt.setp(ax_google.get_xticklabels(), visible=False)
 
     # Reddit activity axis
-    reddit_data = reddit_data["net"] # just analyze the net activity across all subreddits searched
-    if isinstance(reddit_data, pd.DataFrame) and not reddit_data.empty:
-        ax_reddit.bar(reddit_data["date"], reddit_data['upvotes'], width=bar_widths, label='Upvotes', alpha=0.7, color='C1')
-        ax_reddit.bar(reddit_data["date"], reddit_data['comments'], width=bar_widths, label='Comments', alpha=0.8, color='C0')
-        ax_reddit.bar(reddit_data["date"], reddit_data['posts'], width=bar_widths, label='Posts', alpha=0.9, color='C2')
-        ax_reddit.bar(reddit_data["date"], reddit_data['downvotes'], width=bar_widths, label='Downvotes', alpha=1.0, color='C3')
-    ax_reddit.set_ylabel("Reddit Activity")
-    ax_reddit.set_yscale('log')
-    ax_reddit.set_ylim(bottom=0.5)  # Set lower bound of y-axis
-    ax_reddit.legend(loc='upper left')
-    ax_reddit.grid(True)
-    ax_reddit.set_xlim((start_date, end_date))
-    ax_reddit.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
-    for label in ax_reddit.get_xticklabels(which='major'):
-        label.set(rotation=20, horizontalalignment='right')
+    if isinstance(reddit_data, dict):
+        fig_reddit = plt.figure(figsize=figsize, layout="constrained")
+        ax_reddit = fig_reddit.add_subplot(sharex=ax_price)
+        reddit_data = reddit_data["net"] # just analyze the net activity across all subreddits searched
+        if isinstance(reddit_data, pd.DataFrame) and not reddit_data.empty:
+            ax_reddit.bar(reddit_data["date"], reddit_data['upvotes'], width=bar_widths, label='Upvotes', alpha=0.7, color='C1')
+            ax_reddit.bar(reddit_data["date"], reddit_data['comments'], width=bar_widths, label='Comments', alpha=0.8, color='C0')
+            ax_reddit.bar(reddit_data["date"], reddit_data['posts'], width=bar_widths, label='Posts', alpha=0.9, color='C2')
+            ax_reddit.bar(reddit_data["date"], reddit_data['downvotes'], width=bar_widths, label='Downvotes', alpha=1.0, color='C3')
+        ax_reddit.set_ylabel("Reddit Activity")
+        ax_reddit.set_yscale('log')
+        ax_reddit.set_ylim(bottom=0.5)  # Set lower bound of y-axis
+        ax_reddit.legend(loc='upper left')
+        ax_reddit.grid(True)
+        ax_reddit.set_xlim((start_date, end_date))
+        ax_reddit.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
+        for label in ax_reddit.get_xticklabels(which='major'):
+            label.set(rotation=20, horizontalalignment='right')
 
     # Alpaca news axis
     if isinstance(news_data, pd.DataFrame) and not news_data.empty:
+        fig_news = plt.figure(figsize=figsize, layout="constrained")
+        ax_news = fig_news.add_subplot(sharex=ax_price)
+
         ones_series = pd.Series([1] * len(news_data), index=news_data.index)
         ax_news.bar(news_data['created_at'], ones_series, width=bar_widths, alpha=0.7, color='gold')
         ax_news.set_ylabel("number of articles in Alpaca Newsfeed")
@@ -138,5 +150,4 @@ def web_activity_analysis(ticker:str, start_date:datetime, limit=1000, verbose:b
     else:
         ax_news.set_visible(False)  # Hide the news axis if no data is available
 
-    plt.tight_layout()
     plt.show()

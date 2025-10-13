@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 broker = boatwright.Brokers.BacktestBroker(taker_fee=0.1, maker_fee=0.1, slippage=0, quote_symbol="USD")
 
 # 2. define the strategy
-strategy = MACD(fast_period=7*60, slow_period=14*60, symbol="BTC")
+strategy = MACD(fast_period=24*2, slow_period=24*5, symbol="BTC")
 
 # 3. load data for the backtet (including prequisite data for necessary for signal generation)
 database = CSVdatabase(source="ALPACA", debug=False, dir="./quickstart_data")

@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+from datetime import datetime
 import numpy as np
 
 def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_color='lime', negative_color='red'):
@@ -180,6 +181,23 @@ def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_
             (main_pos.y0 + main_pos.height * 0.1)
         ]
         ax_vol.set_position(overlay_pos)
+
+        # update volume axes y-limits to fit data in current xlim
+        start_date = mdates.num2date(ax.get_xlim()[0])
+        end_date = mdates.num2date(ax.get_xlim()[1])
+
+        # Ensure data["datetime"] is a DatetimeIndex or Series of datetime64[ns]
+        # Convert start_date and end_date to numpy.datetime64 for comparison
+        start_dt64 = np.datetime64(start_date)
+        end_dt64 = np.datetime64(end_date)
+
+        mask = (data["datetime"].values >= start_dt64) & (data["datetime"].values <= end_dt64)
+        if np.any(mask):
+            max_vol = data["volume"].values[mask].max()
+            ax_vol.set_ylim(0, max_vol)
+        else:
+            ax_vol.set_ylim(0, 1)
+
     # Initial position set
     update_ax_vol_position()
 

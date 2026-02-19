@@ -27,15 +27,15 @@ class MACD(Strategy):
 
         if trigger == 1:
             buy_order = MarketOrder(symbol=self.symbol, side="BUY", frac=0.95)
-            self.broker.place_order(buy_order)
+            self.place_order(buy_order)
         if trigger == -1:
             sell_order = MarketOrder(symbol=self.symbol, side="SELL", frac=1)
-            self.broker.place_order(sell_order)
+            self.place_order(sell_order)
     
     def plot_info(self):
         info = {
-            "fast": {"ax_n": 2, "color":"C0"},
-            "slow": {"ax_n": 2, "color":"C1"},
-            "trigger": {"ax_n": 3, "color":"magenta"},
+            "fast": {"ax_id": "price", "color":"C0"},
+            "slow": {"ax_id": "price", "color":"C1"},
+            "trigger": {"color":"magenta"},
         }
         return info

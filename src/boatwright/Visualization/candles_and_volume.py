@@ -3,9 +3,9 @@ import matplotlib.dates as mdates
 from datetime import datetime
 import numpy as np
 
-def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_color='lime', negative_color='red'):
+def plot_candles(data, ax=None, high_low_linecolor='black', positive_color='lime', negative_color='red'):
     """
-    Plot OHLCV data as candlesticks and volume bars.
+    Plot OHLCV data as candlesticks
 
     Parameters:
         data (pd.DataFrame): DataFrame containing 'datetime', 'open', 'high', 'low', 'close', and 'volume' columns.
@@ -98,31 +98,33 @@ def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_
     pos_line = ax.plot(pos_dates_ma, pos_bars_ma, color=positive_color, alpha=0.9, linewidth=1, solid_capstyle='butt')[0]
     neg_line = ax.plot(neg_dates_ma, neg_bars_ma, color=negative_color, alpha=0.9, linewidth=1, solid_capstyle='butt')[0]
 
-    # Get position of main axes in figure coordinates
-    main_pos = ax.get_position()
+    # # Get position of main axes in figure coordinates
+    # main_pos = ax.get_position()
 
-    overlay_pos = [
-        main_pos.x0,
-        main_pos.y0,
-        (main_pos.x1 - main_pos.x0), 
-        (main_pos.y0 + main_pos.height * 0.1)
-    ]
+    # overlay_pos = [
+    #     main_pos.x0,
+    #     main_pos.y0,
+    #     (main_pos.x1 - main_pos.x0), 
+    #     (main_pos.y0 + main_pos.height * 0.1)
+    # ]
 
-    ax_vol = fig.add_axes(overlay_pos, sharex=ax, frameon=False)
-    ax_vol.set_facecolor('none')
-    ax_vol.tick_params(axis='x', which='both', bottom=False, top=False, labelbottom=False)
-    ax_vol.tick_params(axis='y', which='both', right=True, left=False, labelright=False, labelleft=False)
-    # ax_vol.tick_params(axis='y', labelright=True, labelleft=False)
-    # ax_vol.yaxis.set_label_position('right')
-    # ax_vol.yaxis.tick_right()
+    ## 19/02/2026 - Removing volume bars because its too difficult to get them to scale and position correctly across zoom levels 
+
+    # ax_vol = fig.add_axes(overlay_pos, sharex=ax, frameon=False)
+    # ax_vol.set_facecolor('none')
+    # ax_vol.tick_params(axis='x', which='both', bottom=False, top=False, labelbottom=False)
+    # ax_vol.tick_params(axis='y', which='both', right=True, left=False, labelright=False, labelleft=False)
+    # # ax_vol.tick_params(axis='y', labelright=True, labelleft=False)
+    # # ax_vol.yaxis.set_label_position('right')
+    # # ax_vol.yaxis.tick_right()
     
-    # Disable navigation on volume axes so clicks pass through to main axes
-    ax_vol.set_navigate(False)
+    # # Disable navigation on volume axes so clicks pass through to main axes
+    # ax_vol.set_navigate(False)
 
-    # ax_vol.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
-    bar_width = data_granularity * 0.8
-    ax_vol.bar(pos_date_nums, positive_bars['volume'].values, width=bar_width, color=positive_color, alpha=0.5, zorder=-1)
-    ax_vol.bar(neg_date_nums, negative_bars['volume'].values, width=bar_width, color=negative_color, alpha=0.5, zorder=-1)
+    # # ax_vol.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
+    # bar_width = data_granularity * 0.8
+    # ax_vol.bar(pos_date_nums, positive_bars['volume'].values, width=bar_width, color=positive_color, alpha=0.5, zorder=-1)
+    # ax_vol.bar(neg_date_nums, negative_bars['volume'].values, width=bar_width, color=negative_color, alpha=0.5, zorder=-1)
     
     # fig.tight_layout()
 
@@ -171,50 +173,77 @@ def plot_candles_and_volume(data, ax=None, high_low_linecolor='black', positive_
     # Initial call to set line widths
     update_linewidth()
 
-    # Update volume axes position to stay aligned with main axes
-    def update_ax_vol_position(event=None):
-        main_pos = ax.get_position()
-        overlay_pos = [
-            main_pos.x0,
-            main_pos.y0,
-            (main_pos.x1 - main_pos.x0),
-            (main_pos.y0 + main_pos.height * 0.1)
-        ]
-        ax_vol.set_position(overlay_pos)
+    # # Update volume axes position to stay aligned with main axes
+    # def update_ax_vol_position(event=None):
+    #     main_pos = ax.get_position()
+    #     overlay_pos = [
+    #         main_pos.x0,
+    #         main_pos.y0,
+    #         (main_pos.x1 - main_pos.x0),
+    #         (main_pos.y0 + main_pos.height * 0.1)
+    #     ]
+    #     ax_vol.set_position(overlay_pos)
 
-        # update volume axes y-limits to fit data in current xlim
-        start_date = mdates.num2date(ax.get_xlim()[0])
-        end_date = mdates.num2date(ax.get_xlim()[1])
+    #     # update volume axes y-limits to fit data in current xlim
+    #     start_date = mdates.num2date(ax.get_xlim()[0])
+    #     end_date = mdates.num2date(ax.get_xlim()[1])
 
-        # Ensure data["datetime"] is a DatetimeIndex or Series of datetime64[ns]
-        # Convert start_date and end_date to numpy.datetime64 for comparison
-        start_dt64 = np.datetime64(start_date)
-        end_dt64 = np.datetime64(end_date)
+    #     # Ensure data["datetime"] is a DatetimeIndex or Series of datetime64[ns]
+    #     # Convert start_date and end_date to numpy.datetime64 for comparison
+    #     start_dt64 = np.datetime64(start_date)
+    #     end_dt64 = np.datetime64(end_date)
 
-        mask = (data["datetime"].values >= start_dt64) & (data["datetime"].values <= end_dt64)
-        if np.any(mask):
-            max_vol = data["volume"].values[mask].max()
-            ax_vol.set_ylim(0, max_vol)
-        else:
-            ax_vol.set_ylim(0, 1)
+    #     mask = (data["datetime"].values >= start_dt64) & (data["datetime"].values <= end_dt64)
+    #     if np.any(mask):
+    #         max_vol = data["volume"].values[mask].max()
+    #         ax_vol.set_ylim(0, max_vol)
+    #     else:
+    #         ax_vol.set_ylim(0, 1)
 
     # Initial position set
-    update_ax_vol_position()
+    # update_ax_vol_position()
 
     # Connect to resize and draw events
     fig.canvas.mpl_connect('resize_event', update_linewidth)
-    fig.canvas.mpl_connect('resize_event', update_ax_vol_position)
+    # fig.canvas.mpl_connect('resize_event', update_ax_vol_position)
     ax.callbacks.connect('xlim_changed', lambda ax: update_linewidth())
-    ax.callbacks.connect('xlim_changed', lambda ax: update_ax_vol_position())
+    # ax.callbacks.connect('xlim_changed', lambda ax: update_ax_vol_position())
     # fig.canvas.mpl_connect('draw_event', update_ax_vol_position)
     # fig.canvas.mpl_connect('draw_event', update_linewidth)
 
     # --- Force a draw and manual update after layout/constrained_layout ---
     fig.canvas.draw()
-    update_ax_vol_position()
+    # update_ax_vol_position()
 
     # # --- Force a draw to ensure correct initial sizing after layout/constrained_layout ---
     # fig.canvas.draw_idle()
+
+def plot_volume(data, ax=None, positive_color='lime', negative_color='red'):
+    """
+    Plot volume bars for OHLCV data
+
+    Parameters:
+        data (pd.DataFrame): DataFrame containing 'datetime', 'open', 'high', 'low', 'close', and 'volume' columns.
+        ax (matplotlib.axes.Axes, optional): Axes to plot on. If None, a new figure and axes will be created.
+    """
+    if ax is None:
+        fig, ax = plt.subplots()
+    else:
+        fig = ax.get_figure()
+    ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y-%m-%d, %H:%M'))
+    for label in ax.get_xticklabels(which='major'):
+        label.set(rotation=20, horizontalalignment='right')
+    
+    # Convert datetimes to matplotlib date numbers
+    date_nums = mdates.date2num(data['datetime'].values)
+
+    positive_bars = data[data['close'] >= data['open']]
+    negative_bars = data[data['close'] < data['open']]
+
+    bar_width = np.min(np.diff(date_nums)) * 0.8
+
+    ax.bar(mdates.date2num(positive_bars['datetime'].values), positive_bars['volume'].values, width=bar_width, color=positive_color, alpha=1)
+    ax.bar(mdates.date2num(negative_bars['datetime'].values), negative_bars['volume'].values, width=bar_width, color=negative_color, alpha=1)
 
 
 if __name__ == "__main__":
@@ -231,8 +260,13 @@ if __name__ == "__main__":
     ax.plot(data["datetime"], data["high"], alpha= 0.5, label='High')
     ax.plot(data["datetime"], data["low"], alpha= 0.5, label='Low')
     ax.plot(data["datetime"], data["close"], alpha= 0.5, label='Close')
-    plot_candles_and_volume(data, ax=ax)
+    plot_candles(data, ax=ax)
     ax.legend(loc='upper left')
+
+    fig = plt.figure(figsize=(8, 5), layout="constrained")
+    ax = fig.add_subplot(sharex=ax)
+    plot_volume(data, ax=ax)
+    ax.set_ylabel(f"volume")
     plt.show()
 
 

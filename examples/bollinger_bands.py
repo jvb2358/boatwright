@@ -1,5 +1,5 @@
 from boatwright import Strategy, Backtest
-from boatwright.Data.OHLCV import CSVdatabase
+from boatwright.Data.OHLCV.CSVdatabase import CSVdatabase
 from boatwright.Brokers import Broker, BacktestBroker
 from boatwright.Orders  import MarketOrder, TrailingOrder
 from boatwright.Indicators import bollinger_bands, crossover
@@ -39,21 +39,21 @@ class BollingerBands(Strategy):
             # This trailing orders will execute the market order when the price increases 1% with respect to the minimum price (since order placement)
             # This should help avoid entering a trade if the price is continueing to swing down
             buy_order = TrailingOrder(market_buy, price=price, pct_greater_than_min=0.25, time_in_force=datetime+timedelta(minutes=30))
-            self.broker.place_order(buy_order)
+            self.place_order(buy_order)
         if sell_trigger == 1:
             market_sell = MarketOrder(symbol=self.symbol, side="SELL", frac=0.5)
             # This trailing orders will execute the market order when the price decreases 1% with respect to the maximum price (since order placement)
             # This should help avoid exiting a trade if the price is continueing to swing up
             sell_order = TrailingOrder(market_sell, price=price, pct_less_than_max=-0.25, time_in_force=datetime+timedelta(minutes=30))
-            self.broker.place_order(sell_order)
+            self.place_order(sell_order)
     
     def plot_info(self):
         info = {
-            "avg": {"ax_n": 2, "color":"C0", "linestyle":"-"},
-            "lower": {"ax_n": 2, "color":"C0", "linestyle":"--"},
-            "upper": {"ax_n": 2, "color":"C0", "linestyle":"--"},
-            "buy_trigger": {"ax_n": 3, "color":"lime"},
-            "sell_trigger": {"ax_n": 3, "color":"red"},
+            "avg": {"ax_id": "price", "color":"C0", "linestyle":"-"},
+            "lower": {"ax_id": "price", "color":"C0", "linestyle":"--"},
+            "upper": {"ax_id": "price", "color":"C0", "linestyle":"--"},
+            "buy_trigger": {"ax_id": "triggers", "color":"lime"},
+            "sell_trigger": {"ax_id": "triggers", "color":"red"},
         }
         return info
 

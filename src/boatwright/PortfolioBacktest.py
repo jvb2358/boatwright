@@ -15,8 +15,9 @@ class PortfolioBacktest():
     :param broker: boatwright.Brokers.BacktestBroker
     """
 
-    def __init__(self, data_dict:dict, strategy_dict, broker:BacktestBroker):
+    def __init__(self, data_dict:dict, strategy_dict, broker:BacktestBroker, debug:bool=False):
         self.data_dict = data_dict
+        self.debug = debug
         if not (isinstance(strategy_dict, dict) or isinstance(strategy_dict, Strategy)):
             raise TypeError("strategy_dict must be a dictionary of strategies or a Strategy")
         if isinstance(strategy_dict, Strategy):
@@ -53,5 +54,5 @@ class PortfolioBacktest():
         :verbose: boolean toggle to print backtest progress bars to terminal 
         :return: None
         """
-        self.backtests = [Backtest(strategy=self.strategy_dict[key], data=self.data_dict[key], broker=self.broker, allocated_frac=self.split_dict[key]) for key in self.data_dict.keys()]
+        self.backtests = [Backtest(strategy=self.strategy_dict[key], data=self.data_dict[key], broker=self.broker, allocated_frac=self.split_dict[key], debug=self.debug) for key in self.data_dict.keys()]
         executor.run(self.backtests, verbose=verbose)

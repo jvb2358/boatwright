@@ -80,25 +80,6 @@ class AlpacaBroker(Broker):
         """
         pass
 
-    @abstractmethod
-    def get_order_info(self, order_id):
-        """
-        returns order info, corresponding the to order status. i.e. filled order info will have avg_price, cost, fee, filled size etc
-        returns order info::
-
-            order_info = {
-                "order_id": order_status["order_id"],
-                "status": order_status["status"],
-                "time_opened": ,
-                "time_closed": ,
-                "completion_percentage": order_status["completion_percentage"],
-                "filled_size": order_status["filled_size"],
-                "avg_price": order_status["average_filled_price"],
-                "fee": order_status["total_fees"]
-            }
-        """
-        pass
-
     def get_product_info(self, base_symbol):
         """
         """

@@ -2,7 +2,7 @@ from ..Data.GoogleTrends import get_google_search_volume
 from ..Data.RedditActivity import RedditDataCollector
 from ..Data.AlpacaNews import get_alpaca_news
 from ..Data.OHLCV.Historical import *
-from ..Visualization.candles_and_volume import plot_candles_and_volume
+from ..Visualization.candles_and_volume import plot_candles, plot_volume
 from datetime import datetime
 import pandas as pd
 from ..config import config_data
@@ -94,7 +94,7 @@ def web_activity_analysis(ticker:str, start_date:datetime, limit=1000, verbose:b
 
     # Price axis
     # ax_price.plot(candle_data['datetime'], candle_data['close'], color='black', linewidth=1, label='Close Price')
-    plot_candles_and_volume(candle_data, ax=ax_price)
+    plot_candles(candle_data, ax=ax_price)
     ax_price.set_ylabel(f"{ticker} Price ($)", color='black')
     ax_price.tick_params(axis='y', labelcolor='black')
     ax_price.legend(loc='upper left')
@@ -102,6 +102,12 @@ def web_activity_analysis(ticker:str, start_date:datetime, limit=1000, verbose:b
     plt.setp(ax_price.get_xticklabels(), visible=False)
     
     bar_widths = 0.9
+
+    fig_volume, ax_volume = plt.subplots(figsize=figsize, layout="constrained")
+    plot_volume(candle_data, ax=ax_volume)
+    ax_volume.set_ylabel("Volume", color='black')
+    ax_volume.tick_params(axis='y', labelcolor='black')
+    ax_volume.grid(True)
 
     # Google search volume axis
     if google_data is not None:

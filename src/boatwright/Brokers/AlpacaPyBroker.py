@@ -123,35 +123,6 @@ class AlpacaPyBroker(Broker):
         )
         response = self.alpaca.submit_order(stop_order_data)
         order.order_id = str(response.id)
-
-    def get_order_info(self, order_id):
-        """
-        returns order info, corresponding the to order status. i.e. filled order info will have avg_price, cost, fee, filled size etc
-        returns order info::
-
-            order_info = {
-                "order_id": order_status["order_id"],
-                "status": order_status["status"],
-                "time_opened": ,
-                "time_closed": ,
-                "completion_percentage": order_status["completion_percentage"],
-                "filled_size": order_status["filled_size"],
-                "avg_price": order_status["average_filled_price"],
-                "fee": order_status["total_fees"]
-            }
-        """
-        order_status = self.alpaca.get_order(order_id)
-        order_info = {
-            "order_id": order_status.id,
-            "status": order_status.status,
-            "time_opened": order_status.submitted_at,
-            "time_closed": order_status.filled_at,
-            "completion_percentage": order_status.filled_qty / order_status.qty,
-            "filled_size": order_status.filled_qty,
-            "avg_price": order_status.filled_avg_price,
-            "fee": order_status.filled_fees
-        }
-        return order_info
     
     def cancel_order(self, order_id):
         """

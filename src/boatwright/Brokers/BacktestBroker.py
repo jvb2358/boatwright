@@ -172,7 +172,6 @@ class BacktestBroker(Broker):
                 order.info = fill_info
 
         order.time_closed = self.assets[symbol]["datetime"]
-        self.orders[order.order_id] = order
         self.order_stream.put_nowait(order)
 
     # ----------------------------- LIMIT ORDER -----------------------------
@@ -327,12 +326,6 @@ class BacktestBroker(Broker):
             order.info = fill_info
             order.time_closed = self.assets[symbol]["datetime"]
         self.order_stream.put_nowait(order)
-
-    def get_order_info(self, order_id):
-        """
-        returns order , corresponding the to order status. i.e. filled order info will have avg_price, cost, fee, filled size etc
-        """
-        return self.orders[order_id].info
 
     def get_product_info(self, base_symbol):
         """

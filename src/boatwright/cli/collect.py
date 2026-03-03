@@ -17,13 +17,8 @@ def collect_historical_data(source:str=None, save_loc:str=None):
     symbol = input("Symbol? (e.g. AAPL, BTC/USD): ").strip().upper()
     if "/" in symbol: crypto = True
     else: crypto = False
-
-    if source == "ALPACA":
-        collector = AlpacaPyCollector(api_key, secret_key, crypto=crypto)
-    elif source == "COINBASE":
-        collector = CoinbaseCollector(api_key, secret_key)
-    elif source == "POLYGON":
-        collector = PolygonCollector(api_key, crypto=crypto)
+    
+    collector = get_collector(source, api_key=api_key, secret_key=secret_key, crypto=crypto)
 
     start = input("Start date? (YYYY-MM-DD): ")
     end = input("End date? (YYYY-MM-DD) (defaults to now): ") or datetime.now().strftime("%Y-%m-%d")

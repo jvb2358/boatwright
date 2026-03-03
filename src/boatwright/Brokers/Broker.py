@@ -117,13 +117,6 @@ class Broker():
         if not hasattr(listener, 'queue') or not isinstance(listener.queue, asyncio.Queue):
             raise TypeError("Listener must have a attribute queue of type asyncio.Queue")
         self.listeners.append(listener)
-
-
-    def get_order(self, order_id:str):
-        for status, dict in self.orders.items():
-            if order_id in dict.keys():
-                return dict[order_id]
-        raise Warning(f"order_id: {order_id} not found in orders")
         
     
     # @abstractmethod
@@ -233,26 +226,21 @@ class Broker():
         """
         pass
 
-    @abstractmethod
-    def get_order_info(self, order_id:str):
-        """
-        :param order_id: identifying string
-        :return: :class:`dict` or order info
-        
-        ::
-
-            order_info = {
-                "order_id": order_status["order_id"],
-                "status": order_status["status"],
-                "time_opened": ,
-                "time_closed": ,
-                "completion_percentage": order_status["completion_percentage"],
-                "filled_size": order_status["filled_size"],
-                "avg_price": order_status["average_filled_price"],
-                "fee": order_status["total_fees"]
-            }
-        """
-        pass
+    def get_order(self, order_id:str):
+        """returns the order with the given order_id from the orders dict"""
+        for status, dict in self.orders.items():
+            if order_id in dict.keys():
+                return dict[order_id]
+        raise Warning(f"order_id: {order_id} not found in orders")
+    
+    def get_recent_orders(self, since:datetime, symbol:str=None):
+        """returns a list of orders for the given symbol that were opened since the given datetime"""
+        recent_orders = []
+        for status, dict in self.orders.items():
+            for order_id, order in dict.items():
+                if (symbol is None or order.symbol == symbol) and order.time_opened >= since:
+                    recent_orders.append(order)
+        return recent_orders
     
     @abstractmethod
     def cancel_order(self, order_id):

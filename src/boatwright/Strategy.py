@@ -2,6 +2,9 @@ from .Brokers.Broker import Broker
 import pandas as pd
 from abc import ABC, abstractmethod
 import asyncio
+import importlib.util
+import os
+import inspect
 
 
 class Strategy(ABC):
@@ -86,6 +89,36 @@ class Strategy(ABC):
         """
         return None
     
+    @classmethod
+    def load_strategy(cls, strategy_file:str):
+        """
+        Loads strategy from given file. The strategy file should contain a class that inherits from boatwright.Strategy and implements the abstract methods.
+        If there are multiple strategy classes in the file, the first is selected by default.
+
+        Parameters:
+        :param strategy_file: path to the file containing the strategy
+
+        :return: uninstantiated Strategy class
+        """
+        if not os.path.isfile(strategy_file):
+            raise FileNotFoundError(f"Strategy file not found: {strategy_file}")
+
+        # Dynamic loading of the strategy module
+        spec = importlib.util.spec_from_file_location("strategy", strategy_file)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Cannot load strategy module from file: {strategy_file}")
+        
+        strategy_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(strategy_module)
+
+        # Find first strategy class in the module
+        for name, obj in inspect.getmembers(strategy_module):
+            if inspect.isclass(obj) and hasattr(obj, 'calculate_signals') and hasattr(obj, 'step'):
+                return obj
+
+        raise ValueError("No strategy class found in the file")
+    
+# ------------------------- Order Handler -------------------------
 
 class OrderHandler(ABC):
     """

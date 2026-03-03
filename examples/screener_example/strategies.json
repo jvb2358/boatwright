@@ -1,0 +1,23 @@
+{
+    "MACD_1": {
+        "file": "../MACD.py",
+        "parameters": {
+            "fast_period": 5,
+            "slow_period": 15
+        }
+    },
+    "MACD_2": {
+        "file": "../MACD.py",
+        "parameters": {
+            "fast_period": 10,
+            "slow_period": 30
+        }
+    },
+    "MACD_3": {
+        "file": "../MACD.py",
+        "parameters": {
+            "fast_period": 15,
+            "slow_period": 45
+        }
+    }
+}

@@ -59,21 +59,22 @@ class BollingerBands(Strategy):
 
 # -------------------------------------------------------
 
+if __name__ == "__main__":
 
-# 1. define the strategy
-strategy = BollingerBands(period=60, std_devs=2, symbol="BTC")
+    # 1. define the strategy
+    strategy = BollingerBands(period=60, std_devs=2, symbol="BTC")
 
-# 2. load data for the backtet (including prequisite data for necessary for signal generation)
-database = CSVdatabase(source="ALPACA", debug=False, dir="quickstart_data/")
-start = datetime(year=2024, month=1, day=1, hour=1, minute=0)
-end = datetime(year=2024, month=1, day=20, hour=12, minute=0)
-data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE", verbose=True)
+    # 2. load data for the backtet (including prequisite data for necessary for signal generation)
+    database = CSVdatabase(source="ALPACA", debug=False, dir="quickstart_data/")
+    start = datetime(year=2025, month=1, day=1, hour=1, minute=0)
+    end = datetime(year=2025, month=12, day=31, hour=1, minute=0)
+    data = database.load(symbol=strategy.symbol, start=start, end=end, prerequisite_data_length=strategy.calc_prerequisite_data_length(), granularity=1, granularity_unit="DAY", verbose=True)
 
-# 3. declare and run the backtest
-broker_model = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
-backtest = Backtest(strategy=strategy, data=data, broker=broker_model, debug=False)
-backtest.run(verbose=True)
+    # 3. declare and run the backtest
+    broker_model = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
+    backtest = Backtest(strategy=strategy, data=data, broker=broker_model, debug=False)
+    backtest.run(verbose=True)
 
-# 4. analyze results
-plot_backtest(backtest)
-plt.show()
+    # 4. analyze results
+    plot_backtest(backtest)
+    plt.show()

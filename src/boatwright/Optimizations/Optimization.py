@@ -10,7 +10,7 @@ class Optimization(ABC):
     Optimizations here are considered to be any routine which systematicly runs backtests searching for better performing strategy parameters by means of a loss function
 
     :param strategy: the strategy being optimized
-    :param loss_function: a method taking a backtest which is minimized by the optimization, e.g. f_loss = -ROI(backtest) would maximize profit
+    :param loss_function: a method which is minimized by the optimization, e.g. f_loss = -ROI(backtest) would maximize profit
     :param broker: broker object.
     :param data: candle stick data to conduct backtests on
     :param executer: handles the running of all the backtests

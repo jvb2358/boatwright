@@ -141,7 +141,8 @@ class CSVdatabase():
         if self.debug:
             print("CSVdatabase.write()")
             print(data)
-        
+
+        data = data.copy()
         df_start = data.iloc[0].at["datetime"]
         df_end = data.iloc[-1].at["datetime"]
 

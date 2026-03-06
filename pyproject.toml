@@ -24,7 +24,8 @@ dependencies = [
   'websockets',
   'requests',
   'tqdm',
-  'multiprocess'
+  'multiprocess',
+  'coinbase-advanced-py'
 ]
 
 [tool.setuptools]

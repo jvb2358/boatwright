@@ -6,14 +6,13 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 
 # 1. define the strategy and broker model, load data
-# broker =  boatwright.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
-broker =  boatwright.Brokers.BacktestBroker(taker_fee=0.004, maker_fee=0.006, slippage=0, quote_symbol="USD")
+broker =  boatwright.Brokers.BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
 symbol="BTC"
 
 database = boatwright.Data.OHLCV.CSVdatabase(source="ALPACA", debug=False, dir="quickstart_data/")
-start = datetime(year=2024, month=1, day=1, hour=1, minute=0)
-end = datetime(year=2024, month=1, day=20, hour=12, minute=0)
-data = database.load(symbol=symbol, start=start, end=end, granularity=1, granularity_unit="MINUTE", verbose=True)
+start = datetime(year=2025, month=1, day=1, hour=1, minute=0)
+end = datetime(year=2025, month=12, day=31, hour=1, minute=0)
+data = database.load(symbol=symbol, start=start, end=end, granularity=1, granularity_unit="HOUR", verbose=True)
 # NOTE: for each backtest data will be trimmed off the start of this data chunk such that each backtest (which have different prerequisite data requirements) is across the same date/time range
 
 # 2. generate a list of parameters combinations to scan
@@ -22,7 +21,7 @@ scan = {
     "slow_period": [50,100,150,200,250]
 }
 parameters_sets = generate_parameter_combinations(scan)
-# for MACD remove scenarios where fast_period >= slow_period:
+# remove combinations where fast_period >= slow_period:
 parameters_sets = [p for p in parameters_sets if (p["fast_period"] < p["slow_period"])]
 
 # 3. declare the parameter scan, initialize data, and run

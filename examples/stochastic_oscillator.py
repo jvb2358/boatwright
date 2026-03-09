@@ -25,7 +25,7 @@ class StochasticOscillator(Strategy):
         trigger = row["trigger"]
 
         if trigger == 1:
-            buy_order = MarketOrder(symbol=self.symbol, side="BUY", frac=0.95)
+            buy_order = MarketOrder(symbol=self.symbol, side="BUY", frac=1)
             self.place_order(buy_order)
         if trigger == -1:
             sell_order = MarketOrder(symbol=self.symbol, side="SELL", frac=1)

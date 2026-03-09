@@ -5,6 +5,8 @@ from boatwright.Brokers import BacktestBroker
 from boatwright.Data.OHLCV.Historical import *
 from boatwright.Data.OHLCV.CSVdatabase import CSVdatabase
 from boatwright.config import config_data
+from boatwright.Visualization import plot_screener_table
+import matplotlib.pyplot as plt
 
 def screen_stocks(strategy_file:str, universe:str, data_granularity:str="DAY", trade_period:int=1, verbose:bool=False):
     """
@@ -28,4 +30,6 @@ def screen_stocks(strategy_file:str, universe:str, data_granularity:str="DAY", t
     screener = Screener(universe=universe, strategy=strategy, data_granularity=data_granularity, trade_period=trade_period, debug=verbose)
     screener.collect_data()
     screener.screen(verbose=verbose)
-    print(screener.results)
+    plot_screener_table(screener)
+    plt.show()
+    

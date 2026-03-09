@@ -9,29 +9,31 @@ from datetime import datetime
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 import datetime as dt
+from copy import deepcopy
 
 symbol = "BTC"
-db = CSVdatabase(source="QUICKSTART", debug=False, dir="~/boatwright/examples/quickstart_data/")
-start = datetime(year=2024, month=1, day=1, hour=1, minute=0)
-end = datetime(year=2024, month=1, day=20, hour=12, minute=0)
+db = CSVdatabase(source="ALPACA", debug=False, dir="~/boatwright/examples/quickstart_data/")
+start = datetime(year=2025, month=2, day=1, hour=1, minute=0)
+end = datetime(year=2025, month=3, day=1, hour=1, minute=0)
+data = db.load(symbol=symbol, start=start, end=end, prerequisite_data_length=200, granularity=1, granularity_unit="MINUTE", verbose=True)
 
 # market:
-market = MarketMACD(fast_period=15, slow_period=30, symbol=symbol)
-market_data = db.load(symbol=symbol, start=start, end=end, prerequisite_data_length=market.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE", verbose=True)
+market = MarketMACD(fast_period=60, slow_period=120, symbol=symbol)
+market_data = deepcopy(data)
 market_broker = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
 marketBacktest = Backtest(broker=market_broker, strategy=market, data=market_data, debug=False)
 marketBacktest.run(verbose=True)
 
 # limit
-limit = LimitMACD(fast_period=15, slow_period=30, time_in_force=dt.timedelta(minutes=5), symbol=symbol)
-limit_data = db.load(symbol=symbol, start=start, end=end, prerequisite_data_length=limit.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE", verbose=True)
+limit = LimitMACD(fast_period=60, slow_period=120, time_in_force=dt.timedelta(minutes=5), symbol=symbol)
+limit_data = deepcopy(data)
 limit_broker = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
 limitBacktest = Backtest(broker=limit_broker, strategy=limit, data=limit_data, debug=False)
 limitBacktest.run(verbose=True)
 
 # stop
-stop = StopMACD(fast_period=15, slow_period=30, symbol=symbol)
-stop_data = db.load(symbol=symbol, start=start, end=end, prerequisite_data_length=limit.calc_prerequisite_data_length(), granularity=1, granularity_unit="MINUTE", verbose=True)
+stop = StopMACD(fast_period=60, slow_period=120, symbol=symbol)
+stop_data = deepcopy(data)
 stop_broker = BacktestBroker(taker_fee=0, maker_fee=0, slippage=0, quote_symbol="USD")
 stopBacktest = Backtest(broker=stop_broker, strategy=stop, data=stop_data, debug=False)
 stopBacktest.run(verbose=True)

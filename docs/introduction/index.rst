@@ -57,8 +57,8 @@ In this way, order generation and managment by strategies is kept independent of
 Optimizing your strategy:
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Our thesis is that the ability to quickly iterate through new ideas and different market conditions will empower users to more efficiently develop a strategy which maximizes profitability and minimizes risk.
-To further accelerate that process :ref:`optimization <optimizations>` routines are provided which can generate many backtests, exploring strategy parameters, market condtions, or even different technical indicators. 
+Our thesis is that the ability to quickly iterate through new ideas and different market conditions will empower users to more efficiently develop a strategy which maximizes returns and minimizes risk.
+To accelerate that process :ref:`optimization <optimizations>` routines are provided which can generate many backtests, exploring strategy parameters, market condtions, or even different technical indicators. 
 Backtests and optimization processes can even be built into strategies themselves; 
 as with the :ref:`active optimization <active_optimization>` strategy which periodically runs an optimization on the most recent data and chooses the best performing parameters to use subsequently.
 

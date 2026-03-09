@@ -31,18 +31,18 @@ class StopMACD(Strategy):
 
         if trigger == 1 and not self.in_position:
             # buy
-            buy_order = MarketOrder(symbol=self.symbol, side="BUY", time_opened=datetime, frac=0.95)
+            buy_order = MarketOrder(symbol=self.symbol, side="BUY", frac=0.95)
             self.broker.place_order(buy_order)
 
-            sell_order = MarketOrder(symbol=self.symbol, side="Sell", time_opened=datetime, frac=1)
+            sell_order = MarketOrder(symbol=self.symbol, side="SELL", frac=1)
             # set stop loss
             stop_loss_price = row["close"] * (1-self.p["stop_loss"])
-            self.stop_loss = StopOrder(order=sell_order, target_price=stop_loss_price, less_than=True, time_opened=datetime, time_in_force="gtc")
+            self.stop_loss = StopOrder(order=sell_order, target_price=stop_loss_price, less_than=True, time_in_force="gtc")
             self.broker.place_order(self.stop_loss)
 
             # set take profit
             take_profit_price = row["close"] * (1+self.p["take_profit"])
-            self.take_profit = StopOrder(order=sell_order, target_price=take_profit_price, less_than=False, time_opened=datetime, time_in_force="gtc")
+            self.take_profit = StopOrder(order=sell_order, target_price=take_profit_price, less_than=False, time_in_force="gtc")
             self.broker.place_order(self.take_profit)
             self.in_position = True
 

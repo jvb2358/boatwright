@@ -32,12 +32,12 @@ class LimitMACD(Strategy):
 
         if trigger == 1:
             time_in_force = now + self.p["time_in_force"]
-            buy_order = LimitOrder(symbol=self.symbol, side="BUY", limit_price=close, time_opened=now, time_in_force=time_in_force, frac=0.95)
+            buy_order = LimitOrder(symbol=self.symbol, side="BUY", limit_price=close, time_in_force=time_in_force, frac=0.95)
             self.broker.place_order(buy_order)
         
         if trigger == -1:
             time_in_force = now + self.p["time_in_force"]
-            sell_order = LimitOrder(symbol=self.symbol, side="SELL", limit_price=close, time_opened=now, time_in_force=time_in_force, frac=1)
+            sell_order = LimitOrder(symbol=self.symbol, side="SELL", limit_price=close, time_in_force=time_in_force, frac=1)
             self.broker.place_order(sell_order)
     
     def plot_info(self):

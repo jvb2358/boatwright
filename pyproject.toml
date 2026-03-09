@@ -21,6 +21,7 @@ dependencies = [
   'mplcursors',
   'numpy',
   'pandas',
+  'platformdirs',
   'websockets',
   'requests',
   'tqdm',

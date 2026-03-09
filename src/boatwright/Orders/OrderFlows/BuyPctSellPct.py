@@ -12,16 +12,16 @@ class BuyPctSellPct():
     """
 
     def __init__(self, b_pct:float, s_pct:float, symbol:str, broker:Broker):
-        self.b_pct = b_pct
-        self.s_pct = s_pct
+        self.b_pct = b_pct / 100
+        self.s_pct = s_pct / 100
         self.symbol = symbol
         self.broker = broker
     
-    def buy(self, time_opened):
-        self.broker.place_order(MarketOrder(base_symbol=self.symbol, side="BUY", time_opened=time_opened, frac=self.b_pct/100))
+    def buy(self):
+        self.broker.place_order(MarketOrder(symbol=self.symbol, side="BUY", frac=self.b_pct))
     
-    def sell(self, time_opened):
-        self.broker.place_order(MarketOrder(base_symbol=self.symbol, side="SELL", time_opened=time_opened, frac=self.b_pct/100))
+    def sell(self):
+        self.broker.place_order(MarketOrder(symbol=self.symbol, side="SELL", frac=self.s_pct))
     
     def step(self):
         pass

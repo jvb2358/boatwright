@@ -136,35 +136,40 @@ def plot_candles(data, ax=None, high_low_linecolor='black', positive_color='lime
     print("bar_res: ", bar_res)
 
     # Function to update linewidth based on zoom level
-    def update_linewidth(event=None):
+    def update_linewidth(event=None, debug=False):
         # Get current visible data range
         xlim = ax.get_xlim()
-        print("xlim: ", xlim)
-        print("mdates(xlim): ", mdates.num2date(xlim))
+        if debug:
+            print("xlim: ", xlim)
+            print("mdates(xlim): ", mdates.num2date(xlim))
 
         date_width = mdates.num2date(xlim[1]) - mdates.num2date(xlim[0])
-        print("date_width: ", date_width)
-        print("type(date_width): ", type(date_width))
-        print("type(bar_res): ", type(bar_res))
+        if debug:
+            print("date_width: ", date_width)
+            print("type(date_width): ", type(date_width))
+            print("type(bar_res): ", type(bar_res))
 
         # Convert both date_width and bar_res to seconds for division
         date_width_seconds = date_width.total_seconds()
         bar_res_seconds = bar_res / np.timedelta64(1, 's')
         n_bars = date_width_seconds / bar_res_seconds
-        print("n_bars that can fit in view: ", n_bars)
+        if debug:
+            print("n_bars that can fit in view: ", n_bars)
 
         fig_width = fig.get_figwidth()
         ax_width = ax.get_window_extent().transformed(fig.dpi_scale_trans.inverted()).width
         typographic_points_width = ax_width * 72  # convert to typographic points (1 inch = 72 points)
-        print(f"Figure width in inches: {fig_width}")
-        print("Axes width in inches:", {ax_width})
-        print(f"Calculated typographic_points_width: {typographic_points_width}")
+        if debug:
+            print(f"Figure width in inches: {fig_width}")
+            print("Axes width in inches:", {ax_width})
+            print(f"Calculated typographic_points_width: {typographic_points_width}")
         
         unit_width = typographic_points_width / n_bars
         bar_linewidth = unit_width * 0.8
         highlow_linewidth = unit_width * 0.3
-        print(f"Calculated unit_width: {unit_width}")
-        print(f"Calculated bar_linewidth: {bar_linewidth}, highlow_linewidth: {highlow_linewidth}")
+        if debug:
+            print(f"Calculated unit_width: {unit_width}")
+            print(f"Calculated bar_linewidth: {bar_linewidth}, highlow_linewidth: {highlow_linewidth}")
         
         pos_line.set_linewidth(bar_linewidth)
         neg_line.set_linewidth(bar_linewidth)

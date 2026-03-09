@@ -6,33 +6,33 @@ class StopLossTakeProfit():
     OrderFlow for quickly generating stop loss & take profit orders relative to a given price
     """
 
-    def __init__(self, broker:Broker, stop_loss_pct=None, take_profit_pct=None):
+    def __init__(self, broker:Broker, stop_loss_pct:float, take_profit_pct:float):
         self.broker = broker
-        self.stop_loss_pct = stop_loss_pct
-        self.take_profit_pct = take_profit_pct
+        self.stop_loss_pct = stop_loss_pct / 100
+        self.take_profit_pct = take_profit_pct / 100
         self.stop_orders = []
     
-    def make_stop_orders(self, price, symbol, time):
-        order = MarketOrder(symbol=symbol, side="SELL", time_opened=time, frac=1)
+    def make_stop_orders(self, price, symbol):
+        order = MarketOrder(symbol=symbol, side="SELL", frac=1)
         if self.stop_loss_pct is not None:
-            stop_loss_order = StopOrder(order=order, target_price=price* (1-(self.stop_loss_pct/100)), less_than=True, time_opened=time)
+            stop_loss_order = StopOrder(order=order, target_price=price* (1-(self.stop_loss_pct)), less_than=True)
             self.stop_orders.append(stop_loss_order)
             self.broker.place_order(stop_loss_order)
         if self.take_profit_pct is not None:
-            take_profit_order = StopOrder(order=order, target_price=price* (1+(self.take_profit_pct/100)), less_than=False, time_opened=time)
+            take_profit_order = StopOrder(order=order, target_price=price* (1+(self.take_profit_pct)), less_than=False)
             self.stop_orders.append(take_profit_order)
             self.broker.place_order(take_profit_order)
     
-    def buy(self, price, symbol, time):
-        buy_order = MarketOrder(symbol=symbol, side="BUY", time_opened=time, frac=0.95)
+    def buy(self, price, symbol):
+        buy_order = MarketOrder(symbol=symbol, side="BUY", frac=0.95)
         self.broker.place_order(buy_order)
-        self.make_stop_orders(price, symbol, time)
+        self.make_stop_orders(price, symbol)
     
-    def sell(self, symbol, time):
+    def sell(self, symbol):
         """ 
         strategy triggered sell
         """
-        sell_order = MarketOrder(symbol=symbol, side="SELL", time_opened=time, frac=1)
+        sell_order = MarketOrder(symbol=symbol, side="SELL", frac=1)
         self.broker.place_order(sell_order)
 
         # cancel stop orders

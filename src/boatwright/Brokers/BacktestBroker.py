@@ -23,7 +23,7 @@ class BacktestBroker(Broker):
     :param debug: boolean toggle to print debugging information
     """
 
-    def __init__(self, broker_name=None, maker_fee:float=0.4, taker_fee:float=0.6, slippage:float=25, order_pf_factor:float=1, quote_symbol:str="USD", starting_aum:float=1000, debug:bool=False):
+    def __init__(self, broker_name=None, maker_fee:float=0.4, taker_fee:float=0.6, slippage:float=25, order_pf_factor:float=1, quote_symbol:str="USD", starting_aum:float=10000, debug:bool=False):
         self.maker_fee = maker_fee / 100
         self.taker_fee = taker_fee / 100
         self.slippage = slippage / 200
@@ -110,6 +110,7 @@ class BacktestBroker(Broker):
             if "frac" in order.configuration.keys():
                 order.configuration["size"] = order.configuration["frac"] * self.assets[symbol]["allocated_cash"]
             size = order.configuration["size"]
+            size *= (1-self.taker_fee) # adjust size for taker fee, (should limit overfilling due to fee, though there is still some error here since fee is actually taken from quote amount, not base amount) 
 
             product_info = self.get_product_info(symbol)
             base_increment = float(product_info["base_size_increment"])
@@ -212,6 +213,7 @@ class BacktestBroker(Broker):
             if "frac" in order.configuration.keys():
                 order.configuration["size"] = order.configuration["frac"] * self.assets[symbol]["allocated_cash"]
             size = order.configuration["size"]
+            size *= (1-self.taker_fee) # adjust size for taker fee, (should limit overfilling due to fee, though there is still some error here since fee is actually taken from quote amount, not base amount) 
 
             product_info = self.get_product_info(order.symbol)
             base_increment = float(product_info["base_size_increment"])

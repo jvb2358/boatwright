@@ -5,3 +5,4 @@ from .plot_backtest import *
 from .live_execution_visualization2 import *
 from .plot_portfolio import *
 from .live_exec_intermittant_vizualization import *
+from .screener_table import plot_screener_table

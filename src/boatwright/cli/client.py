@@ -3,6 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 from .collect import collect_historical_data
+from .init import init_config
 from .plot_live_exec import plot_live_exec
 from .web_activity_analysis import web_activity_analysis
 from .backtest import run_backtest
@@ -15,6 +16,10 @@ def main():
     parser = argparse.ArgumentParser(description="Boatwright Command Line Client")
     
     subparsers = parser.add_subparsers(dest="command")
+
+    # Subparser for initializing the config file
+    parser_init = subparsers.add_parser("init", help="Create the boatwright config file in the user config directory")
+    parser_init.add_argument("--force", action="store_true", help="Overwrite an existing config file")
 
     # Subparser for collecting historical data
     parser_collect = subparsers.add_parser("collect", help="Collect historical data")
@@ -54,7 +59,9 @@ def main():
 
     args = parser.parse_args()
 
-    if args.command == "collect":
+    if args.command == "init":
+        init_config(force=args.force)
+    elif args.command == "collect":
         collect_historical_data(save_loc=args.save_loc, source=args.source)
     elif args.command == "web_activity":
         start_date = datetime.datetime.strptime(args.start_date, "%Y-%m-%d")

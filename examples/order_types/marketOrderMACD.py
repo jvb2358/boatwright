@@ -27,10 +27,10 @@ class MarketMACD(Strategy):
         datetime = row["datetime"]
 
         if trigger == 1:
-            buy_order = MarketOrder(symbol=self.symbol, side="BUY", time_opened=datetime, frac=0.95)
+            buy_order = MarketOrder(symbol=self.symbol, side="BUY", frac=0.95)
             self.broker.place_order(buy_order)
         if trigger == -1:
-            sell_order = MarketOrder(symbol=self.symbol, side="SELL", time_opened=datetime, frac=1)
+            sell_order = MarketOrder(symbol=self.symbol, side="SELL", frac=1)
             self.broker.place_order(sell_order)
     
     def plot_info(self):

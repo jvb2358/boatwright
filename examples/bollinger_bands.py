@@ -38,13 +38,13 @@ class BollingerBands(Strategy):
             market_buy = MarketOrder(symbol=self.symbol, side="BUY", frac=0.5)
             # This trailing orders will execute the market order when the price increases 1% with respect to the minimum price (since order placement)
             # This should help avoid entering a trade if the price is continueing to swing down
-            buy_order = TrailingOrder(market_buy, price=price, pct_greater_than_min=0.25, time_in_force=datetime+timedelta(minutes=30))
+            buy_order = TrailingOrder(market_buy, price=price, pct_greater_than_min=1, time_in_force=datetime+timedelta(days=5))
             self.place_order(buy_order)
         if sell_trigger == 1:
             market_sell = MarketOrder(symbol=self.symbol, side="SELL", frac=0.5)
             # This trailing orders will execute the market order when the price decreases 1% with respect to the maximum price (since order placement)
             # This should help avoid exiting a trade if the price is continueing to swing up
-            sell_order = TrailingOrder(market_sell, price=price, pct_less_than_max=-0.25, time_in_force=datetime+timedelta(minutes=30))
+            sell_order = TrailingOrder(market_sell, price=price, pct_less_than_max=-1, time_in_force=datetime+timedelta(days=5))
             self.place_order(sell_order)
     
     def plot_info(self):
@@ -76,5 +76,12 @@ if __name__ == "__main__":
     backtest.run(verbose=True)
 
     # 4. analyze results
-    plot_backtest(backtest)
+    figs, axs = plot_backtest(backtest)
+
+    # saving figures for documentation
+    figs["aum"].savefig("../docs/examples/images/bollinger/aum.png")
+    figs["assets"].savefig("../docs/examples/images/bollinger/assets.png")
+    figs["price"].savefig("../docs/examples/images/bollinger/price.png")
+    figs["triggers"].savefig("../docs/examples/images/bollinger/triggers.png")
+
     plt.show()

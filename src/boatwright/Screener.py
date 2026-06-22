@@ -11,6 +11,7 @@ import importlib.util
 import os
 import inspect
 import json
+import pandas as pd
 
 class Screener:
     """

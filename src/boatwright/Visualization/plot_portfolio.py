@@ -5,9 +5,12 @@ import pandas as pd
 import matplotlib.dates as mdates
 
 
-def plot_portfolio(portfolio_backtest:PortfolioBacktest, figsize=(6.5,3)):
+def plot_portfolio(portfolio_backtest:PortfolioBacktest, figsize=(10,4)):
     """
     plots the cumulative performance of the given portfoilio_backtest, consisting of multiple assets and strategies
+
+    :param portfolio_backtest: the PortfolioBacktest object to plot 
+    :param figsize: the size of the figure to plot. Default is (10,4)
     """
 
     starting_aum = portfolio_backtest.broker.starting_aum
@@ -33,7 +36,7 @@ def plot_portfolio(portfolio_backtest:PortfolioBacktest, figsize=(6.5,3)):
         s = s[~s.index.duplicated(keep='last')]
         s = s.reindex(joined_index, method="nearest")
         net_hold += s
-    ax.plot(net_hold, label="hold(portfoilo)", color="black")
+    ax.plot(net_hold, label="hold(portfolio)", color="black")
 
     aum_df = pd.DataFrame()
     for bt in portfolio_backtest.backtests:
@@ -53,7 +56,7 @@ def plot_portfolio(portfolio_backtest:PortfolioBacktest, figsize=(6.5,3)):
     fig.tight_layout()
 
     fig2, ax2 = plt.subplots(sharex=ax, figsize=figsize)
-    ax.set_ylabel("value [$]")
+    ax2.set_ylabel("value [$]")
     # plot Strategy AUM for each asset
     for bt in portfolio_backtest.backtests:
         ax2.plot(bt.data["datetime"], bt.data["aum"], label=f"Strategy({bt.strategy.symbol})")

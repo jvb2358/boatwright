@@ -9,7 +9,7 @@ This example executes a parameter scan of the fast and slow periods in the examp
 
 .. literalinclude:: ../../examples/parameter_scan.py
 
-.. image:: images/parameter_scan/overlay.png
+.. image:: images/parameter_scan/aum_overlay.png
     :align: center
 
 .. image:: images/parameter_scan/fast_period.png

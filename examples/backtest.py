@@ -35,8 +35,8 @@ print(f"Sharpe Ratio: {SharpeRatio().calculate(backtest, risk_free_rate=0, incre
 figs, axs = boatwright.Visualization.plot_backtest(backtest, candles=True)
 
 # saving figures for documentation
-figs["aum"].savefig("../docs/examples/images/backtest/aum.png", dpi=300)
-figs["assets"].savefig("../docs/examples/images/backtest/asset_fraction.png", dpi=300)
-figs["price"].savefig("../docs/examples/images/backtest/close.png", dpi=300)
-figs["trigger"].savefig("../docs/examples/images/backtest/trigger.png", dpi=300)
+figs["aum"].savefig("../docs/examples/images/backtest/aum.png")
+figs["assets"].savefig("../docs/examples/images/backtest/asset_fraction.png")
+figs["price"].savefig("../docs/examples/images/backtest/close.png")
+figs["trigger"].savefig("../docs/examples/images/backtest/trigger.png")
 plt.show()

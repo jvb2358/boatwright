@@ -13,4 +13,4 @@ Examples
    parameter_scan
    active_optimization
    portfolio_backtest
-   ta_lib
+   pandas_ta

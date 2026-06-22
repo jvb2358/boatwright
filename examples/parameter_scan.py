@@ -33,7 +33,14 @@ optimal_strategy = parameter_scan.run(verbose=True)
 print("Optimal Parameters: ", optimal_strategy.p)
 
 # 4. analyze results
-boatwright.Visualization.param_scan_stack_aum(parameter_scan)
-boatwright.Visualization.param_scan_1D(parameter_scan, parameter="fast_period", performance_metric=boatwright.PerformanceMetrics.PercentProfit())
-boatwright.Visualization.param_scan_1D(parameter_scan, parameter="slow_period", performance_metric=boatwright.PerformanceMetrics.PercentProfit())
+fig_aum, ax_aum = boatwright.Visualization.param_scan_stack_aum(parameter_scan)
+fig_fast, ax_fast = boatwright.Visualization.param_scan_1D(parameter_scan, parameter="fast_period", performance_metric=boatwright.PerformanceMetrics.PercentProfit())
+fig_slow, ax_slow = boatwright.Visualization.param_scan_1D(parameter_scan, parameter="slow_period", performance_metric=boatwright.PerformanceMetrics.PercentProfit())
+
+# saving figures for documentation
+fig_aum.savefig("../docs/examples/images/parameter_scan/aum_overlay.png")
+fig_fast.savefig("../docs/examples/images/parameter_scan/fast_period.png")
+fig_slow.savefig("../docs/examples/images/parameter_scan/slow_period.png")
+
+
 plt.show()

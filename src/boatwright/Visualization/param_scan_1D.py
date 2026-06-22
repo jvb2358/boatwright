@@ -31,4 +31,4 @@ def param_scan_1D(parameter_scan:ParameterScan, parameter:str, performance_metri
     def on_add(sel):
         sel.annotation.set_text(labels[sel.index])
 
-    return ax
+    return fig, ax

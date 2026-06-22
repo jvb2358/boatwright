@@ -141,10 +141,19 @@ class ActiveOptimization(Strategy):
         :return: (:class:`dict`) dictionary of information specifying how technical indicators should be plotted.
         """
         plot_info = self.strategy.plot_info()
-        ax_n = max([item["ax_n"] for key, item in plot_info.items()]) + 1
-        plot_info["reoptimize"] = {"ax_n": ax_n, "color":"black"}
-        for param, val in self.strategy.p.items():
-            ax_n += 1
-            plot_info[param] = {"ax_n": ax_n}
+
+        if plot_info is None:
+            plot_info = {}
+        else:
+            plot_info = copy.deepcopy(plot_info)
+
+        # Normalize legacy plot metadata to ax_id for compatibility with plot_backtest.
+        for _, item in plot_info.items():
+            if "ax_id" not in item and "ax_n" in item:
+                item["ax_id"] = item["ax_n"]
+
+        plot_info["reoptimize"] = {"ax_id": "reoptimize", "color": "black"}
+        for param in self.strategy.p.keys():
+            plot_info[param] = {"ax_id": param}
         return plot_info
 

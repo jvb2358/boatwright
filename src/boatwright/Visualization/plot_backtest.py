@@ -5,12 +5,12 @@ import matplotlib.dates as mdates
 import datetime as dt
 
 
-def plot_backtest(backtest:Backtest, figsize=(6.5,3), candles:bool=True):
+def plot_backtest(backtest:Backtest, figsize=(10,4), candles:bool=True):
     """
     plots the results of a backtest, including AUM over time, asset amounts, price and buy/sell markers, volume, and any additional signals specified by strategy.plot_info()
     
     :param backtest: the backtest object to plot
-    :param figsize: the size of the figure to plot. Default is (6.5,3)
+    :param figsize: the size of the figure to plot. Default is (10,4)
     :param candles: whether to plot candles or just a line plot for price. Default is True
 
     """

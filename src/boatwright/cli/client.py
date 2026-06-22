@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from .collect import collect_historical_data
 from .init import init_config
 from .plot_live_exec import plot_live_exec
-from .web_activity_analysis import web_activity_analysis
+# from .web_activity_analysis import web_activity_analysis
 from .backtest import run_backtest
 from .screen import screen_stocks
 
@@ -64,6 +64,7 @@ def main():
     elif args.command == "collect":
         collect_historical_data(save_loc=args.save_loc, source=args.source)
     elif args.command == "web_activity":
+        from .web_activity_analysis import web_activity_analysis
         start_date = datetime.datetime.strptime(args.start_date, "%Y-%m-%d")
         web_activity_analysis(
             ticker=args.ticker,

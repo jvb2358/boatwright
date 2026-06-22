@@ -41,4 +41,4 @@ def param_scan_2D(parameter_scan: ParameterScan, metric_x: PerformanceMetric, me
     ax.set_ylabel(metric_y.label)
     ax.set_title(f"Parameter Scan: {metric_x.label} vs {metric_y.label}")
     plt.tight_layout()
-    return ax
+    return fig, ax

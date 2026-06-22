@@ -4,6 +4,7 @@ from .min_and_max import *
 from .polynomial_fitting import *
 from .traditional_indicators import *
 from .hindsight_optimal_position import *
+from .current_price_probability import *
 
 
 # def normalize(self, arr, t_min, t_max):

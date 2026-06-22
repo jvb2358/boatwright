@@ -3,7 +3,7 @@
 AlpacaCollector
 ===============
 
-.. automodule:: src.boatwright.Data.Collection.Historical.AlpacaPyCollector
+.. automodule:: src.boatwright.Data.OHLCV.Historical.AlpacaPyCollector
 
 .. autoclass:: AlpacaPyCollector
     :members:

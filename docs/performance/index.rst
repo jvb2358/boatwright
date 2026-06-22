@@ -12,7 +12,9 @@ and of course the user's hardware.
 In this testing the :ref:`MACD <MACD_example>`, i.e. the simplest strategy, is backtested using a 2019 MacBook Pro (Processor: 2 Ghz Quad-Core Intel i5 cores, Memory: 16 GB 3733 MHz LPDDR4X)
 
 First, timing a single backtest indicates that the 'bottle-neck' of backtests is not the calculation of the technical indicators, but the backtest process
-::
+
+.. code-block:: text
+
     data length: 437356
     time calc_signals(): 0.89 s
     time backtest(): 185.92 s
@@ -34,7 +36,9 @@ Next, backtest runtime is explored as a function of 'number of bars' or length o
 
 Parrallel processing of backtests is also supported. 
 The analysis below executes a parameter scan, composed of 23 backtests, first sequentially, and then in parallel with 3 cores, demonstrating a jump in efficiency.
-::
+
+.. code-block:: text
+
     number of backtests: 23
     length of backtest: 44331.0
     sequential runtime: 98.0715708732605 s

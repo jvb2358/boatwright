@@ -38,9 +38,9 @@ class AlpacaCollector(Collector):
             print("AlpacaCollector.collect()")
 
         time_chunks = self.make_time_chunks(start, end, granularity=granularity_unit, max_size=1000)
-        if granularity_unit is "MINUTE": granularity_unit="Min"
-        elif granularity_unit is "HOUR": granularity_unit="Hour"
-        elif granularity_unit is "DAY": granularity_unit="Day"
+        if granularity_unit == "MINUTE": granularity_unit="Min"
+        elif granularity_unit == "HOUR": granularity_unit="Hour"
+        elif granularity_unit == "DAY": granularity_unit="Day"
 
         data = pd.DataFrame(columns=["timestamp", "open", "high", "low", "close", "volume"])
         if verbose: chunk_count = 0

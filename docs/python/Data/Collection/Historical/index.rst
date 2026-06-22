@@ -12,7 +12,7 @@ Historical Data Collection
     CoinbaseCollector.rst
     PolygonCollector.rst
 
-.. automodule:: src.boatwright.Data.Collection.Historical.Collector
+.. automodule:: src.boatwright.Data.OHLCV.Historical.Collector
 
 .. autoclass:: Collector
     :members:

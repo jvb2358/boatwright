@@ -110,7 +110,7 @@ class CSVdatabase():
             index_break = (data['datetime'] >= b).idxmax()
             list_of_index_breaks.append(index_break)
 
-        if list_of_index_breaks[0] is not 0:
+        if list_of_index_breaks[0] != 0:
             list_of_index_breaks.insert(0,0)
         list_of_index_breaks.append(data.index[-1]+1)
     

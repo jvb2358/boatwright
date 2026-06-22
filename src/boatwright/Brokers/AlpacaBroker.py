@@ -103,7 +103,7 @@ class AlpacaBroker(Broker):
 
     def get_account_balance(self, base_symbol):
         """
-        returns user account info for the specified base_symbol (i.e. how much BTC user has)::
+        Returns user account info for the specified base_symbol (i.e. how much BTC user has).
         """
         asset_response = self.alpaca.get_an_open_position(base_symbol)
         if "code" in asset_response.keys():

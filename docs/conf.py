@@ -37,6 +37,10 @@ extensions = [
     # 'sphinxcontrib.programoutput',
 ]
 
+autodoc_mock_imports = [
+    'polygon',
+]
+
 autodoc_typehints = "description"
 toc_object_entries_show_parents = "hide"
 toc_object_entries = False
@@ -52,7 +56,3 @@ exclude_patterns = []
 html_theme = 'furo'
 html_static_path = ['_static']
 html_logo = 'logo.png'
-html_theme_options = {
-    'logo_only': True,
-    'display_version': True,
-}

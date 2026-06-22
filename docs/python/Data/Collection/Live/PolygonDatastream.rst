@@ -1,7 +1,7 @@
 Polygon DataStream
 ==================
 
-.. automodule:: src.boatwright.Data.Collection.Live.PolygonDataStream
+.. automodule:: src.boatwright.Data.OHLCV.Live.PolygonDataStream
 
 .. autoclass:: PolygonDataStream
     :members:

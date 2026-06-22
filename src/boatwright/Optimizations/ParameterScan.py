@@ -10,26 +10,23 @@ import copy
 
 class ParameterScan(Optimization):
     """
-    A parameter scan runs a set of backtests for each combination of the specified set of parameters
+    A parameter scan runs a set of backtests for each combination of the specified parameters.
 
     :param strategy: strategy
     :param symbol: e.g. "BTC" or "APPL"
     :param broker: broker
     :param data: OHLCV data to conduct backtests
     :param executer: handles running the backtests
-    :param scan: list of strategy parameters 
-    .. Note::
-        example scan list:
-        ::
-            [
-                {"fast_period": 10, "slow_period": 20},
-                {"fast_period": 10, "slow_period": 30},
-                {"fast_period": 15, "slow_period": 20},
-                ...
-            ]
+    :param scan: list of strategy parameter dictionaries
 
-            
-    **Methods**
+    Example scan list::
+
+        [
+            {"fast_period": 10, "slow_period": 20},
+            {"fast_period": 10, "slow_period": 30},
+            {"fast_period": 15, "slow_period": 20},
+            ...
+        ]
 
     """
 

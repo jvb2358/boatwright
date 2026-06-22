@@ -29,8 +29,6 @@ Features:
 Package Structure and Concepts:
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. automodule:: src.boatwright
-
 A trading :ref:`Strategy <strategy>` is the logic on how to enter and exit market positions 
 including the generation of any technical indicators used for the decision making process. 
 Strategies are interchangable between :ref:`Backtest <backtest>` and :ref:`LiveExecution <live_execution>` instances enabling the seamless transition from testing to deployment.

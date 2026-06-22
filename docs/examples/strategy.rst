@@ -13,8 +13,6 @@ Bullish behavior is indicated when the fast signal crosses above the slow signal
 .. image:: images/MACD_explanation.png
     :align: center
 
-.. automodule:: src.boatwright
-
 :ref:`boatwright.Strategy <strategy>` are defined by a trading symbol e.g. "AAPL" or "BTC", a :ref:`boatwright.Broker <Broker>` for handling orders, and three required methods which define the trading decision logic and order managment:
 
 - :meth:`calculate_signals` for computing technical indicators and other signals

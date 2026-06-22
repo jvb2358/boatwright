@@ -3,7 +3,7 @@
 CoinbaseCollector
 =================
 
-.. automodule:: src.boatwright.Data.Collection.Historical.CoinbaseCollector
+.. automodule:: src.boatwright.Data.OHLCV.Historical.CoinbaseCollector
 
 .. autoclass:: CoinbaseCollector
     :members:

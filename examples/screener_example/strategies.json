@@ -1,22 +1,64 @@
 {
-    "MACD": {
+    "MACD_fast": {
+        "file": "../MACD.py",
+        "parameters": {
+            "fast_period": 5,
+            "slow_period": 10
+        }
+    },
+    "MACD_medium": {
         "file": "../MACD.py",
         "parameters": {
             "fast_period": 7,
             "slow_period": 14
         }
     },
-    "StochasticOscillator": {
+    "MACD_slow": {
+        "file": "../MACD.py",
+        "parameters": {
+            "fast_period": 12,
+            "slow_period": 26
+        }
+    },
+    "StochasticOscillator_fast": {
+        "file": "../stochastic_oscillator.py",
+        "parameters": {
+            "k_period": 7,
+            "d_period": 2
+        }
+    },
+    "StochasticOscillator_medium": {
         "file": "../stochastic_oscillator.py",
         "parameters": {
             "k_period": 14,
             "d_period": 3
         }
     },
-    "BollingerBands": {
+    "StochasticOscillator_slow": {
+        "file": "../stochastic_oscillator.py",
+        "parameters": {
+            "k_period": 21,
+            "d_period": 5
+        }
+    },
+    "BollingerBands_fast": {
         "file": "../bollinger_bands.py",
         "parameters": {
-            "period": 14,
+            "period": 10,
+            "std_devs": 2
+        }
+    },
+    "BollingerBands_medium": {
+        "file": "../bollinger_bands.py",
+        "parameters": {
+            "period": 20,
+            "std_devs": 2
+        }
+    },
+    "BollingerBands_slow": {
+        "file": "../bollinger_bands.py",
+        "parameters": {
+            "period": 40,
             "std_devs": 2
         }
     }

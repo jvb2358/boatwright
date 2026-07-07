@@ -12,9 +12,10 @@ The screener can then be run from the command line interface or programmatically
 
     boatwright screen -sf strategies.json -uv universe.csv -tp 3 -dg "DAY"
 
+.. image:: images/screener/screener_table.png
+    :align: center
+
 **Strategies JSON file:** :download:`../../examples/screener_example/strategies.json`
 
 .. literalinclude:: ../../examples/screener_example/strategies.json
 
-.. image:: images/screener/screener_table.png
-    :align: center

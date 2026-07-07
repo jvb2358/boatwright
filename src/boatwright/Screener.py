@@ -1,15 +1,11 @@
 from .Strategy import Strategy
 from .PortfolioBacktest import PortfolioBacktest
 from .Data.OHLCV.Historical import *
-from .Data.OHLCV.CSVdatabase import CSVdatabase
 from .Brokers import BacktestBroker
 from .config import config_data
 from .utils import market_timedelta
-from datetime import datetime, timedelta
+from datetime import datetime
 from copy import deepcopy
-import importlib.util
-import os
-import inspect
 import json
 import pandas as pd
 
@@ -17,12 +13,11 @@ class Screener:
     """
     A Screener applies a strategy (or list of strategies) to a universe of stocks to identify whether any buy or sell orders were generated within a given trade period.
 
-    Parameters:
-    - strategy: The strategy to apply. Also accepts a list of strategies screen with multiple strategies at once.
-    - universe: list of strings assets to screen, e.g. ["AAPL", "MSFT", "GOOG"] or ["BTC/USD", "ETH/USD"]. Assumes all assets are available from same data source.
-    - data_granularity: the granularity of the data to screen on (e.g. "DAY", "HOUR", "MINUTE")
-    - trade_period: The period over which to evaluate for orders.
-    - debug: boolean toggle to print out additional information during the screening process.
+    :param strategy: The strategy to apply. Also accepts a list of strategies to screen with multiple strategies at once.
+    :param universe: list of strings assets to screen, e.g. ["AAPL", "MSFT", "GOOG"] or ["BTC/USD", "ETH/USD"]. Assumes all assets are available from same data source.
+    :param data_granularity: the granularity of the data to screen on (e.g. "DAY", "HOUR", "MINUTE")
+    :param trade_period: The period over which to evaluate for orders.
+    :param debug: boolean toggle to print out additional information during the screening process.
 
     """
     def __init__(self, strategy:Strategy, universe:list, data_granularity:str, trade_period:int=1, debug:bool=False):

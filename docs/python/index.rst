@@ -20,3 +20,4 @@ Modules
     External_Interfaces/index
     BacktestExecutors/index
     Visualization/index
+    screener

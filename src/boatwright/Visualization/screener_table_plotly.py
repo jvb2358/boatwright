@@ -1,5 +1,9 @@
 from ..Screener import Screener
 import plotly.graph_objects as go
+import json
+import tempfile
+from pathlib import Path
+import webbrowser
 
 
 def _blend_white_to_color(value: int, max_value: int, target_rgb: tuple[int, int, int]) -> str:
@@ -74,8 +78,8 @@ def plot_screener_table_plotly(screener: Screener) -> go.Figure:
         ["black"] * len(assets),
     ]
 
-    _green = "#1f9d55"
-    _red = "#cf2e2e"
+    _green = "#00ff44"
+    _red = "#ff0000"
 
     for s in strategies:
         buy_vals = [int(df.loc[a, f"{s}_buys"]) for a in assets]
@@ -94,8 +98,8 @@ def plot_screener_table_plotly(screener: Screener) -> go.Figure:
         col_font_colors.append([_red if v > 0 else "rgba(0,0,0,0)" for v in sell_vals])
 
     title = (
-        f"Strategy screening for past {screener.trade_period} "
-        f"{screener.data_granularity} period returns"
+        f"Orders triggered in the past {screener.trade_period} "
+        f"{screener.data_granularity}'s" 
     )
 
     # Use pixel-based widths so long strategy names fit their merged header cells.
@@ -103,18 +107,29 @@ def plot_screener_table_plotly(screener: Screener) -> go.Figure:
     total_col_px = 110
     col_widths = [asset_col_px, total_col_px, total_col_px]
     for strategy_name in strategies:
-        strategy_group_px = max(190, 9 * len(strategy_name) + 40)
+        # Rotated strategy headers need less horizontal room than horizontal text.
+        strategy_group_px = max(110, 5 * len(strategy_name) + 26)
         sub_col_px = int(round(strategy_group_px / 2))
         col_widths.extend([sub_col_px, sub_col_px])
 
     # Explicit width allows the figure to overflow small windows and be scrolled.
     fig_width = int(sum(col_widths) + 40)
+    row_height_px = 28
+    table_header_px = 32
+    merged_header_px = 76
+    title_and_margins_px = 120
+    fig_height = int(
+        max(
+            420,
+            title_and_margins_px + merged_header_px + table_header_px + (len(assets) * row_height_px),
+        )
+    )
 
     fig = go.Figure(
         data=[
             go.Table(
                 columnwidth=col_widths,
-                domain=dict(x=[0.0, 1.0], y=[0.0, 0.90]),
+                domain=dict(x=[0.0, 1.0], y=[0.0, 0.88]),
                 header=dict(
                     values=header_labels,
                     fill_color="white",
@@ -141,8 +156,8 @@ def plot_screener_table_plotly(screener: Screener) -> go.Figure:
         acc += w / total_width
         edges.append(acc)
 
-    merged_y0 = 0.90
-    merged_y1 = 0.965
+    merged_y0 = 0.88
+    merged_y1 = 0.985
     # Draw a merged "Totals" header across total buy/sell columns.
     totals_x0 = edges[1]
     totals_x1 = edges[3]
@@ -155,18 +170,18 @@ def plot_screener_table_plotly(screener: Screener) -> go.Figure:
         y0=merged_y0,
         y1=merged_y1,
         fillcolor="white",
-        line=dict(color="darkgray", width=1),
+        line=dict(color="rgba(0,0,0,0)", width=0),
         layer="above",
     )
     fig.add_annotation(
         x=(totals_x0 + totals_x1) / 2,
-        y=(merged_y0 + merged_y1) / 2,
+        y=merged_y0 + 0.006,
         xref="paper",
         yref="paper",
         text="<b>Totals</b>",
         showarrow=False,
         xanchor="center",
-        yanchor="middle",
+        yanchor="bottom",
         font=dict(size=14, color="black"),
     )
 
@@ -185,26 +200,123 @@ def plot_screener_table_plotly(screener: Screener) -> go.Figure:
             y0=merged_y0,
             y1=merged_y1,
             fillcolor="white",
-            line=dict(color="darkgray", width=1),
+            line=dict(color="rgba(0,0,0,0)", width=0),
             layer="above",
         )
         fig.add_annotation(
             x=(x0 + x1) / 2,
-            y=(merged_y0 + merged_y1) / 2,
+            y=merged_y0 + 0.008,
             xref="paper",
             yref="paper",
             text=f"<b>{strategy_name}</b>",
             showarrow=False,
             xanchor="center",
-            yanchor="middle",
-            font=dict(size=14, color="black"),
+            yanchor="bottom",
+            textangle=-60,
+            font=dict(size=13, color="black"),
         )
 
     fig.update_layout(
         autosize=False,
         width=fig_width,
-        title=dict(text=title, font=dict(size=14), x=0.5, xanchor="center", y=0.995),
+        height=fig_height,
+        title=dict(text=title, font=dict(size=18), x=0.0, xanchor="left", y=0.995),
         margin=dict(l=20, r=20, t=90, b=20),
     )
 
     return fig
+
+
+def show_screener_table_plotly(
+        fig: go.Figure,
+        viewport_width_ratio: float = 0.94,
+        viewport_height_ratio: float = 0.86,
+) -> Path:
+        """
+        Render the screener table in a browser with viewport-proportional size and
+        both horizontal/vertical scrolling.
+
+        :param fig: A plotly Figure returned by plot_screener_table_plotly.
+        :param viewport_width_ratio: Fraction of browser width used by the frame.
+        :param viewport_height_ratio: Fraction of browser height used by the frame.
+        :return: Path to the generated temporary HTML file.
+        """
+        width_ratio = max(0.2, min(1.0, float(viewport_width_ratio)))
+        height_ratio = max(0.2, min(1.0, float(viewport_height_ratio)))
+
+        base_layout = fig.to_plotly_json().get("layout", {})
+        min_plot_width = int(base_layout.get("width", 1200))
+        min_plot_height = int(base_layout.get("height", 600))
+        fig_json = json.dumps(fig.to_plotly_json())
+
+        html = f"""<!doctype html>
+<html lang=\"en\">
+<head>
+    <meta charset=\"utf-8\" />
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />
+    <title>Boatwright Screener Table</title>
+    <script src=\"https://cdn.plot.ly/plotly-2.35.2.min.js\"></script>
+    <style>
+        html, body {{
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            background: #f7f8fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }}
+        #frame {{
+            margin: 2vh auto;
+            border: 1px solid #d9dde3;
+            background: white;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            overflow: auto;
+            resize: both;
+        }}
+        #plot {{
+            min-width: {min_plot_width}px;
+            min-height: {min_plot_height}px;
+        }}
+    </style>
+</head>
+<body>
+    <div id=\"frame\"> 
+        <div id=\"plot\"></div>
+    </div>
+
+    <script>
+        const fig = {fig_json};
+        const frame = document.getElementById('frame');
+        const plot = document.getElementById('plot');
+        const widthRatio = {width_ratio};
+        const heightRatio = {height_ratio};
+        const minWidth = {min_plot_width};
+        const minHeight = {min_plot_height};
+
+        function render() {{
+            const frameWidth = Math.max(320, Math.floor(window.innerWidth * widthRatio));
+            const frameHeight = Math.max(260, Math.floor(window.innerHeight * heightRatio));
+            frame.style.width = `${{frameWidth}}px`;
+            frame.style.height = `${{frameHeight}}px`;
+
+            const plotWidth = Math.max(minWidth, frameWidth);
+            const plotHeight = Math.max(minHeight, frameHeight);
+            plot.style.width = `${{plotWidth}}px`;
+            plot.style.height = `${{plotHeight}}px`;
+
+            const layout = Object.assign({{}}, fig.layout, {{ width: plotWidth, height: plotHeight }});
+            Plotly.react(plot, fig.data, layout, {{ responsive: false, displaylogo: false }});
+        }}
+
+        window.addEventListener('resize', render);
+        render();
+    </script>
+</body>
+</html>
+"""
+
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".html", delete=False, encoding="utf-8") as tmp:
+                tmp.write(html)
+                html_path = Path(tmp.name)
+
+        webbrowser.open(html_path.as_uri())
+        return html_path

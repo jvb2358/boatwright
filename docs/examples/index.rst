@@ -14,3 +14,4 @@ Examples
    active_optimization
    portfolio_backtest
    pandas_ta
+   screener

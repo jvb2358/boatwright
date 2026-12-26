@@ -43,6 +43,14 @@ class Backtest():
         self.data.reset_index(drop=True, inplace=True)
         self.strategy.df = self.data
 
+    def _prepare_run(self, skip_calculate_signals, verbose):
+        if not skip_calculate_signals:
+            if verbose:
+                print("Calculating Signals")
+            self.calculate_signals()
+        elif self.data is None:
+            raise ValueError("Call calculate_signals() before skipping signal preparation")
+
     def run(self, skip_calculate_signals:bool=False, verbose=False):
         """
         Execute the backtest. 
@@ -58,9 +66,7 @@ class Backtest():
         if self.debug: print("Backtest.run()")
         start_time = time.time()
         
-        if not skip_calculate_signals:
-            if verbose: print("Calulcating Signals")
-            self.calculate_signals()
+        self._prepare_run(skip_calculate_signals, verbose)
 
         if not self.strategy.symbol in self.broker.assets.keys():
             # if not otherwise specified, assume that backtest is for a single asset, and that all cash is allocated to that asset
@@ -129,9 +135,7 @@ class Backtest():
         if self.debug: print("Backtest.run_async()")
         start_time = time.time()
         
-        if not skip_calculate_signals:
-            if verbose: print("Calulcating Signals")
-            self.calculate_signals()
+        self._prepare_run(skip_calculate_signals, verbose)
 
         if not self.strategy.symbol in self.broker.assets.keys():
             # if not otherwise specified, assume that backtest is for a single asset, and that all cash is allocated to that asset

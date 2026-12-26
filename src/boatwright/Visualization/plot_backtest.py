@@ -2,7 +2,36 @@ from ..Backtest import Backtest
 from .candles_and_volume import plot_candles, plot_volume
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-import datetime as dt
+
+
+def _signal_series(backtest, dates):
+    """Resolve the configured lines before opening any figures."""
+    plot_info = backtest.strategy.plot_info() or {}
+    for key, info in plot_info.items():
+        options = info.copy()
+        axis_id = options.pop("ax_id", key)
+        if isinstance(key, tuple):
+            if len(key) != 2:
+                raise ValueError(f"Expected a (frame, column) plot key, got {key!r}")
+            frame_key, column = key
+            frames = getattr(backtest, "signal_frames", {})
+            if frame_key not in frames:
+                raise KeyError(f"Unknown frame {frame_key!r} for plot series {key!r}")
+            frame = frames[frame_key]
+            if column not in frame.columns:
+                raise KeyError(f"Unknown column {column!r} for plot series {key!r}")
+            times = frame["available_at"]
+            steps = backtest.data["datetime"]
+            in_window = times.between(steps.iloc[0], steps.iloc[-1])
+            x = mdates.date2num(times[in_window])
+            y = frame.loc[in_window, column]
+            options.setdefault("label", f"{frame_key} {column}")
+        else:
+            if key not in backtest.data:
+                continue
+            x, y = dates, backtest.data[key]
+            options.setdefault("label", key)
+        yield axis_id, x, y, options
 
 
 def plot_backtest(backtest:Backtest, figsize=(10,4), candles:bool=True):
@@ -15,9 +44,8 @@ def plot_backtest(backtest:Backtest, figsize=(10,4), candles:bool=True):
 
     """
     
-    # dates = [dt.datetime.fromtimestamp(ts) for ts in backtest.data["timestamp"]]
-    # dates = backtest.data["datetime"]
     dates = mdates.date2num(backtest.data["datetime"])
+    signals = list(_signal_series(backtest, dates))
     figs = {}
     axs = {}
 
@@ -89,25 +117,14 @@ def plot_backtest(backtest:Backtest, figsize=(10,4), candles:bool=True):
         pass
 
     # plot any additional signals as specified by strategy.plot_info()
-    for key, info in backtest.strategy.plot_info().items():
-        if not "ax_id" in info.keys():
-            info["ax_id"] = key
-        if info["ax_id"] in axs.keys():
-            ax = axs[info["ax_id"]]
-        else:
+    for axis_id, x, y, options in signals:
+        if axis_id not in axs:
             fig = plt.figure(figsize=figsize)
-            ax = fig.add_subplot(sharex=axs["aum"])
-            figs[info["ax_id"]] = fig
-            axs[info["ax_id"]] = ax
-        try:
-            ax = axs[info["ax_id"]]
-            plot_kwargs = info
-            plot_kwargs.pop("ax_id")
-            if not "label" in plot_kwargs.keys(): plot_kwargs["label"] = key
-            ax.plot(dates, backtest.data[key], **plot_kwargs)
-            ax.legend(loc="upper left")
-        except:
-            pass
+            axs[axis_id] = fig.add_subplot(sharex=axs["aum"])
+            figs[axis_id] = fig
+        ax = axs[axis_id]
+        ax.plot(x, y, **options)
+        ax.legend(loc="upper left")
 
     # make the dates axes pretty
     for a in axs.values():

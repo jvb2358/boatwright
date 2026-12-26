@@ -9,6 +9,7 @@ Examples
    strategy
    collect_historical_data
    backtest
+   multi_dataframe_backtest
    bollinger_bands
    parameter_scan
    active_optimization

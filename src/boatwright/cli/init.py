@@ -21,6 +21,9 @@ _CONFIG_TEMPLATE = {
         "key": "",
         "secret": ""
     },
+    "TWELVEDATA": {
+        "key": ""
+    },
     "REDDIT": {
         "client_id": "",
         "client_secret": "",

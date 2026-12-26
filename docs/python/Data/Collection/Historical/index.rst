@@ -11,6 +11,7 @@ Historical Data Collection
     AlpacaPyCollector.rst
     CoinbaseCollector.rst
     PolygonCollector.rst
+    TwelveDataCollector.rst
 
 .. automodule:: src.boatwright.Data.OHLCV.Historical.Collector
 

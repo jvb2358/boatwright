@@ -3,6 +3,8 @@ from .Backtest import *
 from .PortfolioBacktest import *
 from .Optimizations import *
 from .Strategy import *
+from .MultiDataframeStrategy import MultiDataframeStrategy
+from .MultiDataframeBacktest import MultiDataframeBacktest
 from .Data import *
 from .Brokers import *
 from .External_Interfaces import *

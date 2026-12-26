@@ -9,6 +9,7 @@ _COLLECTOR_SPECS = {
     "yahoo": ("YahooCollector", "YahooCollector", "yfinance"),
     "polygon": ("PolygonCollector", "PolygonCollector", "polygon-api-client"),
     "massive": ("MassiveCollector", "MassiveCollector", "massive"),
+    "twelvedata": ("TwelveDataCollector", "TwelveDataCollector", "twelvedata"),
 }
 
 _EXPORTED_CLASS_NAMES = {
@@ -35,7 +36,11 @@ def _load_collector_class(source: str):
             f"Install it to use this collector. Original error: {exc}"
         ) from exc
 
-    return getattr(module, class_name)
+    collector_cls = getattr(module, class_name)
+    # Importing a submodule initially installs it as an attribute of this
+    # package. Cache the class so subsequent named imports return the class.
+    globals()[class_name] = collector_cls
+    return collector_cls
 
 
 def get_collector(source, **kwargs):

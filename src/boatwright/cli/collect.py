@@ -8,17 +8,20 @@ def collect_historical_data(source:str=None, save_loc:str=None):
     if source is None: source = config_data["DEFAULT_DATA_SOURCE"]
     if save_loc is None: save_loc = config_data["DATA_DIR"]
     
-    try:
-        api_key = config_data[source]["key"]
-        secret_key = config_data[source]["secret"]
-    except KeyError as e:
-        raise KeyError(f"Missing configuration for {source}: {e}")
+    if source.upper() == "TWELVEDATA":
+        source = "TWELVEDATA"
+    else:
+        try:
+            api_key = config_data[source]["key"]
+            secret_key = config_data[source]["secret"]
+        except KeyError as e:
+            raise KeyError(f"Missing configuration for {source}: {e}")
 
     symbol = input("Symbol? (e.g. AAPL, BTC/USD): ").strip().upper()
-    if "/" in symbol: crypto = True
-    else: crypto = False
-    
-    collector = get_collector(source, api_key=api_key, secret_key=secret_key, crypto=crypto)
+    if source == "TWELVEDATA":
+        collector = get_collector(source)
+    else:
+        collector = get_collector(source, api_key=api_key, secret_key=secret_key, crypto="/" in symbol)
 
     start = input("Start date? (YYYY-MM-DD): ")
     end = input("End date? (YYYY-MM-DD) (defaults to now): ") or datetime.now().strftime("%Y-%m-%d")

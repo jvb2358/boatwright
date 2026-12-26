@@ -40,6 +40,7 @@ extensions = [
 autodoc_mock_imports = [
     'alpaca',
     'polygon',
+    'twelvedata',
 ]
 
 autodoc_typehints = "description"

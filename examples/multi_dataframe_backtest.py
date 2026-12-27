@@ -12,23 +12,26 @@ import matplotlib.pyplot as plt
 
 
 class MultiTimeframeRSI(MultiDataframeStrategy):
-    def __init__(self, symbol="BTC", period=14):
+    def __init__(self, symbol="BTC", daily_period=14, hourly_period=24):
         super().__init__(symbol)
-        self.p["period"] = period
+        self.p["daily_period"] = daily_period
+        self.p["hourly_period"] = hourly_period
 
     def calc_prerequisite_data_length(self):
-        return {key: self.p["period"] for key in ("daily", "hourly", "minute")}
+        return {
+            "daily": self.p["daily_period"],
+            "hourly": self.p["hourly_period"],
+        }
 
     def calculate_frame_signals(self, key, frame):
-        frame["rsi"] = rsi(frame["close"], period=self.p["period"])
+        frame["rsi"] = rsi(frame["close"], period=self.p[f"{key}_period"])
         return frame
 
     def calculate_signals(self, data):
         daily = data["daily__rsi"]
-        hourly = data["rsi"]  # The hourly stepframe keeps its original column names.
-        minute = data["minute__rsi"]
-        data["buy"] = (daily > 50) & (hourly < 50) & (minute < 50)
-        data["sell"] = (daily > 50) & (hourly > 50) & (minute > 50)
+        hourly = data["rsi"] # The hourly stepframe keeps its original column names.
+        data["buy"] = (daily > 50) & (hourly < 40)
+        data["sell"] = (daily < 50) | (hourly > 60)
         return data
 
     def step(self, row):
@@ -43,7 +46,6 @@ class MultiTimeframeRSI(MultiDataframeStrategy):
             ("daily", "rsi"): {"ax_id": "RSI", "label": "Daily RSI", "color": "C0",
                                "drawstyle": "steps-post", "zorder": 3},
             ("hourly", "rsi"): {"ax_id": "RSI", "label": "Hourly RSI", "color": "C1", "zorder": 2},
-            ("minute", "rsi"): {"ax_id": "RSI", "label": "Minute RSI", "color": "C2", "alpha": 0.4},
         }
 
 
@@ -56,7 +58,6 @@ def load_frames(strategy, start, end):
     for key, unit, duration in [
         ("daily", "DAY", timedelta(days=1)),
         ("hourly", "HOUR", timedelta(hours=1)),
-        ("minute", "MINUTE", timedelta(minutes=1)),
     ]:
         # The CSVs label each bar by its open. Decisions use completed bars.
         frame = database.load(
@@ -74,7 +75,7 @@ if __name__ == "__main__":
     backtest = MultiDataframeBacktest(
         strategy=strategy, data=frames, broker=BacktestBroker(maker_fee=0, taker_fee=0), stepframe="hourly",
     )
-    backtest.run()
+    backtest.run(verbose=True)
     
     plot_backtest(backtest)
     plt.show()
